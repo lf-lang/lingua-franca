@@ -139,8 +139,7 @@ public class CargoDependencySpec {
     // note that we hardcode the value because RustEmitterBase is a
     // kotlin class and we can't depend on it to use a constant.
     // Accept both the package name and the library name of the runtime crate.
-    boolean isRuntimeCrate =
-        pair.getName().equals("reactor-rs") || pair.getName().equals("reactor_rs");
+    boolean isRuntimeCrate = pair.getName().equals("reactor_rt");
     return parseValue(pair.getValue(), isRuntimeCrate);
   }
 

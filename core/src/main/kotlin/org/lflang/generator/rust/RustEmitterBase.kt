@@ -57,14 +57,14 @@ abstract class RustEmitterBase {
 
     companion object {
         /** Package name of the runtime crate, as in its Cargo.toml. */
-        const val runtimeCratePackageName = "reactor-rs"
+        const val runtimeCratePackageName = "reactor_rt"
         /** Library name of the runtime crate (`[lib] name` in its Cargo.toml), used to refer to it in Rust code. */
-        const val runtimeCrateFullName = "reactor_rs"
+        const val runtimeCrateFullName = "reactor_rt"
         const val runtimeGitUrl = "https://github.com/lf-lang/reactor-rust.git"
 
         /** Runtime used when a board is specified: the `embassy` branch of the fork, pinned to a commit. */
         const val embeddedRuntimeGitUrl = "https://github.com/lf-lang/reactor-rs.git"
-        const val embeddedRuntimeRev = "1545c3227a4f1a99e8284edad7897743b9ef7c52"
+        const val embeddedRuntimeRev = "7db3dde28975e4587bf7a5e665664e9aafbbf189"
         /** Qualification prefix to refer to a member of the runtime library crate. */
         const val rsRuntime = "::$runtimeCrateFullName"
 

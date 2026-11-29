@@ -2,7 +2,7 @@
 // We have to use "" to allow for antlr to accept the crate name
 target Rust {
   cargo-dependencies: {
-    "reactor-rs": {
+    reactor_rt: {
       features: ["parallel-runtime"]
     }
   }
