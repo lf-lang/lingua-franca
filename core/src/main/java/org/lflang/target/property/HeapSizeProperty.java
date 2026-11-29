@@ -55,7 +55,8 @@ public final class HeapSizeProperty extends TargetProperty<Integer, PrimitiveTyp
         || !config.get(PlatformProperty.INSTANCE).board().setByUser()) {
       reporter
           .at(config.lookup(this), Literals.KEY_VALUE_PAIR__NAME)
-          .warning("heap-size only applies to embedded boards (platform: { board: ... }); ignored.");
+          .warning(
+              "heap-size only applies to embedded boards (platform: { board: ... }); ignored.");
     }
   }
 
