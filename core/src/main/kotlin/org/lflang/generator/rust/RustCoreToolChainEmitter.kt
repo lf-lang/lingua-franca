@@ -75,7 +75,7 @@ ${"         |"..allDependencies.asIterable().joinWithLn { (name, toml) -> "$name
         val buildStd = if (board.buildStd.isEmpty()) "" else "\n[unstable]\nbuild-std = ${board.buildStd.toTomlArray()}\n"
         this += """
             |${generatedByComment("#")}
-            |[target.${board.targetTriple}]
+            |[target."${board.targetTriple}"]
             |runner = ${board.runner.asStringLiteral()}
             |rustflags = ${board.rustFlags.toTomlArray()}
             |
