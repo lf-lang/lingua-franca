@@ -659,13 +659,15 @@ public enum Target {
               AuthProperty.INSTANCE,
               ClockSyncModeProperty.INSTANCE,
               ClockSyncOptionsProperty.INSTANCE,
+              CommunicationModeProperty.INSTANCE,
               CoordinationOptionsProperty.INSTANCE,
               CoordinationProperty.INSTANCE,
               DockerProperty.INSTANCE,
               FilesProperty.INSTANCE,
               KeepaliveProperty.INSTANCE,
               ProtobufsProperty.INSTANCE,
-              SingleThreadedProperty.INSTANCE);
+              SingleThreadedProperty.INSTANCE,
+              SSTProperty.INSTANCE);
     }
   }
 }
