@@ -2,6 +2,9 @@
 name: CI (by target)
 
 on:
+  schedule:
+    # * is a special character in YAML so you have to quote this string
+    - cron: '0 8 * * 6'
   workflow_dispatch:
   push:
     branches:
@@ -46,6 +49,11 @@ jobs:
     uses: ./.github/workflows/only-ts.yml
     needs: check-diff
     if: ${{ needs.check-diff.outputs.run_ts == 'true' }}
+
+  polyglot:
+    uses: ./.github/workflows/only-polyglot.yml
+    needs: check-diff
+    if: ${{ needs.check-diff.outputs.run_polyglot == 'true' || needs.check-diff.outputs.run_c == 'true' || needs.check-diff.outputs.run_py == 'true' }}
 
   serialization:
     if: ${{ needs.check-diff.outputs.run_c == 'true' || needs.check-diff.outputs.run_py == 'true' || needs.check-diff.outputs.run_ts == 'true' }}

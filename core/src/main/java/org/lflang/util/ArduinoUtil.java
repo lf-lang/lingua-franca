@@ -1,8 +1,5 @@
 package org.lflang.util;
 
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.util.List;
 import org.eclipse.xtext.xbase.lib.Exceptions;
@@ -16,12 +13,14 @@ import org.lflang.target.property.PlatformProperty;
 /**
  * Utilities for Building using Arduino CLI.
  *
- * <p>We take in a Generator Context, Command Factory, and Error Reporter and make subsequent calls
+ * We take in a Generator Context, Command Factory, and Error Reporter and make subsequent calls
  * to arduino-cli given a FileConfig and TargetConfig.
  *
- * <p>This should be used immediately after CodeGen to compile if the user provides a board type
+ * This should be used immediately after CodeGen to compile if the user provides a board type
  * within their LF file. If the user also provides a port with flash enabled, we will also attempt
  * to upload the compiled sketch directly to the board.
+ *
+ * @ingroup Utilities
  */
 public class ArduinoUtil {
 
@@ -56,45 +55,34 @@ public class ArduinoUtil {
       throws IOException {
     if (!checkArduinoCLIExists()) {
       throw new IOException("Must have arduino-cli installed to auto-compile.");
-    } else {
-      var srcGenPath = fileConfig.getSrcGenPath();
-      try {
-        // Write to a temporary file to execute since ProcessBuilder does not like spaces and double
-        // quotes in its arguments.
-        File testScript = File.createTempFile("arduino", null);
-        testScript.deleteOnExit();
-        if (!testScript.setExecutable(true)) {
-          throw new IOException("Failed to make compile script executable");
-        }
-        var fileWriter = new FileWriter(testScript.getAbsoluteFile(), true);
-        BufferedWriter bufferedWriter = new BufferedWriter(fileWriter);
-        String board =
-            targetConfig.get(PlatformProperty.INSTANCE).board() != null
-                ? targetConfig.get(PlatformProperty.INSTANCE).board()
-                : "arduino:avr:leonardo";
-        String isThreaded =
-            targetConfig.get(PlatformProperty.INSTANCE).board().contains("mbed")
-                ? "-DLF_THREADED"
-                : "-DLF_UNTHREADED";
-        bufferedWriter.write(
-            "arduino-cli compile -b "
-                + board
-                + " --build-property "
-                + "compiler.c.extra_flags=\""
-                + isThreaded
-                + " -DPLATFORM_ARDUINO -DINITIAL_EVENT_QUEUE_SIZE=10"
-                + " -DINITIAL_REACT_QUEUE_SIZE=10\" --build-property compiler.cpp.extra_flags=\""
-                + isThreaded
-                + " -DPLATFORM_ARDUINO -DINITIAL_EVENT_QUEUE_SIZE=10"
-                + " -DINITIAL_REACT_QUEUE_SIZE=10\" "
-                + srcGenPath.toString());
-        bufferedWriter.close();
-        return commandFactory.createCommand(testScript.getAbsolutePath(), List.of(), null);
-      } catch (IOException e) {
-        e.printStackTrace();
-        throw new IOException(e);
-      }
     }
+
+    var srcGenPath = fileConfig.getSrcGenPath();
+    String board =
+        targetConfig.get(PlatformProperty.INSTANCE).board().setByUser()
+            ? targetConfig.get(PlatformProperty.INSTANCE).board().value()
+            : "arduino:avr:leonardo";
+
+    String compileDefs =
+        (targetConfig.get(PlatformProperty.INSTANCE).board().value().contains("mbed")
+                ? ""
+                : "-DLF_SINGLE_THREADED")
+            + " -DPLATFORM_ARDUINO"
+            + " -DINITIAL_EVENT_QUEUE_SIZE=10"
+            + " -DINITIAL_REACT_QUEUE_SIZE=10";
+
+    return commandFactory.createCommand(
+        "arduino-cli",
+        List.of(
+            "compile",
+            "-b",
+            board,
+            "--build-property",
+            "compiler.c.extra_flags=" + compileDefs,
+            "--build-property",
+            "compiler.cpp.extra_flags=" + compileDefs,
+            srcGenPath.toString()),
+        null);
   }
 
   /**
@@ -123,8 +111,8 @@ public class ArduinoUtil {
             "SUCCESS: Compiling generated code for "
                 + fileConfig.name
                 + " finished with no errors.");
-    if (targetConfig.get(PlatformProperty.INSTANCE).flash()) {
-      if (targetConfig.get(PlatformProperty.INSTANCE).port() != null) {
+    if (targetConfig.get(PlatformProperty.INSTANCE).flash().value()) {
+      if (targetConfig.get(PlatformProperty.INSTANCE).port().value() != null) {
         messageReporter.nowhere().info("Invoking flash command for Arduino");
         LFCommand flash =
             commandFactory.createCommand(
@@ -132,9 +120,9 @@ public class ArduinoUtil {
                 List.of(
                     "upload",
                     "-b",
-                    targetConfig.get(PlatformProperty.INSTANCE).board(),
+                    targetConfig.get(PlatformProperty.INSTANCE).board().value(),
                     "-p",
-                    targetConfig.get(PlatformProperty.INSTANCE).port()),
+                    targetConfig.get(PlatformProperty.INSTANCE).port().value()),
                 fileConfig.getSrcGenPath());
         if (flash == null) {
           messageReporter.nowhere().error("Could not create arduino-cli flash command.");

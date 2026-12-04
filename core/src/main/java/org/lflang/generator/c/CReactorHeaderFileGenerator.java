@@ -8,9 +8,11 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.lflang.ast.ASTUtils;
 import org.lflang.generator.CodeBuilder;
+import org.lflang.lf.Action;
 import org.lflang.lf.Instantiation;
 import org.lflang.lf.LfFactory;
 import org.lflang.lf.Parameter;
+import org.lflang.lf.Port;
 import org.lflang.lf.Reaction;
 import org.lflang.lf.Reactor;
 import org.lflang.lf.StateVar;
@@ -19,7 +21,11 @@ import org.lflang.lf.TypedVariable;
 import org.lflang.lf.VarRef;
 import org.lflang.util.FileUtil;
 
-/** Generate user-visible header files. */
+/**
+ * Generate user-visible header files.
+ *
+ * @ingroup Generator
+ */
 public class CReactorHeaderFileGenerator {
 
   /** Functional interface for generating auxiliary structs such as port structs. */
@@ -27,7 +33,7 @@ public class CReactorHeaderFileGenerator {
     void generate(CodeBuilder b, TypeParameterizedReactor r, boolean userFacing);
   }
 
-  /** Return the path to the user-visible header file that would be generated for {@code r}. */
+  /** Return the path to the user-visible header file that would be generated for `r`. */
   public static Path outputPath(TypeParameterizedReactor tpr) {
     return Path.of(
             FileUtil.toPath(tpr.reactor().eResource().getURI())
@@ -55,41 +61,56 @@ public class CReactorHeaderFileGenerator {
       GenerateAuxiliaryStructs generator,
       String topLevelPreamble) {
     CodeBuilder builder = new CodeBuilder();
-    appendIncludeGuard(builder, tpr);
+    appendIncludeGuards(builder, tpr);
     builder.pr(topLevelPreamble);
     appendPoundIncludes(builder);
     tpr.doDefines(builder);
     appendSelfStruct(builder, types, tpr);
+    appendAwaitMarkers(builder, tpr);
     generator.generate(builder, tpr, true);
     for (Reaction reaction : tpr.reactor().getReactions()) {
       appendSignature(builder, types, reaction, tpr);
     }
-    builder.pr("#endif");
+    closeIncludeGuards(builder);
     return builder.getCode();
   }
 
-  private static void appendIncludeGuard(CodeBuilder builder, TypeParameterizedReactor r) {
+  private static void appendIncludeGuards(CodeBuilder builder, TypeParameterizedReactor r) {
     String macro = CUtil.getName(r) + "_H";
     builder.pr("#ifndef " + macro);
     builder.pr("#define " + macro);
+    builder.pr(
+        "#ifndef "
+            + CUtil.internalIncludeGuard(r)
+            + " // necessary for arduino-cli, which automatically includes headers that are not"
+            + " used");
+  }
+
+  private static void closeIncludeGuards(CodeBuilder builder) {
+    builder.pr("#endif");
+    builder.pr("#endif");
   }
 
   private static void appendPoundIncludes(CodeBuilder builder) {
     builder.pr(
         """
-            #ifdef __cplusplus
-            extern "C" {
-            #endif
-            #include "../include/api/api.h"
-            #include "../include/core/reactor.h"
-            #ifdef __cplusplus
-            }
-            #endif
-            """);
+        #ifdef __cplusplus
+        extern "C" {
+        #endif
+        #include "../include/api/schedule.h"
+        #include "../include/core/reactor.h"
+        #ifdef __cplusplus
+        }
+        #endif
+        """);
   }
 
+  /**
+   * Return a String with the user facing type of TypeParameterized Reactor.
+   * `*` is replaced with `Ptr`.
+   */
   private static String userFacingSelfType(TypeParameterizedReactor tpr) {
-    return tpr.getName().toLowerCase() + "_self_t";
+    return tpr.getName().toLowerCase().replace("*", "Ptr") + "_self_t";
   }
 
   private static void appendSelfStruct(
@@ -108,6 +129,22 @@ public class CReactorHeaderFileGenerator {
     builder.pr("} " + userFacingSelfType(tpr) + ";");
   }
 
+  /**
+   * Declare the identifiers that let externally defined reactions pass the single, non-mutable
+   * inputs of `tpr` to `lf_await()`. Each is guarded because a source file may include the headers
+   * of several reactors that have an input with the same name.
+   */
+  private static void appendAwaitMarkers(CodeBuilder builder, TypeParameterizedReactor tpr) {
+    for (var input : ASTUtils.allInputs(tpr.reactor())) {
+      if (input.isMutable() || ASTUtils.isMultiport(input)) continue;
+      var guard = "_LF_AWAIT_MARKER__" + input.getName();
+      builder.pr("#ifndef " + guard);
+      builder.pr("#define " + guard);
+      builder.pr(CReactionGenerator.awaitMarker(input.getName()));
+      builder.pr("#endif");
+    }
+  }
+
   private static void appendSignature(
       CodeBuilder builder, CTypes types, Reaction r, TypeParameterizedReactor tpr) {
     if (r.getName() != null)
@@ -116,8 +153,11 @@ public class CReactorHeaderFileGenerator {
 
   private static String reactionParameters(Reaction r, TypeParameterizedReactor tpr) {
     return Stream.concat(
-            Stream.of(userFacingSelfType(tpr) + "* self"),
-            portVariableStream(r, tpr).map(tv -> tv.getType(true) + tv.getName()))
+            Stream.concat(
+                Stream.of(userFacingSelfType(tpr) + "* self"),
+                portVariableStream(r, tpr).map(tv -> tv.getType(true) + tv.getName())),
+            actionStream(r)
+                .map(a -> CGenerator.variableStructType(a, tpr, true) + "* " + a.getName()))
         .collect(Collectors.joining(", "));
   }
 
@@ -125,7 +165,7 @@ public class CReactorHeaderFileGenerator {
     return "(" + userFacingSelfType(tpr) + "*) self";
   }
 
-  /** Generate initialization code that is needed if {@code r} is not inlined. */
+  /** Generate initialization code that is needed if `r` is not inlined. */
   public static String nonInlineInitialization(Reaction r, TypeParameterizedReactor reactor) {
     var mainDef = LfFactory.eINSTANCE.createInstantiation();
     mainDef.setName(reactor.getName());
@@ -141,15 +181,15 @@ public class CReactorHeaderFileGenerator {
                             it.getType(false), it.getAlias(), it.getType(false), it.getRvalue())
                         : String.format(
                             """
-                    %s %s[%s];
-                    for (int i = 0; i < %s; i++) {
-                        %s[i] = (%s) self->_lf_%s[i].%s;
-                    }
-                    """,
+                            %s %s[%s];
+                            for (int i = 0; i < %s; i++) {
+                                %s[i] = (%s) self->_lf_%s[i].%s;
+                            }
+                            """,
                             it.getType(true).replaceFirst("\\*", ""),
                             it.getAlias(),
                             CReactionGenerator.maxContainedReactorBankWidth(
-                                reactor.reactor().getInstantiations().stream()
+                                ASTUtils.allInstantiations(reactor.reactor()).stream()
                                     .filter(
                                         instantiation ->
                                             new TypeParameterizedReactor(instantiation, reactor)
@@ -167,30 +207,48 @@ public class CReactorHeaderFileGenerator {
         .collect(Collectors.joining("\n"));
   }
 
-  /** Return a string representation of the arguments passed to the function for {@code r}. */
+  /** Return a string representation of the arguments passed to the function for `r`. */
   public static String reactionArguments(Reaction r, TypeParameterizedReactor reactor) {
     return Stream.concat(
-            Stream.of(getApiSelfStruct(reactor)),
-            portVariableStream(r, reactor)
-                .map(it -> String.format("((%s) %s)", it.getType(true), it.getAlias())))
+            Stream.concat(
+                Stream.of(getApiSelfStruct(reactor)),
+                portVariableStream(r, reactor)
+                    .map(it -> String.format("((%s) %s)", it.getType(true), it.getAlias()))),
+            actionStream(r)
+                .map(
+                    a ->
+                        String.format(
+                            "((%s*) %s)",
+                            CGenerator.variableStructType(a, reactor, true), a.getName())))
         .collect(Collectors.joining(", "));
   }
 
-  /** Return a stream of all ports referenced by the signature of {@code r}. */
+  /**
+   * Return a stream of the actions referenced by the signature of `r`, without duplicates, in the
+   * order in which they are mentioned (triggers, then sources, then effects). They are passed to an
+   * externally defined reaction after the ports so that the reaction can, for example, use them
+   * with `lf_async()`.
+   */
+  private static Stream<Action> actionStream(Reaction r) {
+    return varRefStream(r)
+        .filter(it -> it.getVariable() instanceof Action)
+        .map(it -> (Action) it.getVariable())
+        .distinct();
+  }
+
+  /** Return a stream of all ports referenced by the signature of `r`. */
   private static Stream<PortVariable> portVariableStream(
       Reaction r, TypeParameterizedReactor reactorOfReaction) {
     return varRefStream(r)
+        .filter(it -> it.getVariable() instanceof Port)
         .map(
             it ->
-                it.getVariable() instanceof TypedVariable tv
-                    ? new PortVariable(
-                        tv,
-                        it.getContainer() != null
-                            ? new TypeParameterizedReactor(it.getContainer(), reactorOfReaction)
-                            : reactorOfReaction,
-                        it.getContainer())
-                    : null)
-        .filter(Objects::nonNull);
+                new PortVariable(
+                    (TypedVariable) it.getVariable(),
+                    it.getContainer() != null
+                        ? new TypeParameterizedReactor(it.getContainer(), reactorOfReaction)
+                        : reactorOfReaction,
+                    it.getContainer()));
   }
 
   /**
@@ -198,8 +256,8 @@ public class CReactorHeaderFileGenerator {
    *
    * @param tv The variable of the variable reference.
    * @param r The reactor in which the port is being used.
-   * @param container The {@code Instantiation} referenced in the obtaining of {@code tv}, if
-   *     applicable; {@code null} otherwise.
+   * @param container The `Instantiation` referenced in the obtaining of `tv`, if
+   *     applicable; `null` otherwise.
    */
   private record PortVariable(
       TypedVariable tv, TypeParameterizedReactor r, Instantiation container) {
@@ -219,20 +277,24 @@ public class CReactorHeaderFileGenerator {
                   .orElseThrow());
       return typeName + "*" + (getWidth() != null ? "*" : "") + (isMultiport ? "*" : "");
     }
+
     /** The name of the variable as it appears in the LF source. */
     String getName() {
       return tv.getName();
     }
+
     /** The alias of the variable that should be used in code generation. */
     String getAlias() {
       return getName(); // TODO: avoid naming conflicts
     }
+
     /** The width of the container, if applicable. */
     String getWidth() {
       return container == null || container.getWidthSpec() == null
           ? null
           : "self->_lf_" + r.getName() + "_width";
     }
+
     /** The representation of this port as used by the LF programmer. */
     String getRvalue() {
       return container == null ? getName() : container.getName() + "." + getName();

@@ -1,0 +1,12 @@
+target Python
+
+preamble {=
+  FOO = 2
+=}
+
+reactor FileLevelPreamble {
+  reaction(startup) {=
+    global FOO
+    print(f"FOO: {FOO}")
+  =}
+}

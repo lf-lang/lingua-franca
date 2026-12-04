@@ -1,34 +1,12 @@
-/*
- * Copyright (c) 2021, TU Dresden.
- *
- * Redistribution and use in source and binary forms, with or without modification,
- * are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice,
- *    this list of conditions and the following disclaimer.
- *
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY
- * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
- * MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL
- * THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
- * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
- * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
- * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
- * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF
- * THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- */
-
 package org.lflang.tests;
 
 import org.lflang.target.TargetConfig;
+import org.lflang.target.property.FastProperty;
 import org.lflang.target.property.LoggingProperty;
 import org.lflang.target.property.PlatformProperty;
+import org.lflang.target.property.PlatformProperty.Option;
 import org.lflang.target.property.PlatformProperty.PlatformOptions;
-import org.lflang.target.property.ThreadingProperty;
+import org.lflang.target.property.SingleThreadedProperty;
 import org.lflang.target.property.WorkersProperty;
 import org.lflang.target.property.type.LoggingType.LogLevel;
 import org.lflang.target.property.type.PlatformType.Platform;
@@ -38,6 +16,7 @@ import org.lflang.target.property.type.PlatformType.Platform;
  *
  * @author Clément Fournier
  * @author Marten Lohstroh
+ * @ingroup Tests
  */
 public class Configurators {
 
@@ -63,7 +42,7 @@ public class Configurators {
    * @return True if successful, false otherwise.
    */
   public static boolean disableThreading(TargetConfig config) {
-    ThreadingProperty.INSTANCE.override(config, false);
+    SingleThreadedProperty.INSTANCE.override(config, true);
     WorkersProperty.INSTANCE.override(config, 1);
     return true;
   }
@@ -79,12 +58,11 @@ public class Configurators {
         config,
         new PlatformOptions(
             Platform.ZEPHYR,
-            "qemu_cortex_m3",
+            new Option<String>(true, "qemu_cortex_m3"),
             platform.port(),
             platform.baudRate(),
-            false,
+            new Option<Boolean>(true, false),
             platform.userThreads()));
-
     return true;
   }
 
@@ -97,13 +75,78 @@ public class Configurators {
         config,
         new PlatformOptions(
             Platform.ZEPHYR,
-            "qemu_cortex_m3",
+            new Option<String>(true, "qemu_cortex_m3"),
             platform.port(),
             platform.baudRate(),
-            false,
+            new Option<Boolean>(true, false),
             platform.userThreads()));
     return true;
   }
+
+  public static boolean makeFlexPRETCompatible(TargetConfig config) {
+    /**
+     * FlexPRET has a maximum of eight hardware threads; override the chosen number of worker
+     * threads to be 0 (meaning run-time selects it).
+     *
+     * <p>This is to avoid failing tests that have e.g., `workers: 16`.
+     */
+    WorkersProperty.INSTANCE.override(config, 0);
+
+    var platform = config.get(PlatformProperty.INSTANCE);
+    PlatformProperty.INSTANCE.override(
+        config,
+        new PlatformOptions(
+            Platform.FLEXPRET,
+            new Option<String>(true, "emulator"),
+            platform.port(),
+            platform.baudRate(),
+            new Option<Boolean>(true, false),
+            platform.userThreads()));
+    return true;
+  }
+
+  public static boolean makeFlexPRETCompatibleUnthreaded(TargetConfig config) {
+    disableThreading(config);
+    return makeFlexPRETCompatible(config);
+  }
+
+  public static boolean makePatmosCompatible(TargetConfig config) {
+    /**
+     * Patmos has a maximum of eight hardware threads; override the chosen number of worker threads
+     * to be 0 (meaning run-time selects it).
+     *
+     * <p>This is to avoid failing tests that have e.g., `workers: 16`.
+     */
+    WorkersProperty.INSTANCE.override(config, 0);
+
+    // Skip physical busy-waits in the simulator. Cycle-accurate patemu (and even pasim) can spend
+    // unbounded wall time spinning for millisecond-scale timeouts; smoke tests validate logical
+    // behavior, not real-time pacing on the emulator.
+    FastProperty.INSTANCE.override(config, true);
+
+    // NOTE: like Zephyr emulations (see makeZephyrCompatible), debug log-levels are suspected to
+    // cause hangs/crashes on Patmos's constrained, MMU-less memory (extra stack depth from
+    // variadic debug-print marshaling). Use WARN instead.
+    LoggingProperty.INSTANCE.override(config, LogLevel.WARN);
+
+    var platform = config.get(PlatformProperty.INSTANCE);
+    PlatformProperty.INSTANCE.override(
+        config,
+        new PlatformOptions(
+            Platform.PATMOS,
+            new Option<String>(true, "emulator"),
+            platform.port(),
+            platform.baudRate(),
+            new Option<Boolean>(true, false),
+            platform.userThreads()));
+    return true;
+  }
+
+  public static boolean makePatmosCompatibleUnthreaded(TargetConfig config) {
+    disableThreading(config);
+    return makePatmosCompatible(config);
+  }
+
   /**
    * Make no changes to the configuration.
    *

@@ -35,6 +35,7 @@ import org.lflang.tests.TestBase.TestLevel;
  * A registry to retrieve tests from, organized by target and category.
  *
  * @author Marten Lohstroh
+ * @ingroup Tests
  */
 @Singleton
 public class TestRegistry {
@@ -288,6 +289,7 @@ public class TestRegistry {
       return this.map.get(t).get(c);
     }
   }
+
   /**
    * Enumeration of test categories, used to map tests to categories. The nearest containing
    * directory that matches any of the categories will determine the category that the test is
@@ -312,6 +314,16 @@ public class TestRegistry {
   public enum TestCategory {
     /** Tests about concurrent execution. */
     CONCURRENT(true, "", TestLevel.EXECUTION),
+    /**
+     * Tests about asynchronous interaction with the runtime, such as reactions that block and
+     * add worker threads to compensate. These require the threaded runtime.
+     */
+    ASYNC(false, "", TestLevel.EXECUTION),
+    /**
+     * Tests of the asynchronous API (lf_async_ext, lf_await_ext) in externally defined reactions.
+     * These require the threaded runtime and are not compatible with the C++ wrapper.
+     */
+    ASYNC_NO_INLINING(false, "async" + File.separator + "no_inlining", TestLevel.EXECUTION),
     /** Test about enclaves */
     ENCLAVE(false, "", TestLevel.EXECUTION),
     /** Basic tests, ie, tests that all targets are supposed to implement. */
@@ -322,6 +334,7 @@ public class TestRegistry {
     MULTIPORT(true, "", TestLevel.EXECUTION),
     /** Tests about federated execution. */
     FEDERATED(true, "", TestLevel.EXECUTION),
+    FEDERATED_SST(true, "federated" + File.separator + "sst", TestLevel.EXECUTION),
     /** Tests about specific target properties. */
     PROPERTIES(true, "", TestLevel.EXECUTION),
     /** Tests concerning modal reactors */
@@ -335,6 +348,8 @@ public class TestRegistry {
     ZEPHYR_THREADED(false, "zephyr" + File.separator + "threaded", TestLevel.BUILD),
     ZEPHYR_UNTHREADED(false, "zephyr" + File.separator + "unthreaded", TestLevel.BUILD),
     ZEPHYR_BOARDS(false, "zephyr" + File.separator + "boards", TestLevel.BUILD),
+    FLEXPRET(false, "flexpret", TestLevel.BUILD),
+    PATMOS(false, "patmos", TestLevel.EXECUTION),
     VERIFIER(false, "verifier", TestLevel.EXECUTION),
     TARGET(false, "", TestLevel.EXECUTION);
 

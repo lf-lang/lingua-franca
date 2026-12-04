@@ -1,6 +1,7 @@
 package org.lflang.federated.generator;
 
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -9,17 +10,19 @@ import org.lflang.ast.FormattingUtil;
 import org.lflang.generator.CodeBuilder;
 import org.lflang.lf.Import;
 import org.lflang.lf.Model;
+import org.lflang.util.ImportUtil;
 
 /**
  * Helper class to generate import statements for a federate.
  *
  * @author Soroush Bateni
+ * @ingroup Federated
  */
 public class FedImportEmitter {
 
   private static final Set<Import> visitedImports = new HashSet<>();
 
-  /** Generate import statements for {@code federate}. */
+  /** Generate import statements for `federate`. */
   String generateImports(FederateInstance federate, FederationFileConfig fileConfig) {
     var imports =
         ((Model) federate.instantiation.eContainer().eContainer())
@@ -31,7 +34,50 @@ public class FedImportEmitter {
         .forEach(
             i -> {
               visitedImports.add(i);
-              Path importPath = fileConfig.srcPath.resolve(i.getImportURI()).toAbsolutePath();
+              Path importPath;
+              if (i.getImportURI() != null) {
+                importPath =
+                    fileConfig.srcPath.resolve(Paths.get(i.getImportURI())).toAbsolutePath();
+              } else {
+                // Support import syntax where the library file may be omitted:
+                //   import ReactorClassName from <packageName>
+                //   import ReactorClassName from <packageName/subdir>
+                // which map to src/lib[/subdir]/ReactorClassName.lf (or .ulf)
+                if (!ImportUtil.specifiesLibraryFile(i.getImportPackage())) {
+                  if (i.getReactorClasses().size() != 1) {
+                    throw new IllegalArgumentException(
+                        "Import from <"
+                            + i.getImportPackage()
+                            + "> omitted the library file name, but the import statement "
+                            + "imports multiple reactor classes. Use <package/file.lf> instead.");
+                  }
+                  var reactorClassName =
+                      ImportUtil.getImportedReactorClassName(i.getReactorClasses().get(0));
+                  if (reactorClassName == null || reactorClassName.isBlank()) {
+                    throw new IllegalArgumentException(
+                        "Cannot resolve imported reactor class name for import from <"
+                            + i.getImportPackage()
+                            + ">.");
+                  }
+                  importPath =
+                      fileConfig
+                          .srcPath
+                          .resolve(
+                              ImportUtil.buildPackageURIfromSrc(
+                                  i.getImportPackage(),
+                                  fileConfig.srcPath.toString(),
+                                  reactorClassName + ".lf"))
+                          .toAbsolutePath();
+                } else {
+                  importPath =
+                      fileConfig
+                          .srcPath
+                          .resolve(
+                              ImportUtil.buildPackageURIfromSrc(
+                                  i.getImportPackage(), fileConfig.srcPath.toString()))
+                          .toAbsolutePath();
+                }
+              }
               i.setImportURI(
                   fileConfig.getSrcPath().relativize(importPath).toString().replace('\\', '/'));
             });

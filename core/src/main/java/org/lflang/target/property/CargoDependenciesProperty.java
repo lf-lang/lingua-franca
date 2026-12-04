@@ -3,6 +3,7 @@ package org.lflang.target.property;
 import java.util.HashMap;
 import java.util.Map;
 import org.lflang.MessageReporter;
+import org.lflang.generator.InvalidLfSourceException;
 import org.lflang.generator.rust.CargoDependencySpec;
 import org.lflang.generator.rust.CargoDependencySpec.CargoDependenciesPropertyType;
 import org.lflang.lf.Element;
@@ -13,7 +14,7 @@ import org.lflang.lf.LfFactory;
 /**
  * Dependency specifications for Cargo. This property looks like this:
  *
- * <pre>{@code
+ * ```
  * cargo-dependencies: {
  *    // Name-of-the-crate: "version"
  *    rand: "0.8",
@@ -33,7 +34,7 @@ import org.lflang.lf.LfFactory;
  *      features: ["some-cargo-feature",]
  *    }
  * }
- * }</pre>
+ * ```
  */
 public final class CargoDependenciesProperty
     extends TargetProperty<Map<String, CargoDependencySpec>, CargoDependenciesPropertyType> {
@@ -52,7 +53,13 @@ public final class CargoDependenciesProperty
 
   @Override
   protected Map<String, CargoDependencySpec> fromAst(Element node, MessageReporter reporter) {
-    return CargoDependencySpec.parseAll(node);
+    Map<String, CargoDependencySpec> map = null;
+    try {
+      map = CargoDependencySpec.parseAll(node);
+    } catch (InvalidLfSourceException e) {
+      reporter.at(e.getNode()).error(e.getMessage());
+    }
+    return map;
   }
 
   @Override

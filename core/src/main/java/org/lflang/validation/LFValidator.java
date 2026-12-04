@@ -27,6 +27,8 @@
 
 package org.lflang.validation;
 
+import static org.lflang.AttributeUtils.isEnclave;
+import static org.lflang.ast.ASTUtils.allInstantiations;
 import static org.lflang.ast.ASTUtils.inferPortWidth;
 import static org.lflang.ast.ASTUtils.isGeneric;
 import static org.lflang.ast.ASTUtils.toDefinition;
@@ -62,6 +64,8 @@ import org.lflang.TimeValue;
 import org.lflang.ast.ASTUtils;
 import org.lflang.federated.serialization.SupportedSerializers;
 import org.lflang.federated.validation.FedValidator;
+import org.lflang.generator.GeneratorArguments;
+import org.lflang.generator.GeneratorUtils;
 import org.lflang.generator.NamedInstance;
 import org.lflang.generator.c.TypeParameterizedReactor;
 import org.lflang.lf.Action;
@@ -72,6 +76,7 @@ import org.lflang.lf.BracedListExpression;
 import org.lflang.lf.BracketListExpression;
 import org.lflang.lf.BuiltinTrigger;
 import org.lflang.lf.BuiltinTriggerRef;
+import org.lflang.lf.CodeExpr;
 import org.lflang.lf.Connection;
 import org.lflang.lf.Deadline;
 import org.lflang.lf.Expression;
@@ -93,12 +98,12 @@ import org.lflang.lf.NamedHost;
 import org.lflang.lf.Output;
 import org.lflang.lf.Parameter;
 import org.lflang.lf.ParameterReference;
+import org.lflang.lf.ParenthesisListExpression;
 import org.lflang.lf.Port;
 import org.lflang.lf.Preamble;
 import org.lflang.lf.Reaction;
 import org.lflang.lf.Reactor;
 import org.lflang.lf.ReactorDecl;
-import org.lflang.lf.STP;
 import org.lflang.lf.Serializer;
 import org.lflang.lf.StateVar;
 import org.lflang.lf.TargetDecl;
@@ -141,9 +146,7 @@ public class LFValidator extends BaseLFValidator {
   public void checkAction(Action action) {
     checkName(action.getName(), Literals.VARIABLE__NAME);
     if (action.getOrigin() == ActionOrigin.NONE) {
-      error(
-          "Action must have modifier {@code logical} or {@code physical}.",
-          Literals.ACTION__ORIGIN);
+      error("Action must have modifier `logical` or `physical`.", Literals.ACTION__ORIGIN);
     }
     if (action.getPolicy() != null && !SPACING_VIOLATION_POLICIES.contains(action.getPolicy())) {
       error(
@@ -160,26 +163,13 @@ public class LFValidator extends BaseLFValidator {
 
   @Check(CheckType.FAST)
   public void checkInitializer(Initializer init) {
-    if (init.isBraces() && target != Target.CPP) {
+    if (!init.isAssign() && target.mandatesEqualsInitializers()) {
       error(
-          "Brace initializers are only supported for the C++ target", Literals.INITIALIZER__BRACES);
-    } else if (init.isParens() && target.mandatesEqualsInitializers()) {
-      var message =
-          "This syntax is deprecated in the "
-              + target
-              + " target, use an equal sign instead of parentheses for assignment.";
-      if (init.getExprs().size() == 1) {
-        message += " (run the formatter to fix this automatically)";
-      }
-      warning(message, Literals.INITIALIZER__PARENS);
-    } else if (!init.isAssign() && init.eContainer() instanceof Assignment) {
-      var feature = init.isBraces() ? Literals.INITIALIZER__BRACES : Literals.INITIALIZER__PARENS;
-      var message =
-          "This syntax is deprecated, do not use parentheses or braces but an equal sign.";
-      if (init.getExprs().size() == 1) {
-        message += " (run the formatter to fix this automatically)";
-      }
-      warning(message, feature);
+          "The "
+              + target.getDisplayName()
+              + " target does not support brace or parenthesis based initialization. Please use the"
+              + " assignment operator '=' instead.",
+          Literals.INITIALIZER__EXPR);
     }
   }
 
@@ -188,7 +178,7 @@ public class LFValidator extends BaseLFValidator {
     if (!target.allowsBracedListExpressions()) {
       var message =
           "Braced expression lists are not a valid expression for the " + target + " target.";
-      error(message, Literals.BRACED_LIST_EXPRESSION.eContainmentFeature());
+      error(message, Literals.BRACED_LIST_EXPRESSION__ITEMS);
     }
   }
 
@@ -197,7 +187,16 @@ public class LFValidator extends BaseLFValidator {
     if (!target.allowsBracketListExpressions()) {
       var message =
           "Bracketed expression lists are not a valid expression for the " + target + " target.";
-      error(message, Literals.BRACKET_LIST_EXPRESSION.eContainmentFeature());
+      error(message, Literals.BRACKET_LIST_EXPRESSION__ITEMS);
+    }
+  }
+
+  @Check(CheckType.FAST)
+  public void checkParenthesisExpression(ParenthesisListExpression expr) {
+    if (!target.allowsParenthesisListExpressions()) {
+      var message =
+          "Parenthesis expression lists are not a valid expression for the " + target + " target.";
+      error(message, Literals.PARENTHESIS_LIST_EXPRESSION__ITEMS);
     }
   }
 
@@ -230,7 +229,6 @@ public class LFValidator extends BaseLFValidator {
 
   @Check(CheckType.FAST)
   public void checkConnection(Connection connection) {
-
     // Report if connection is part of a cycle.
     Set<NamedInstance<?>> cycles = this.info.topologyCycles();
     for (VarRef lp : connection.getLeftPorts()) {
@@ -286,7 +284,7 @@ public class LFValidator extends BaseLFValidator {
           } else {
             var portType = portTypeIfResolvable(port);
             if (!sameType(type, portType)) {
-              error("Types do not match.", Literals.CONNECTION__LEFT_PORTS);
+              warning("Multiple types in connection statement.", Literals.CONNECTION__ITERATED);
             }
           }
         }
@@ -415,6 +413,169 @@ public class LFValidator extends BaseLFValidator {
     checkExpressionIsTime(deadline.getDelay(), Literals.DEADLINE__DELAY);
   }
 
+  // Check that in the C target we have no enclaves within modes.
+  @Check(CheckType.NORMAL)
+  public void checkCEnclaveNotInMode(Reactor reactor) {
+    if (isCBasedTarget() && reactor.isMain()) {
+      for (var inst : ASTUtils.allInstantiations(reactor)) {
+        boolean isInMode = inst.eContainer() instanceof Mode;
+        boolean isEnclave = isEnclave(inst);
+
+        if (isInMode && isEnclave) {
+          error("Enclaves in modes not supported", Literals.WIDTH_SPEC__TERMS);
+          return;
+        }
+
+        searchForEnclavesInModes(
+            ASTUtils.toDefinition(inst.getReactorClass()), inst.eContainer() instanceof Mode);
+      }
+    }
+  }
+
+  /**
+   * Helper function to search down the containment hierarchy for enclaves in modes.
+   *
+   * @param reactor The reactor in which to search for enclaves and modes.
+   * @param reactorIsInMode Whether this reactor itself is in a mode.
+   */
+  private void searchForEnclavesInModes(Reactor reactor, boolean reactorIsInMode) {
+    for (var inst : ASTUtils.allInstantiations(reactor)) {
+
+      boolean isInMode = inst.eContainer() instanceof Mode;
+      boolean isEnclave = isEnclave(inst);
+
+      if ((isInMode || reactorIsInMode) && isEnclave) {
+        error("Enclaves in modes not supported", Literals.WIDTH_SPEC__TERMS);
+        return;
+      }
+
+      searchForEnclavesInModes(ASTUtils.toDefinition(inst.getReactorClass()), isInMode);
+    }
+  }
+
+  @Check(CheckType.NORMAL)
+  public void checkCEnclaves(Instantiation inst) {
+    if (isCBasedTarget() && isEnclave(inst)) {
+      // 1. Disallow banks of enclaves
+      if (inst.getWidthSpec() != null) {
+        error(
+            "Banks of enclaves are not supported in the C target",
+            Literals.INSTANTIATION__WIDTH_SPEC);
+      }
+
+      // 2. Disallow multiports and array ports   on enclaves
+      Reactor encDef = ASTUtils.toDefinition(inst.getReactorClass());
+      for (Input input : encDef.getInputs()) {
+        if (input.getWidthSpec() != null) {
+          error(
+              "Enclaves with multiports not supported in the C target",
+              Literals.INSTANTIATION__REACTOR_CLASS);
+        }
+        if (input.getType().getCStyleArraySpec() != null) {
+          error(
+              "Enclaves do not currently support ports with array types in the C target",
+              Literals.INSTANTIATION__REACTOR_CLASS);
+        }
+      }
+      for (Output output : encDef.getOutputs()) {
+        if (output.getWidthSpec() != null) {
+          error(
+              "Enclaves with multiports not supported in the C target",
+              Literals.INSTANTIATION__REACTOR_CLASS);
+        }
+        if (output.getType().getCStyleArraySpec() != null) {
+          error(
+              "Enclaves do not currently support ports with array types in the C target",
+              Literals.INSTANTIATION__REACTOR_CLASS);
+        }
+      }
+
+      // 4. Disallow enclave ports as triggers, sources or effects of reactions of the parent.
+      Reactor parent = (Reactor) inst.eContainer();
+      for (Reaction r : parent.getReactions()) {
+        for (VarRef effect : r.getEffects()) {
+          if (effect.getContainer().equals(inst)) {
+            error(
+                "Enclave input ports can not be driven by reactions",
+                Literals.INSTANTIATION__REACTOR_CLASS);
+          }
+        }
+        for (VarRef source : r.getSources()) {
+          if (source.getContainer().equals(inst)) {
+            error(
+                "Enclave output ports can not be sources for reactions",
+                Literals.INSTANTIATION__REACTOR_CLASS);
+          }
+        }
+        for (TriggerRef trigger : r.getTriggers()) {
+          if (trigger instanceof VarRef) {
+            if (((VarRef) trigger).getContainer().equals(inst)) {
+              error(
+                  "Enclave output ports can not be triggers for reactions",
+                  Literals.INSTANTIATION__REACTOR_CLASS);
+            }
+          }
+        }
+      }
+
+      // 5. Disallow an enclave connected mixed with multiport and bank connection
+      // Get all connections involving this enclave
+      List<Connection> connections =
+          parent.getConnections().stream()
+              .filter(
+                  c ->
+                      Stream.concat(c.getLeftPorts().stream(), c.getRightPorts().stream())
+                              .filter(port -> port.getContainer().equals(inst))
+                              .toList()
+                              .size()
+                          > 0)
+              .toList();
+      // Look for multi-connections.
+      connections.forEach(
+          c -> {
+            if (c.getRightPorts().size() > 1 || c.getLeftPorts().size() > 1) {
+              error(
+                  "Enclaves only supported with singular connections.",
+                  Literals.CONNECTION__LEFT_PORTS);
+            }
+          });
+      // Look for interleaved, multiport and bank connections inside these connections
+      connections.stream()
+          .flatMap(c -> Stream.concat(c.getLeftPorts().stream(), c.getRightPorts().stream()))
+          .forEach(
+              p -> {
+                if (p.isInterleaved()) {
+                  error(
+                      "Enclaves cannot be involved in interleaved connections",
+                      Literals.CONNECTION__LEFT_PORTS);
+                }
+                if (((Port) p.getVariable()).getWidthSpec() != null) {
+                  error(
+                      "Enclaves cannot be involved in multiport connections",
+                      Literals.CONNECTION__LEFT_PORTS);
+                }
+                if (p.getContainer().getWidthSpec() != null) {
+                  error(
+                      "Enclaves cannot be involved in bank connections",
+                      Literals.CONNECTION__LEFT_PORTS);
+                }
+              });
+
+      // 6. Look for zero-delay cycles between enclaves
+      //  This is done in CEnclaveGenerator.java
+    }
+  }
+
+  @Check(CheckType.FAST)
+  public void checkEnclaveOnWindows(Instantiation inst) {
+    if (isEnclave(inst) && GeneratorUtils.isHostWindows()) {
+      warning(
+          "Enclaves are not supported on Windows platforms. This may cause compilation or runtime"
+              + " errors.",
+          Literals.INSTANTIATION__REACTOR_CLASS);
+    }
+  }
+
   @Check(CheckType.FAST)
   public void checkHost(Host host) {
     String addr = host.getAddr();
@@ -433,7 +594,15 @@ public class LFValidator extends BaseLFValidator {
 
   @Check
   public void checkImport(Import imp) {
-    if (toDefinition(imp.getReactorClasses().get(0)).eResource().getErrors().size() > 0) {
+    if (imp.getReactorClasses().isEmpty()) {
+      return;
+    }
+    var imported = toDefinition(imp.getReactorClasses().get(0));
+    if (imported == null || imported.eResource() == null) {
+      error("Error loading resource.", Literals.IMPORT__IMPORT_URI); // FIXME: print specifics.
+      return;
+    }
+    if (imported.eResource().getErrors().size() > 0) {
       error("Error loading resource.", Literals.IMPORT__IMPORT_URI); // FIXME: print specifics.
       return;
     }
@@ -505,6 +674,11 @@ public class LFValidator extends BaseLFValidator {
               + instantiation.getReactorClass().getName(),
           Literals.INSTANTIATION__REACTOR_CLASS);
     }
+    if (AttributeUtils.getEnclaveAttribute(instantiation) != null && !target.supportsEnclaves()) {
+      error(
+          "This target does not support enclaves." + instantiation.getReactorClass().getName(),
+          Literals.INSTANTIATION__REACTOR_CLASS);
+    }
 
     // Report error if this instantiation is part of a cycle.
     // FIXME: improve error message.
@@ -533,10 +707,70 @@ public class LFValidator extends BaseLFValidator {
         error("Variable-width banks are not supported.", Literals.INSTANTIATION__WIDTH_SPEC);
       }
     }
+
+    // Polyglot-specific instantiation checks.
+    if (target == Target.Polyglot) {
+      Reactor enclosing = (Reactor) instantiation.eContainer();
+      var instantiatedLang = polyglotReactorLanguage(reactor);
+      if (enclosing.isFederated()) {
+        // Top-level federate: language must be known (either @language or imported from C/Python).
+        if (instantiatedLang.isEmpty()) {
+          error(
+              "Reactor '"
+                  + reactor.getName()
+                  + "' must have a @language(C) or @language(Python) annotation in Polyglot"
+                  + " mode, or be imported from a file with target C or Python.",
+              Literals.INSTANTIATION__REACTOR_CLASS);
+        }
+      } else {
+        // Nested instantiation: reactor language must match the enclosing reactor's language.
+        var enclosingLang = polyglotReactorLanguage(enclosing);
+        if (enclosingLang.isPresent()
+            && instantiatedLang.isPresent()
+            && enclosingLang.get() != instantiatedLang.get()) {
+          error(
+              "Cannot instantiate a "
+                  + instantiatedLang.get().getDisplayName()
+                  + " reactor inside a "
+                  + enclosingLang.get().getDisplayName()
+                  + " reactor in Polyglot mode.",
+              Literals.INSTANTIATION__REACTOR_CLASS);
+        }
+      }
+    }
+  }
+
+  /**
+   * Return the effective compilation target of a reactor in a Polyglot program. Returns {@link
+   * Target#C} for a reactor with {@code @language(C)} or imported from a {@code target C} file,
+   * {@link Target#Python} for the Python equivalents, and an empty optional if the language cannot
+   * be determined (e.g., the reactor is locally defined in the Polyglot file without an
+   * annotation).
+   */
+  private Optional<Target> polyglotReactorLanguage(Reactor reactor) {
+    String langAttr = AttributeUtils.getAttributeValue(reactor, "language");
+    if (langAttr != null) {
+      return Target.forName(langAttr);
+    }
+    // Infer from the source file's target declaration.
+    var targetDecl = GeneratorUtils.findTargetDecl(reactor.eResource());
+    if (targetDecl == null) return Optional.empty();
+    return Target.forName(targetDecl.getName())
+        .filter(t -> t == Target.C || t == Target.CCPP || t == Target.Python)
+        .map(t -> t == Target.CCPP ? Target.C : t);
   }
 
   @Check(CheckType.FAST)
   public void checkModel(Model model) {
+    if (model.getTarget() == null) {
+      if (isUlfFile(model)) {
+        this.target = Target.UC;
+      } else {
+        error("Target declaration is required in .lf files.", Literals.MODEL__TARGET);
+        // Avoid NPEs in subsequent @Check methods that rely on `this.target`.
+        this.target = Target.Python;
+      }
+    }
     // Since we're doing a fast check, we only want to update
     // if the model info hasn't been initialized yet. If it has,
     // we use the old information and update it during a normal
@@ -593,26 +827,45 @@ public class LFValidator extends BaseLFValidator {
     }
 
     if (param.getInit() != null) {
-      for (Expression expr : param.getInit().getExprs()) {
-        if (expr instanceof ParameterReference) {
-          // Initialization using parameters is forbidden.
-          error("Parameter cannot be initialized using parameter.", Literals.PARAMETER__INIT);
-        }
+      final var expr = param.getInit().getExpr();
+      if (expr instanceof ParameterReference) {
+        // Initialization using parameters is forbidden.
+        error("Parameter cannot be initialized using parameter.", Literals.PARAMETER__INIT);
       }
     }
 
     if (this.target == Target.CPP) {
       EObject container = param.eContainer();
-      Reactor reactor = (Reactor) container;
-      if (reactor.isMain()) {
-        // we need to check for the cli parameters that are always taken
-        List<String> cliParams = List.of("t", "threads", "o", "timeout", "f", "fast", "help");
-        if (cliParams.contains(param.getName())) {
-          error(
-              "Parameter '"
-                  + param.getName()
-                  + "' is already in use as command line argument by Lingua Franca,",
-              Literals.PARAMETER__NAME);
+      if (container instanceof Reactor) {
+        Reactor reactor = (Reactor) container;
+        if (reactor.isMain()) {
+          // we need to check for the cli parameters that are always taken
+          List<String> cliParams = List.of("t", "threads", "o", "timeout", "f", "fast", "help");
+          if (cliParams.contains(param.getName())) {
+            error(
+                "Parameter '"
+                    + param.getName()
+                    + "' is already in use as command line argument by Lingua Franca,",
+                Literals.PARAMETER__NAME);
+          }
+        }
+      }
+    }
+
+    if (isCBasedTarget()) {
+      EObject container = param.eContainer();
+      if (container instanceof Reactor) {
+        Reactor reactor = (Reactor) container;
+        if (reactor.isMain() || reactor.isFederated()) {
+          List<String> reservedNames =
+              List.of("fast", "timeout", "keepalive", "workers", "id", "rti", "help");
+          if (reservedNames.contains(param.getName())) {
+            error(
+                "Parameter '"
+                    + param.getName()
+                    + "' name conflicts with a built-in command-line option.",
+                Literals.PARAMETER__NAME);
+          }
         }
       }
     }
@@ -672,7 +925,9 @@ public class LFValidator extends BaseLFValidator {
             Literals.REACTION__CODE);
         return;
       }
-      if (reaction.getDeadline() == null && reaction.getStp() == null) {
+      if (reaction.getDeadline() == null
+          && reaction.getStp() == null
+          && reaction.getTardy() == null) {
         var text = NodeModelUtils.findActualNodeFor(reaction).getText();
         var matcher = Pattern.compile("\\)\\s*[\\n\\r]+(.*[\\n\\r])*.*->").matcher(text);
         if (matcher.find()) {
@@ -704,6 +959,14 @@ public class LFValidator extends BaseLFValidator {
             error(
                 String.format(
                     "Cannot have an output of this reactor as a trigger: %s",
+                    triggerVarRef.getVariable().getName()),
+                Literals.REACTION__TRIGGERS);
+          } else if (AttributeUtils.getEnclaveAttribute(triggerVarRef.getContainer()) != null) {
+            // Enclaves in Cpp, C, and Python
+            error(
+                String.format(
+                    "Triggering a reaction with the output of a contained enclave is not supported:"
+                        + " %s",
                     triggerVarRef.getVariable().getName()),
                 Literals.REACTION__TRIGGERS);
           }
@@ -912,6 +1175,15 @@ public class LFValidator extends BaseLFValidator {
       if (!fileName.equals("__synthetic0")) {
         checkReactorName(fileName);
       }
+
+      // We dont allow federates with enclaves inside
+      if (reactor.isFederated() && isCBasedTarget()) {
+        Set<Instantiation> enclaves = ASTUtils.getEnclaves(reactor);
+        if (!enclaves.isEmpty()) {
+          error("Enclaves not supported in federated programs", Literals.REACTOR__FEDERATED);
+        }
+      }
+
     } else {
       // Not federated or main.
       if (reactor.getName() == null) {
@@ -1002,12 +1274,40 @@ public class LFValidator extends BaseLFValidator {
 
       FedValidator.validateFederatedReactor(reactor, this.errorReporter);
     }
+
+    // Polyglot-specific checks.
+    if (target == Target.Polyglot) {
+      if (reactor.isMain() && !reactor.isFederated()) {
+        // The main reactor in a Polyglot program must be a federated reactor.
+        error(
+            "The Polyglot target requires a 'federated reactor' declaration.",
+            Literals.REACTOR__MAIN);
+      }
+      if (!reactor.isFederated() && !reactor.isMain()) {
+        // Every non-federated reactor must declare its language via @language, unless it is
+        // imported from a file that itself declares target C or target Python (in which case the
+        // language is implied by the source file).
+        String lang = AttributeUtils.getAttributeValue(reactor, "language");
+        if (lang == null && polyglotReactorLanguage(reactor).isEmpty()) {
+          error(
+              "Reactor '"
+                  + reactor.getName()
+                  + "' must have a @language(C) or @language(Python) annotation in Polyglot"
+                  + " mode, or be imported from a file with target C or Python.",
+              Literals.REACTOR_DECL__NAME);
+        }
+      }
+    }
   }
 
   /** Check if the requested serialization is supported. */
   @Check(CheckType.FAST)
   public void checkSerializer(Serializer serializer) {
     boolean isValidSerializer = false;
+    if (this.target == Target.Python) {
+      // Allow any serializer package name in python
+      isValidSerializer = true;
+    }
     for (SupportedSerializers method : SupportedSerializers.values()) {
       if (method.name().equalsIgnoreCase(serializer.getType())) {
         isValidSerializer = true;
@@ -1024,7 +1324,7 @@ public class LFValidator extends BaseLFValidator {
   @Check(CheckType.FAST)
   public void checkState(StateVar stateVar) {
     checkName(stateVar.getName(), Literals.STATE_VAR__NAME);
-    if (stateVar.getInit() != null && stateVar.getInit().getExprs().size() != 0) {
+    if (stateVar.getInit() != null && stateVar.getInit().getExpr() != null) {
       typeCheck(stateVar.getInit(), ASTUtils.getInferredType(stateVar), Literals.STATE_VAR__INIT);
     }
 
@@ -1032,28 +1332,13 @@ public class LFValidator extends BaseLFValidator {
       // Report if a type is missing
       error("State must have a type.", Literals.STATE_VAR__TYPE);
     }
-
-    if (isCBasedTarget()
-        && ASTUtils.isListInitializer(stateVar.getInit())
-        && stateVar.getInit().getExprs().stream()
-            .anyMatch(it -> it instanceof ParameterReference)) {
-      // In C, if initialization is done with a list, elements cannot
-      // refer to parameters.
-      error("List items cannot refer to a parameter.", Literals.STATE_VAR__INIT);
-    }
-  }
-
-  @Check(CheckType.FAST)
-  public void checkSTPOffset(STP stp) {
-    if (isCBasedTarget() && this.info.overflowingSTP.contains(stp)) {
-      error(
-          "STP offset exceeds the maximum of " + TimeValue.MAX_LONG_DEADLINE + " nanoseconds.",
-          Literals.STP__VALUE);
-    }
   }
 
   @Check(CheckType.FAST)
   public void checkTargetDecl(TargetDecl target) throws IOException {
+    if (isUlfFile(target) && target.getConfig() != null) {
+      error("Target properties are not allowed in .ulf files.", Literals.TARGET_DECL__CONFIG);
+    }
     Optional<Target> targetOpt = Target.forName(target.getName());
     if (targetOpt.isEmpty()) {
       error("Unrecognized target: " + target.getName(), Literals.TARGET_DECL__NAME);
@@ -1076,7 +1361,7 @@ public class LFValidator extends BaseLFValidator {
     if (targetProperties.eContainer() instanceof TargetDecl) {
       // Skip dictionaries that may be part of a target property value because type checking is done
       // recursively.
-      new TargetConfig(this.target).validate(targetProperties, this.info.model, getErrorReporter());
+      new TargetConfig(targetProperties.eResource(), GeneratorArguments.none(), getErrorReporter());
     }
   }
 
@@ -1089,10 +1374,34 @@ public class LFValidator extends BaseLFValidator {
 
   @Check(CheckType.FAST)
   public void checkType(Type type) {
+    if (type == null) {
+      return;
+    }
+    // For the Polyglot target, skip file-level type checks. Each reactor in a Polyglot program
+    // declares its own language via @language, and per-federate compilation validates types for
+    // the actual target language (C or Python).
+    if (this.target == Target.Polyglot) {
+      return;
+    }
     if (this.target == Target.Python) {
-      if (type != null) {
-        error("Types are not allowed in the Python target", Literals.TYPE__ID);
+      error("Types are not allowed in the Python target", Literals.TYPE__ID);
+    }
+
+    if (type.getCStyleArraySpec() != null
+        && !List.of(Target.C, Target.CCPP, Target.TS).contains(target)) {
+      if (target == Target.CPP) {
+        error(
+            "C style array specifications are not allowed in this target. Please use std::array or"
+                + " std::vector instead.",
+            Literals.TYPE__ID);
+      } else {
+        error("C style array specifications are not allowed in this target.", Literals.TYPE__ID);
       }
+    }
+
+    if (!type.getStars().isEmpty()
+        && !List.of(Target.C, Target.CPP, Target.CCPP).contains(target)) {
+      error("Pointer types are not allowed in this target.", Literals.TYPE__ID);
     }
   }
 
@@ -1133,13 +1442,151 @@ public class LFValidator extends BaseLFValidator {
   @Check(CheckType.FAST)
   public void checkAttributes(Attribute attr) {
     String name = attr.getAttrName().toString();
+    // @language is handled separately (uses a bare-ID parameter not a quoted string).
+    if (name.equals("language")) {
+      checkLanguageAttribute(attr);
+      return;
+    }
     AttributeSpec spec = AttributeSpec.ATTRIBUTE_SPECS_BY_NAME.get(name);
     if (spec == null) {
-      error("Unknown attribute.", Literals.ATTRIBUTE__ATTR_NAME);
+      error("Unknown attribute: " + name, Literals.ATTRIBUTE__ATTR_NAME);
       return;
     }
     // Check the validity of the attribute.
     spec.check(this, attr);
+    // Above generic check is not sufficient for maxwait and absent_after.
+    if (name.equals("maxwait")) {
+      checkMaxWaitAttribute(attr);
+    } else if (name.equals("absent_after")) {
+      checkAbsentAfterAttribute(attr);
+    } else if (name.equals("transient")) {
+      checkTransientAttribute(attr);
+    }
+    if (GLOBAL_ATTRIBUTE_NAMES.contains(name)) {
+      checkGlobalAttribute(attr);
+    }
+  }
+
+  private void checkLanguageAttribute(Attribute attr) {
+    // @language is only meaningful in Polyglot programs.
+    if (target != Target.Polyglot) {
+      error(
+          "@language is only allowed with the Polyglot target.",
+          attr,
+          Literals.ATTRIBUTE__ATTR_NAME);
+      return;
+    }
+    // Must be placed on a non-federated reactor definition (not on the main/federated reactor).
+    var container = attr.eContainer();
+    if (!(container instanceof org.lflang.lf.Reactor reactor)) {
+      error(
+          "@language must be placed on a reactor definition.", attr, Literals.ATTRIBUTE__ATTR_NAME);
+      return;
+    }
+    if (reactor.isFederated() || reactor.isMain()) {
+      error(
+          "@language cannot be placed on the federated reactor itself.",
+          attr,
+          Literals.ATTRIBUTE__ATTR_NAME);
+      return;
+    }
+    // The value must be a recognized, federation-capable target (C or Python for now).
+    String langName = AttributeUtils.getAttributeValue(reactor, "language");
+    var langOpt =
+        (langName != null) ? Target.forName(langName) : java.util.Optional.<Target>empty();
+    if (langOpt.isEmpty()) {
+      error(
+          "Unknown language: '" + langName + "'. Supported languages are: C, Python.",
+          attr,
+          Literals.ATTRIBUTE__ATTR_NAME);
+    } else if (langOpt.get() != Target.C && langOpt.get() != Target.Python) {
+      error(
+          "Unsupported language: '" + langName + "'. Supported languages are: C, Python.",
+          attr,
+          Literals.ATTRIBUTE__ATTR_NAME);
+    }
+  }
+
+  private void checkMaxWaitAttribute(Attribute attr) {
+    // Check that the attribute is at the top level.
+    var container = attr.eContainer();
+    if (!(container instanceof Instantiation) && !(container instanceof Connection)) {
+      warning(
+          "maxwait attribute can only be used in an instantiation or connection.",
+          attr,
+          Literals.ATTRIBUTE__ATTR_NAME);
+    }
+    var top = container.eContainer();
+    if (!(top instanceof Reactor) || !((Reactor) top).isFederated()) {
+      warning(
+          "maxwait attribute can only be used at the top level in a federated reactor.",
+          attr,
+          Literals.ATTRIBUTE__ATTR_NAME);
+      return;
+    }
+  }
+
+  private void checkGlobalAttribute(Attribute attr) {
+    var container = attr.eContainer();
+    if (!(container instanceof Reactor)) {
+      error(
+          "The @" + attr.getAttrName() + " attribute is only allowed on a reactor.",
+          Literals.ATTRIBUTE__ATTR_NAME);
+      return;
+    }
+    Reactor reactor = (Reactor) container;
+    if (!reactor.isMain() && !reactor.isFederated()) {
+      error(
+          "The @"
+              + attr.getAttrName()
+              + " attribute is only allowed on a main or federated reactor.",
+          Literals.ATTRIBUTE__ATTR_NAME);
+    }
+  }
+
+  private void checkAbsentAfterAttribute(Attribute attr) {
+    // Check that the attribute is at the top level.
+    var container = attr.eContainer();
+    if (!(container instanceof Connection)) {
+      warning(
+          "absent_after attribute can only be used in a connection.",
+          attr,
+          Literals.ATTRIBUTE__ATTR_NAME);
+    }
+    var top = container.eContainer();
+    if (!(top instanceof Reactor) || !((Reactor) top).isFederated()) {
+      warning(
+          "absent_after attribute can only be used at the top level in a federated reactor.",
+          attr,
+          Literals.ATTRIBUTE__ATTR_NAME);
+      return;
+    }
+  }
+
+  /** @transient marks a federate instantiation as transient (join/leave during execution). */
+  private void checkTransientAttribute(Attribute attr) {
+    EObject container = attr.eContainer();
+    if (!(container instanceof Instantiation)) {
+      error(
+          "The @transient attribute can only be applied to a federate instantiation.",
+          attr,
+          Literals.ATTRIBUTE__ATTR_NAME);
+      return;
+    }
+    EObject parent = container.eContainer();
+    if (!(parent instanceof Reactor reactor) || !reactor.isFederated()) {
+      error(
+          "The @transient attribute can only be applied inside a federated reactor.",
+          attr,
+          Literals.ATTRIBUTE__ATTR_NAME);
+      return;
+    }
+    if (!isCBasedTarget() && this.target != Target.Python) {
+      error(
+          "The @transient attribute is only supported for the C and Python targets.",
+          attr,
+          Literals.ATTRIBUTE__ATTR_NAME);
+    }
   }
 
   @Check(CheckType.FAST)
@@ -1157,7 +1604,7 @@ public class LFValidator extends BaseLFValidator {
                 Literals.WIDTH_SPEC__TERMS);
           }
         } else if (term.getPort() != null) {
-          // Widths given with {@code widthof()} are not supported (yet?).
+          // Widths given with `widthof()` are not supported (yet?).
           // This feature is currently only used for after delays.
           error("widthof is not supported.", Literals.WIDTH_SPEC__TERMS);
         } else if (term.getCode() != null) {
@@ -1381,7 +1828,7 @@ public class LFValidator extends BaseLFValidator {
                 }
               }
               // continue with inner
-              for (var innerInstance : check.getInstantiations()) {
+              for (var innerInstance : allInstantiations(check)) {
                 var next = (Reactor) innerInstance.getReactorClass();
                 if (!checked.contains(next)) {
                   toCheck.push(next);
@@ -1411,7 +1858,7 @@ public class LFValidator extends BaseLFValidator {
 
   @Check(CheckType.FAST)
   public void checkStateResetWithoutInitialValue(StateVar state) {
-    if (state.isReset() && (state.getInit() == null || state.getInit().getExprs().isEmpty())) {
+    if (state.isReset() && (state.getInit() == null)) {
       error(
           "The state variable can not be automatically reset without an initial value.",
           state,
@@ -1455,7 +1902,7 @@ public class LFValidator extends BaseLFValidator {
                             .anyMatch(c -> c.getDelay() != null);
 
                 // continue with inner
-                for (var innerInstance : check.getInstantiations()) {
+                for (var innerInstance : ASTUtils.allInstantiations(check)) {
                   var next = (Reactor) innerInstance.getReactorClass();
                   if (!checked.contains(next)) {
                     toCheck.push(next);
@@ -1572,40 +2019,8 @@ public class LFValidator extends BaseLFValidator {
       return;
     }
 
-    // TODO:
-    //  type is list => init is list
-    //  type is fixed with size n => init is fixed with size n
-    // Specifically for C: list can only be literal or time lists
-
     if (type.isTime) {
-      if (type.isList) {
-        // list of times
-        var exprs = init.getExprs();
-        if (exprs.isEmpty()) {
-          error("Expected at least one time value.", feature);
-          return;
-        }
-        if (exprs.size() == 1 && exprs.get(0) instanceof BracedListExpression) {
-          exprs = ((BracedListExpression) exprs.get(0)).getItems();
-        }
-        for (var component : exprs) {
-          checkExpressionIsTime(component, feature);
-        }
-      } else {
-        checkExpressionIsTime(init, feature);
-      }
-    }
-  }
-
-  private void checkExpressionIsTime(Initializer init, EStructuralFeature feature) {
-    if (init == null) {
-      return;
-    }
-
-    if (init.getExprs().size() != 1) {
-      error("Expected exactly one time value.", feature);
-    } else {
-      checkExpressionIsTime(ASTUtils.asSingleExpr(init), feature);
+      checkExpressionIsTime(init.getExpr(), feature);
     }
   }
 
@@ -1624,14 +2039,30 @@ public class LFValidator extends BaseLFValidator {
       if (ASTUtils.isZero(((Literal) value).getLiteral())) {
         return;
       }
-
       if (ASTUtils.isInteger(((Literal) value).getLiteral())) {
         error("Missing time unit.", feature);
         return;
       }
-      // fallthrough
+    } else if (target == Target.CPP) {
+      if (value instanceof ParenthesisListExpression) {
+        final var exprs = ((ParenthesisListExpression) value).getItems();
+        if (exprs.size() == 1) {
+          checkExpressionIsTime(exprs.get(0), feature);
+          return;
+        }
+      } else if (value instanceof BracedListExpression) {
+        final var exprs = ((BracedListExpression) value).getItems();
+        if (exprs.size() == 1) {
+          checkExpressionIsTime(exprs.get(0), feature);
+          return;
+        }
+      } else if (value instanceof CodeExpr) {
+        // We leave checking of target code expressions to the target compiler
+        return;
+      }
     }
 
+    // fallthrough
     error("Invalid time value.", feature);
   }
 
@@ -1776,6 +2207,11 @@ public class LFValidator extends BaseLFValidator {
     return type1.getCode().getBody().equals(type2.getCode().getBody());
   }
 
+  /** Return true if the given object is in a file with the .ulf extension. */
+  private boolean isUlfFile(EObject object) {
+    return "ulf".equalsIgnoreCase(object.eResource().getURI().fileExtension());
+  }
+
   //////////////////////////////////////////////////////////////
   //// Private fields.
 
@@ -1838,7 +2274,11 @@ public class LFValidator extends BaseLFValidator {
       "Reserved words in the target language are not allowed for objects (inputs, outputs, actions,"
           + " timers, parameters, state, reactor definitions, and reactor instantiation): ";
 
-  private static List<String> SPACING_VIOLATION_POLICIES = List.of("defer", "drop", "replace");
+  private static final Set<String> GLOBAL_ATTRIBUTE_NAMES =
+      Set.of("build_type", "logging", "timeout", "fast", "keepalive", "platform");
+
+  private static List<String> SPACING_VIOLATION_POLICIES =
+      List.of("defer", "drop", "replace", "update");
 
   private static String UNDERSCORE_MESSAGE =
       "Names of objects (inputs, outputs, actions, timers, parameters, "

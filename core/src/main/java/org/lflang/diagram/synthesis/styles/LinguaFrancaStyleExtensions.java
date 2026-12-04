@@ -1,32 +1,10 @@
-/*************
- * Copyright (c) 2020, Kiel University.
- *
- * Redistribution and use in source and binary forms, with or without modification,
- * are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice,
- *    this list of conditions and the following disclaimer.
- *
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
- * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- ***************/
 package org.lflang.diagram.synthesis.styles;
 
 import static de.cau.cs.kieler.klighd.krendering.extensions.PositionReferenceX.*;
 import static de.cau.cs.kieler.klighd.krendering.extensions.PositionReferenceY.*;
 
+import com.google.inject.Inject;
+import de.cau.cs.kieler.klighd.SynthesisOption;
 import de.cau.cs.kieler.klighd.internal.util.KlighdInternalProperties;
 import de.cau.cs.kieler.klighd.kgraph.KEdge;
 import de.cau.cs.kieler.klighd.kgraph.KLabel;
@@ -51,17 +29,18 @@ import de.cau.cs.kieler.klighd.krendering.extensions.KRenderingExtensions;
 import de.cau.cs.kieler.klighd.labels.decoration.IDecoratorRenderingProvider;
 import de.cau.cs.kieler.klighd.labels.decoration.LabelDecorationConfigurator;
 import java.util.List;
-import javax.inject.Inject;
 import org.eclipse.elk.core.math.ElkPadding;
 import org.eclipse.elk.graph.properties.Property;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.xtext.xbase.lib.Extension;
 import org.lflang.diagram.synthesis.AbstractSynthesisExtensions;
+import org.lflang.diagram.synthesis.LinguaFrancaSynthesis;
 
 /**
  * Extension class that provides styles and coloring for the Lingua Franca diagram synthesis.
  *
  * @author Alexander Schulz-Rosengarten
+ * @ingroup Diagram
  */
 @ViewSynthesisShared
 public class LinguaFrancaStyleExtensions extends AbstractSynthesisExtensions {
@@ -76,6 +55,12 @@ public class LinguaFrancaStyleExtensions extends AbstractSynthesisExtensions {
   @Inject @Extension private KPolylineExtensions _kPolylineExtensions;
   @Extension private KRenderingFactory _kRenderingFactory = KRenderingFactory.eINSTANCE;
 
+  public static final String SELECTION_HIGHLIGHTING_COLOR_LABEL = "Selection Coloring";
+
+  public static final SynthesisOption SELECTION_HIGHLIGHTING_COLOR =
+      SynthesisOption.createCheckOption(SELECTION_HIGHLIGHTING_COLOR_LABEL, false)
+          .setCategory(LinguaFrancaSynthesis.APPEARANCE);
+
   public KRendering noSelectionStyle(KRendering r) {
     return _kRenderingExtensions.setSelectionTextStrikeout(r, false);
   }
@@ -86,6 +71,11 @@ public class LinguaFrancaStyleExtensions extends AbstractSynthesisExtensions {
 
   public KRendering boldLineSelectionStyle(KRendering r) {
     float lineWidthValue = _kRenderingExtensions.getLineWidthValue(r);
+    // Improve this with content from https://github.com/lf-lang/rfcs/pull/3
+    boolean selectionColor = getBooleanValue(SELECTION_HIGHLIGHTING_COLOR);
+    if (selectionColor) {
+      _kRenderingExtensions.setSelectionForeground(r, Colors.ORANGE_1);
+    }
     return _kRenderingExtensions.setSelectionLineWidth(r, lineWidthValue * 2);
   }
 
@@ -114,13 +104,27 @@ public class LinguaFrancaStyleExtensions extends AbstractSynthesisExtensions {
   }
 
   public void commentStyle(KRendering r) {
-    _kRenderingExtensions.setForeground(r, Colors.LIGHT_GOLDENROD);
-    _kRenderingExtensions.setBackground(r, Colors.PALE_GOLDENROD);
+    _kRenderingExtensions.setForeground(r, Colors.GOLDENROD); // Formerly LIGHT_GOLDENROD
+    _kRenderingExtensions.setBackground(r, Colors.WHITE); // Formerly PALE_GOLDENROD
     _kRenderingExtensions.setLineWidth(r, 1);
     _kRenderingExtensions.setSelectionLineWidth(r, 2);
 
     if (r.eContainer() instanceof KEdge) { // also color potential arrow heads
       _kRenderingExtensions.setBackground(r, Colors.LIGHT_GOLDENROD);
+      _kRenderingExtensions.getBackground(r).setPropagateToChildren(true);
+      _kRenderingExtensions.getForeground(r).setPropagateToChildren(true);
+      _kRenderingExtensions.getLineWidth(r).setPropagateToChildren(true);
+    }
+  }
+
+  public void maxWaitCommentStyle(KRendering r) {
+    _kRenderingExtensions.setForeground(r, Colors.BLUE);
+    _kRenderingExtensions.setBackground(r, Colors.WHITE);
+    _kRenderingExtensions.setLineWidth(r, 1);
+    _kRenderingExtensions.setSelectionLineWidth(r, 2);
+
+    if (r.eContainer() instanceof KEdge) { // also color potential arrow heads
+      _kRenderingExtensions.setBackground(r, Colors.LIGHT_BLUE);
       _kRenderingExtensions.getBackground(r).setPropagateToChildren(true);
       _kRenderingExtensions.getForeground(r).setPropagateToChildren(true);
       _kRenderingExtensions.getLineWidth(r).setPropagateToChildren(true);
@@ -467,6 +471,209 @@ public class LinguaFrancaStyleExtensions extends AbstractSynthesisExtensions {
     }
     label.setProperty(LABEL_PARENT_BACKGROUND, parentBackgroundColor);
     _onEdgePysicalLabelConfigurator.applyTo(label);
+  }
+
+  /**
+   * Draws the physical-connection "squiggle" directly on the edge's line as a decorator instead of
+   * as an inline center label. Unlike an inline label, an on-line decorator follows the routed edge
+   * path, so the squiggle stays on the connection line even when the edge is routed around a node.
+   * This is used only for self-loop / feedback connections (e.g. a bank's output routed back to its
+   * own input), where ELK does not honor inline label placement and the label-based squiggle ends
+   * up off the line; ordinary connections continue to use {@link #applyOnEdgePysicalStyle}. The
+   * {@code parentBackgroundColor} is used to erase the underlying straight line so the squiggle
+   * visually replaces it.
+   *
+   * @param edge the connection edge to decorate
+   * @param parentBackgroundColor the background color behind the edge, used to mask the line
+   * @param relative the position along the edge path (0..1) at which to center the squiggle
+   */
+  public void addPhysicalConnectionSquiggle(
+      KEdge edge, Colors parentBackgroundColor, float relative) {
+    final KRendering rendering = _kRenderingExtensions.getKRendering(edge);
+    if (!(rendering instanceof KContainerRendering)) {
+      return;
+    }
+    final KContainerRendering line = (KContainerRendering) rendering;
+
+    // Erase the straight line underneath the squiggle so the squiggle replaces it rather than
+    // being drawn on top of a visible straight segment.
+    KPolygon erase = _kRenderingFactory.createKPolygon();
+    _kRenderingExtensions.from(erase, LEFT, 0, 0, BOTTOM, (-3), 0.5f);
+    _kRenderingExtensions.to(erase, LEFT, 0, 0, BOTTOM, 3, 0.5f);
+    _kRenderingExtensions.to(erase, RIGHT, 0, 0, BOTTOM, 3, 0.5f);
+    _kRenderingExtensions.to(erase, RIGHT, 0, 0, BOTTOM, (-3), 0.5f);
+    _kRenderingExtensions.setBackground(erase, parentBackgroundColor);
+    _kRenderingExtensions.setForeground(erase, parentBackgroundColor);
+    line.getChildren().add(erase);
+    erase.setPlacementData(createSquigglePlacement(relative));
+
+    // The wavy line. Coordinates are interpreted relative to the decorator box (see
+    // createSquigglePlacement); the vertical center (relative 0.5 from BOTTOM) lies on the edge
+    // line, and the wave spans the box width.
+    KSpline kSpline = _kRenderingFactory.createKSpline();
+    _kRenderingExtensions.from(kSpline, LEFT, (-0.66f), 0, BOTTOM, (-0.5f), 0.5f);
+    _kRenderingExtensions.to(kSpline, LEFT, 1, 0, BOTTOM, (-0.5f), 0.5f);
+    _kRenderingExtensions.to(kSpline, LEFT, 0, 0.1f, BOTTOM, 8, 0.5f);
+    _kRenderingExtensions.to(kSpline, LEFT, 0, 0.2f, BOTTOM, 0, 0.5f);
+    _kRenderingExtensions.to(kSpline, LEFT, 0, 0.3f, BOTTOM, (-8), 0.5f);
+    _kRenderingExtensions.to(kSpline, LEFT, 0, 0.4f, BOTTOM, 0, 0.5f);
+    _kRenderingExtensions.to(kSpline, LEFT, 0, 0.45f, BOTTOM, 4f, 0.5f);
+    _kRenderingExtensions.to(kSpline, LEFT, 0, 0.5f, BOTTOM, 8, 0.5f);
+    _kRenderingExtensions.to(kSpline, LEFT, 0, 0.55f, BOTTOM, 4f, 0.5f);
+    _kRenderingExtensions.to(kSpline, LEFT, 0, 0.6f, BOTTOM, 0, 0.5f);
+    _kRenderingExtensions.to(kSpline, LEFT, 0, 0.65f, BOTTOM, (-4), 0.5f);
+    _kRenderingExtensions.to(kSpline, LEFT, 0, 0.7f, BOTTOM, (-8), 0.5f);
+    _kRenderingExtensions.to(kSpline, LEFT, 0, 0.8f, BOTTOM, (-4), 0.5f);
+    _kRenderingExtensions.to(kSpline, LEFT, 0, 0.9f, BOTTOM, 0, 0.5f);
+    _kRenderingExtensions.to(kSpline, LEFT, (-1), 1, BOTTOM, (-0.5f), 0.5f);
+    _kRenderingExtensions.to(kSpline, LEFT, 0.66f, 1, BOTTOM, (-0.5f), 0.5f);
+    line.getChildren().add(kSpline);
+    kSpline.setPlacementData(createSquigglePlacement(relative));
+  }
+
+  /**
+   * Creates placement data that positions a squiggle decorator centered on a point along the edge
+   * path and rotated to follow the line. A fresh instance is required per decorated rendering
+   * because placement data is a containment feature.
+   */
+  private KDecoratorPlacementData createSquigglePlacement(float relative) {
+    KDecoratorPlacementData placement = _kRenderingFactory.createKDecoratorPlacementData();
+    placement.setRotateWithLine(true);
+    placement.setRelative(relative);
+    placement.setAbsolute(0f);
+    placement.setWidth(14);
+    placement.setHeight(18);
+    // Center the box on the placement point: along the line (xOffset = -width/2) and perpendicular
+    // to it (yOffset = -height/2), so the edge line passes through the box center.
+    placement.setXOffset(-7f);
+    placement.setYOffset(-9f);
+    return placement;
+  }
+
+  private static LabelDecorationConfigurator
+      _onEdgeLabelStyleConfigurator; // ONLY for use in applyOnEdgeLabelStyle
+
+  public void applyOnEdgeLabelStyle(KLabel label) {
+    if (_onEdgeLabelStyleConfigurator == null) {
+      LabelDecorationConfigurator configurator =
+          LabelDecorationConfigurator.create().withInlineLabels(true);
+      configurator =
+          configurator.withLabelTextRenderingProvider(
+              (KContainerRendering container, KLabel klabel) -> {
+                KText kText = _kRenderingFactory.createKText();
+                _kRenderingExtensions.setFontSize(kText, 8);
+                _kRenderingExtensions.setForeground(kText, Colors.GOLDENROD);
+                boldTextSelectionStyle(kText);
+                kText.setProperty(
+                    KlighdInternalProperties.MODEL_ELEMEMT,
+                    klabel.getProperty(KlighdInternalProperties.MODEL_ELEMEMT));
+                container.getChildren().add(kText);
+                return kText;
+              });
+      configurator =
+          configurator.addDecoratorRenderingProvider(
+              new IDecoratorRenderingProvider() {
+                @Override
+                public ElkPadding createDecoratorRendering(
+                    KContainerRendering container,
+                    KLabel label,
+                    LabelDecorationConfigurator.LayoutMode layoutMode) {
+                  ElkPadding padding = new ElkPadding();
+                  padding.top = 1;
+                  padding.bottom = 1;
+                  padding.left = 2;
+                  padding.right = 2;
+
+                  KPolygon polygon = _kRenderingFactory.createKPolygon();
+                  _kRenderingExtensions.from(polygon, LEFT, (-2), 0, BOTTOM, 0, 0);
+                  _kRenderingExtensions.to(polygon, LEFT, 2, 0, TOP, 0, 0);
+                  _kRenderingExtensions.to(polygon, RIGHT, (-2), 0, TOP, 0, 0);
+                  _kRenderingExtensions.to(polygon, RIGHT, 2, 0, BOTTOM, 0, 0);
+                  _kRenderingExtensions.setBackground(polygon, Colors.WHITE);
+                  _kRenderingExtensions.setForeground(polygon, Colors.GOLDENROD);
+                  container.getChildren().add(polygon);
+
+                  KPolyline polyline = _kRenderingFactory.createKPolyline();
+                  _kRenderingExtensions.from(polyline, LEFT, (-2), 0, BOTTOM, 0, 0);
+                  _kRenderingExtensions.to(polyline, LEFT, 2, 0, TOP, 0, 0);
+                  _kRenderingExtensions.setForeground(polyline, Colors.GOLDENROD);
+                  container.getChildren().add(polyline);
+
+                  polyline = _kRenderingFactory.createKPolyline();
+                  _kRenderingExtensions.from(polyline, RIGHT, 2, 0, BOTTOM, 0, 0);
+                  _kRenderingExtensions.to(polyline, RIGHT, (-2), 0, TOP, 0, 0);
+                  _kRenderingExtensions.setForeground(polyline, Colors.GOLDENROD);
+                  container.getChildren().add(polyline);
+
+                  return padding;
+                }
+              });
+      _onEdgeLabelStyleConfigurator = configurator;
+    }
+    _onEdgeLabelStyleConfigurator.applyTo(label);
+  }
+
+  private static LabelDecorationConfigurator
+      _onEdgeAbsentAfterStyleConfigurator; // ONLY for use in applyOnEdgeAbsentAfterStyle
+
+  public void applyOnEdgeAbsentAfterStyle(KLabel label) {
+    if (_onEdgeAbsentAfterStyleConfigurator == null) {
+      LabelDecorationConfigurator configurator =
+          LabelDecorationConfigurator.create().withInlineLabels(true);
+      configurator =
+          configurator.withLabelTextRenderingProvider(
+              (KContainerRendering container, KLabel klabel) -> {
+                KText kText = _kRenderingFactory.createKText();
+                _kRenderingExtensions.setFontSize(kText, 6);
+                // Text color defaults to black, matching comment box text style
+                boldTextSelectionStyle(kText);
+                kText.setProperty(
+                    KlighdInternalProperties.MODEL_ELEMEMT,
+                    klabel.getProperty(KlighdInternalProperties.MODEL_ELEMEMT));
+                container.getChildren().add(kText);
+                return kText;
+              });
+      configurator =
+          configurator.addDecoratorRenderingProvider(
+              new IDecoratorRenderingProvider() {
+                @Override
+                public ElkPadding createDecoratorRendering(
+                    KContainerRendering container,
+                    KLabel label,
+                    LabelDecorationConfigurator.LayoutMode layoutMode) {
+                  ElkPadding padding = new ElkPadding();
+                  padding.top = 1;
+                  padding.bottom = 1;
+                  padding.left = 2;
+                  padding.right = 2;
+
+                  KPolygon polygon = _kRenderingFactory.createKPolygon();
+                  _kRenderingExtensions.from(polygon, LEFT, (-2), 0, BOTTOM, 0, 0);
+                  _kRenderingExtensions.to(polygon, LEFT, 2, 0, TOP, 0, 0);
+                  _kRenderingExtensions.to(polygon, RIGHT, (-2), 0, TOP, 0, 0);
+                  _kRenderingExtensions.to(polygon, RIGHT, 2, 0, BOTTOM, 0, 0);
+                  _kRenderingExtensions.setBackground(polygon, Colors.WHITE);
+                  _kRenderingExtensions.setForeground(polygon, Colors.BLUE);
+                  container.getChildren().add(polygon);
+
+                  KPolyline polyline = _kRenderingFactory.createKPolyline();
+                  _kRenderingExtensions.from(polyline, LEFT, (-2), 0, BOTTOM, 0, 0);
+                  _kRenderingExtensions.to(polyline, LEFT, 2, 0, TOP, 0, 0);
+                  _kRenderingExtensions.setForeground(polyline, Colors.BLUE);
+                  container.getChildren().add(polyline);
+
+                  polyline = _kRenderingFactory.createKPolyline();
+                  _kRenderingExtensions.from(polyline, RIGHT, 2, 0, BOTTOM, 0, 0);
+                  _kRenderingExtensions.to(polyline, RIGHT, (-2), 0, TOP, 0, 0);
+                  _kRenderingExtensions.setForeground(polyline, Colors.BLUE);
+                  container.getChildren().add(polyline);
+
+                  return padding;
+                }
+              });
+      _onEdgeAbsentAfterStyleConfigurator = configurator;
+    }
+    _onEdgeAbsentAfterStyleConfigurator.applyTo(label);
   }
 
   public KRendering addFixedTailArrowDecorator(KPolyline pl) {

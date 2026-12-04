@@ -1,7 +1,5 @@
 package org.lflang.generator.c;
 
-import static org.lflang.util.StringUtil.addDoubleQuotes;
-
 import java.nio.file.Path;
 import java.util.HashMap;
 import org.lflang.generator.CodeBuilder;
@@ -10,13 +8,14 @@ import org.lflang.target.property.CompileDefinitionsProperty;
 import org.lflang.target.property.FedSetupProperty;
 import org.lflang.target.property.LoggingProperty;
 import org.lflang.target.property.PlatformProperty;
-import org.lflang.target.property.ThreadingProperty;
+import org.lflang.target.property.SingleThreadedProperty;
+import org.lflang.target.property.TracePluginProperty;
 import org.lflang.target.property.TracingProperty;
 import org.lflang.target.property.type.PlatformType.Platform;
 import org.lflang.util.StringUtil;
 
 /**
- * Generates code for preambles for the C and CCpp target. This includes #include and #define
+ * Generates code for preambles for the C and CCpp target. This includes `#include` and `#define`
  * directives at the top of each generated ".c" file.
  *
  * @author Edward A. Lee
@@ -29,13 +28,15 @@ import org.lflang.util.StringUtil;
  * @author Hou Seng Wong
  * @author Peter Donovan
  * @author Anirudh Rengarajan
+ * @ingroup Generator
  */
 public class CPreambleGenerator {
 
-  private static boolean arduinoBased(TargetConfig targetConfig) {
+  public static boolean arduinoBased(TargetConfig targetConfig) {
     return targetConfig.isSet(PlatformProperty.INSTANCE)
         && targetConfig.get(PlatformProperty.INSTANCE).platform() == Platform.ARDUINO;
   }
+
   /** Add necessary source files specific to the target language. */
   public static String generateIncludeStatements(TargetConfig targetConfig, boolean cppMode) {
     CodeBuilder code = new CodeBuilder();
@@ -43,17 +44,25 @@ public class CPreambleGenerator {
       code.pr("extern \"C\" {");
     }
     code.pr("#include <limits.h>");
-    code.pr("#include \"include/core/platform.h\"");
+    if (arduinoBased(targetConfig)) {
+      code.pr("#include \"include/low_level_platform/api/low_level_platform.h\"");
+    } else {
+      code.pr("#include \"low_level_platform/api/low_level_platform.h\"");
+    }
     CCoreFilesUtils.getCTargetHeader()
         .forEach(it -> code.pr("#include " + StringUtil.addDoubleQuotes(it)));
     code.pr("#include \"include/core/reactor.h\"");
     code.pr("#include \"include/core/reactor_common.h\"");
-    if (targetConfig.get(ThreadingProperty.INSTANCE)) {
+    if (!targetConfig.get(SingleThreadedProperty.INSTANCE)) {
       code.pr("#include \"include/core/threaded/scheduler.h\"");
     }
 
     if (targetConfig.get(TracingProperty.INSTANCE).isEnabled()) {
-      code.pr("#include \"include/core/trace.h\"");
+      code.pr("#include \"trace/api/trace.h\"");
+      var tracePlugin = targetConfig.get(TracePluginProperty.INSTANCE);
+      if (tracePlugin != null && tracePlugin.endpoint != null && !tracePlugin.endpoint.isEmpty()) {
+        code.pr("#include <stdlib.h>"); // For setenv
+      }
     }
     code.pr("#include \"include/core/mixed_radix.h\"");
     code.pr("#include \"include/core/port.h\"");
@@ -62,7 +71,7 @@ public class CPreambleGenerator {
     code.pr("int lf_reactor_c_main(int argc, const char* argv[]);");
     if (targetConfig.isSet(FedSetupProperty.INSTANCE)) {
       code.pr("#include \"include/core/federated/federate.h\"");
-      code.pr("#include \"include/core/federated/net_common.h\"");
+      code.pr("#include \"network/api/net_common.h\"");
     }
     if (cppMode || arduinoBased(targetConfig)) {
       code.pr("}");
@@ -76,7 +85,6 @@ public class CPreambleGenerator {
     CodeBuilder code = new CodeBuilder();
     // TODO: Get rid of all of these
     code.pr("#define LOG_LEVEL " + logLevel);
-    code.pr("#define TARGET_FILES_DIRECTORY " + addDoubleQuotes(srcGenPath.toString()));
     final var definitions = new HashMap<String, String>();
     if (tracing.isEnabled()) {
       definitions.put("LF_TRACE", tracing.traceFileName);
@@ -87,16 +95,8 @@ public class CPreambleGenerator {
     //         targetConfig.clockSyncOptions
     //     ));
     // }
-
-    if (targetConfig.get(ThreadingProperty.INSTANCE)) {
-      definitions.put("LF_THREADED", "1");
-    } else {
-      definitions.put("LF_UNTHREADED", "1");
-    }
-    if (targetConfig.get(ThreadingProperty.INSTANCE)) {
-      definitions.put("LF_THREADED", "1");
-    } else {
-      definitions.put("LF_UNTHREADED", "1");
+    if (targetConfig.get(SingleThreadedProperty.INSTANCE)) {
+      definitions.put("LF_SINGLE_THREADED", "1");
     }
     CompileDefinitionsProperty.INSTANCE.update(targetConfig, definitions);
     code.newLine();

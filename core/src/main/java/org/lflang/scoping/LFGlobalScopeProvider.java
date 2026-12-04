@@ -39,7 +39,7 @@ import org.lflang.lf.LfPackage;
 /**
  * Global scope provider that limits access to only those files that were explicitly imported.
  *
- * <p>Adapted from from Xtext manual, Chapter 8.7.
+ * <p>Adapted from Xtext manual, Chapter 8.7.
  *
  * @author Marten Lohstroh
  * @see <a href="https://www.eclipse.org/Xtext/documentation/2.6.0/Xtext%20Documentation.pdf">xtext
@@ -98,7 +98,8 @@ public class LFGlobalScopeProvider extends ImportUriGlobalScopeProvider {
    */
   protected URI resolve(String uriStr, Resource resource) {
     var uriObj = URI.createURI(uriStr);
-    if (uriObj != null && "lf".equalsIgnoreCase(uriObj.fileExtension())) {
+    var fileExtension = uriObj.fileExtension();
+    if ("lf".equalsIgnoreCase(fileExtension) || "ulf".equalsIgnoreCase(fileExtension)) {
       // FIXME: If this doesn't work, try other things:
       // (1) Look for a .project file up the file structure and try to
       // resolve relative to the directory in which it is found.

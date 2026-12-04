@@ -19,10 +19,11 @@ import org.lflang.target.property.BuildTypeProperty;
 import org.lflang.target.property.CompilerProperty;
 import org.lflang.target.property.LoggingProperty;
 import org.lflang.target.property.NoCompileProperty;
+import org.lflang.target.property.NoSourceMappingProperty;
 import org.lflang.target.property.PrintStatisticsProperty;
 import org.lflang.target.property.RuntimeVersionProperty;
 import org.lflang.target.property.SchedulerProperty;
-import org.lflang.target.property.ThreadingProperty;
+import org.lflang.target.property.SingleThreadedProperty;
 import org.lflang.target.property.TracingProperty;
 import org.lflang.target.property.TracingProperty.TracingOptions;
 import org.lflang.target.property.VerifyProperty;
@@ -33,6 +34,7 @@ import org.lflang.target.property.type.LoggingType;
 import org.lflang.target.property.type.LoggingType.LogLevel;
 import org.lflang.target.property.type.SchedulerType;
 import org.lflang.target.property.type.SchedulerType.Scheduler;
+import picocli.CommandLine.ArgGroup;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
@@ -42,6 +44,7 @@ import picocli.CommandLine.Option;
  * @author Marten Lohstroh
  * @author Christian Menard
  * @author Atharva Patil
+ * @ingroup CLI
  */
 @Command(
     name = "lfc",
@@ -140,21 +143,33 @@ public class Lfc extends CliBase {
   private String scheduler;
 
   @Option(
-      names = {"-t", "--threading"},
-      paramLabel = "<true/false>",
-      description = "Specify whether the runtime should use multi-threading" + " (true/false).")
-  private String threading;
-
-  @Option(
       names = {"--tracing"},
       arity = "0",
       description = "Specify whether to enable run-time tracing (if supported).")
   private Boolean tracing;
 
   @Option(
-      names = {"-w", "--workers"},
-      description = "Specify the default number of worker threads.")
-  private Integer workers;
+      names = {"--no-source-mapping"},
+      arity = "0",
+      description = "Do not map lines in generated code to LF sources.")
+  private Boolean noSourceMapping;
+
+  /** Mutually exclusive options related to threading. */
+  static class ThreadingMutuallyExclusive {
+    @Option(
+        names = "--single-threaded",
+        arity = "0",
+        description = "Specify whether the runtime should be single-threaded.")
+    private boolean singleThreaded;
+
+    @Option(
+        names = {"-w", "--workers"},
+        description = "Specify the number of worker threads.")
+    private Integer workers;
+  }
+
+  @ArgGroup(exclusive = true, multiplicity = "0..1")
+  ThreadingMutuallyExclusive threading;
 
   /**
    * Main function of the stand-alone compiler. Caution: this will invoke System.exit.
@@ -249,7 +264,7 @@ public class Lfc extends CliBase {
   }
 
   /**
-   * Return a build type if one has been specified via the CLI arguments, or {@code null} otherwise.
+   * Return a build type if one has been specified via the CLI arguments, or `null` otherwise.
    */
   private BuildType getBuildType() {
     BuildType resolved = null;
@@ -264,7 +279,7 @@ public class Lfc extends CliBase {
   }
 
   /**
-   * Return a log level if one has been specified via the CLI arguments, or {@code null} otherwise.
+   * Return a log level if one has been specified via the CLI arguments, or `null` otherwise.
    */
   private LogLevel getLogging() {
     LogLevel resolved = null;
@@ -279,8 +294,8 @@ public class Lfc extends CliBase {
   }
 
   /**
-   * Return a URI that points to the RTI if one has been specified via the CLI arguments, or {@code
-   * null} otherwise.
+   * Return a URI that points to the RTI if one has been specified via the CLI arguments,
+   * or `null` otherwise.
    */
   private URI getRtiUri() {
     URI uri = null;
@@ -294,7 +309,7 @@ public class Lfc extends CliBase {
     return uri;
   }
 
-  /** Return a scheduler one has been specified via the CLI arguments, or {@code null} otherwise. */
+  /** Return a scheduler one has been specified via the CLI arguments, or `null` otherwise. */
   private Scheduler getScheduler() {
     Scheduler resolved = null;
     if (scheduler != null) {
@@ -309,7 +324,7 @@ public class Lfc extends CliBase {
 
   /**
    * Return a URI that points to an external runtime if one has been specified via the CLI
-   * arguments, or {@code null} otherwise.
+   * arguments, or `null` otherwise.
    */
   private URI getExternalRuntimeUri() {
     URI externalRuntimeUri = null;
@@ -321,7 +336,7 @@ public class Lfc extends CliBase {
 
   /**
    * Return tracing options if tracing has been explicitly disabled or enabled via the CLI
-   * arguments, or {@code null} otherwise.
+   * arguments, or `null` otherwise.
    */
   private TracingOptions getTracingOptions() {
     if (tracing != null) {
@@ -331,13 +346,24 @@ public class Lfc extends CliBase {
     }
   }
 
-  /** Return whether threading has been enabled via the CLI arguments, or {@code null} otherwise. */
-  private Boolean getThreading() {
+  /** Return the single threaded mode has been specified, or `null` if none was specified. */
+  private Boolean getSingleThreaded() {
+    Boolean singleThreaded = null;
+    // Set one of the mutually-exclusive threading options.
     if (threading != null) {
-      return Boolean.parseBoolean(threading);
-    } else {
-      return null;
+      singleThreaded = threading.singleThreaded;
     }
+    return singleThreaded;
+  }
+
+  /** Return the number of workers specified, or `null` if none was specified. */
+  private Integer getWorkers() {
+    Integer workers = null;
+    // Set one of the mutually-exclusive threading options.
+    if (threading != null) {
+      workers = threading.workers;
+    }
+    return workers;
   }
 
   /** Check the values of the commandline arguments and return them. */
@@ -357,11 +383,12 @@ public class Lfc extends CliBase {
             new Argument<>(LoggingProperty.INSTANCE, getLogging()),
             new Argument<>(PrintStatisticsProperty.INSTANCE, printStatistics),
             new Argument<>(NoCompileProperty.INSTANCE, noCompile),
+            new Argument<>(NoSourceMappingProperty.INSTANCE, noSourceMapping),
             new Argument<>(VerifyProperty.INSTANCE, verify),
             new Argument<>(RuntimeVersionProperty.INSTANCE, runtimeVersion),
             new Argument<>(SchedulerProperty.INSTANCE, getScheduler()),
-            new Argument<>(ThreadingProperty.INSTANCE, getThreading()),
+            new Argument<>(SingleThreadedProperty.INSTANCE, getSingleThreaded()),
             new Argument<>(TracingProperty.INSTANCE, getTracingOptions()),
-            new Argument<>(WorkersProperty.INSTANCE, workers)));
+            new Argument<>(WorkersProperty.INSTANCE, getWorkers())));
   }
 }
