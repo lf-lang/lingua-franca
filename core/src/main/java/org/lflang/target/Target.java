@@ -641,7 +641,8 @@ public enum Target {
               SingleFileProjectProperty.INSTANCE,
               SingleThreadedProperty.INSTANCE,
               WorkersProperty.INSTANCE,
-              RustEditionProperty.INSTANCE);
+              RustEditionProperty.INSTANCE,
+              DockerProperty.INSTANCE);
       case TS ->
           config.register(
               CoordinationOptionsProperty.INSTANCE,
@@ -658,13 +659,15 @@ public enum Target {
               AuthProperty.INSTANCE,
               ClockSyncModeProperty.INSTANCE,
               ClockSyncOptionsProperty.INSTANCE,
+              CommunicationModeProperty.INSTANCE,
               CoordinationOptionsProperty.INSTANCE,
               CoordinationProperty.INSTANCE,
               DockerProperty.INSTANCE,
               FilesProperty.INSTANCE,
               KeepaliveProperty.INSTANCE,
               ProtobufsProperty.INSTANCE,
-              SingleThreadedProperty.INSTANCE);
+              SingleThreadedProperty.INSTANCE,
+              SSTProperty.INSTANCE);
     }
   }
 }
