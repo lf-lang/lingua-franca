@@ -1,5 +1,10 @@
 name: Install Patmos and dependencies (Linux only)
 description: Install Patmos and dependencies (Linux only)
+inputs:
+  board:
+    description: Patmos board configuration to build
+    required: false
+    default: altde2-115-multicore
 runs:
   using: "composite"
   steps:
@@ -16,6 +21,8 @@ runs:
 
     - name: Clone and build Patmos
       shell: bash
+      env:
+        BOARD: ${{ inputs.board }}
       run: |
         export PATH=$PATH:$HOME/t-crest/local/bin
         echo "PATH=$PATH:$HOME/t-crest/local/bin" >> "$GITHUB_ENV"
@@ -23,6 +30,5 @@ runs:
         mkdir ~/t-crest
         cd ~/t-crest
         git clone https://github.com/t-crest/patmos-misc.git misc
-        export BOARD=altde2-115-multicore
         ./misc/build.sh -q toolchain1
         patmos-clang --version
