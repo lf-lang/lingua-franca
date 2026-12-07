@@ -52,6 +52,7 @@ public class CCppTest extends TestBase {
     excluded |= category == TestCategory.PATMOS_THREADED;
     excluded |= category == TestCategory.PATMOS_UNTHREADED;
     excluded |= category == TestCategory.NO_INLINING;
+    excluded |= category == TestCategory.ASYNC_NO_INLINING;
     excluded |= category == TestCategory.VERIFIER;
     return !excluded;
   }
