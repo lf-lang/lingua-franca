@@ -26,6 +26,7 @@ jobs:
     name: Patmos tests (${{ matrix.test-method }})
     runs-on: ubuntu-24.04
     strategy:
+      fail-fast: false
       matrix:
         include:
           - board: altde2-115-multicore
