@@ -53,8 +53,12 @@ public class CPatmosTest extends TestBase {
 
     ProcessBuilder processBuilder = new ProcessBuilder(fullCommand).directory(command.directory());
 
-    // Patmos tools are installed under ~/t-crest/local/bin by the CI setup action.
-    String simPath = System.getProperty("user.home") + "/t-crest/local/bin";
+    // Patmos tools are installed under PATMOS_HOME/local/bin by the CI setup action.
+    String patmosHome = System.getenv("PATMOS_HOME");
+    if (patmosHome == null || patmosHome.isBlank()) {
+      patmosHome = System.getProperty("user.home") + "/t-crest";
+    }
+    String simPath = patmosHome + "/local/bin";
     processBuilder
         .environment()
         .put("PATH", simPath + ":" + processBuilder.environment().get("PATH"));
