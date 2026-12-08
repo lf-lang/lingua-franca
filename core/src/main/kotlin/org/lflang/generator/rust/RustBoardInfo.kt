@@ -1,6 +1,6 @@
 package org.lflang.generator.rust
 
-import org.lflang.target.property.HeapSizeProperty
+import org.lflang.target.property.HeapSizeKiBProperty
 import org.lflang.target.property.PlatformProperty
 
 /**
@@ -131,7 +131,7 @@ object RustBoardInfo {
     }
 
     /** The board info for [board], or null if it is not supported. */
-    fun boardInfoOrNull(board: String, heapKib: Int = HeapSizeProperty.DEFAULT_KIB): BoardInfo? {
+    fun boardInfoOrNull(board: String, heapKib: Int = HeapSizeKiBProperty.DEFAULT_KIB): BoardInfo? {
         EspChip.fromId(board)?.let { return esp(it, heapKib) }
         StmChip.fromId(board)?.let { return stm32(it, heapKib) }
         return when (board.lowercase()) {
@@ -145,7 +145,7 @@ object RustBoardInfo {
     /** [heapKib] only affects [BoardInfo.init]; callers that don't emit `main` can leave the default. */
     fun getBoardInfo(
         platformProperty: PlatformProperty.PlatformOptions,
-        heapKib: Int = HeapSizeProperty.DEFAULT_KIB,
+        heapKib: Int = HeapSizeKiBProperty.DEFAULT_KIB,
     ): BoardInfo {
         val board = platformProperty.board().value()
         return boardInfoOrNull(board, heapKib) ?: throw IllegalArgumentException(
@@ -180,6 +180,7 @@ object RustBoardInfo {
         init = """
         |let _peripherals = embassy_stm32::init(Default::default());
         |{
+        |    // define heap size for the entire program in kib
         |    use core::mem::MaybeUninit;
         |    const HEAP_SIZE: usize = $heapKib * 1024;
         |    static mut HEAP_MEM: [MaybeUninit<u8>; HEAP_SIZE] = [MaybeUninit::uninit(); HEAP_SIZE];
@@ -223,6 +224,8 @@ object RustBoardInfo {
             mainAttribute = "esp_rtos::main",
             init = """
                 |let peripherals = esp_hal::init(esp_hal::Config::default().with_cpu_clock(esp_hal::clock::CpuClock::max()));
+                |
+                |// define heap size for the entire program in kib
                 |esp_alloc::heap_allocator!(size: $heapKib * 1024);
                 |// esp-rtos is the embassy time driver
                 |let timg0 = esp_hal::timer::timg::TimerGroup::new(peripherals.TIMG0);

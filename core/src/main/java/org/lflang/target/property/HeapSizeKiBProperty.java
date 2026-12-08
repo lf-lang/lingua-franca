@@ -11,15 +11,15 @@ import org.lflang.target.property.type.PrimitiveType;
  * Size of the heap given to the global allocator on embedded boards ({@code platform: { board:
  * ... }}), in KiB. The runtime allocates its reactors and event queue on it.
  */
-public final class HeapSizeProperty extends TargetProperty<Integer, PrimitiveType> {
+public final class HeapSizeKiBProperty extends TargetProperty<Integer, PrimitiveType> {
 
   /** Singleton target property instance. */
-  public static final HeapSizeProperty INSTANCE = new HeapSizeProperty();
+  public static final HeapSizeKiBProperty INSTANCE = new HeapSizeKiBProperty();
 
   /** Heap size used when the property is not set, in KiB. */
   public static final int DEFAULT_KIB = 32;
 
-  private HeapSizeProperty() {
+  private HeapSizeKiBProperty() {
     super(PrimitiveType.NON_NEGATIVE_INTEGER);
   }
 
@@ -49,19 +49,19 @@ public final class HeapSizeProperty extends TargetProperty<Integer, PrimitiveTyp
     if (config.get(this) == 0) {
       reporter
           .at(config.lookup(this), Literals.KEY_VALUE_PAIR__VALUE)
-          .error("heap-size must be greater than 0 (KiB).");
+          .error("heap-size-kib must be greater than 0 (KiB).");
     }
     if (!config.isSet(PlatformProperty.INSTANCE)
         || !config.get(PlatformProperty.INSTANCE).board().setByUser()) {
       reporter
           .at(config.lookup(this), Literals.KEY_VALUE_PAIR__NAME)
           .warning(
-              "heap-size only applies to embedded boards (platform: { board: ... }); ignored.");
+              "heap-size-kib only applies to embedded boards (platform: { board: ... }); ignored.");
     }
   }
 
   @Override
   public String name() {
-    return "heap-size";
+    return "heap-size-kib";
   }
 }

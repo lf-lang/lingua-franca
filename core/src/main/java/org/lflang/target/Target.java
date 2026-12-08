@@ -642,7 +642,7 @@ public enum Target {
               SingleThreadedProperty.INSTANCE,
               WorkersProperty.INSTANCE,
               RustEditionProperty.INSTANCE,
-              HeapSizeProperty.INSTANCE,
+              HeapSizeKiBProperty.INSTANCE,
               PlatformProperty.INSTANCE,
               DockerProperty.INSTANCE);
       case TS ->
