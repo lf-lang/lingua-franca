@@ -38,7 +38,7 @@ runs:
         diff --git a/hardware/Patmos-harness.cpp b/hardware/Patmos-harness.cpp
         --- a/hardware/Patmos-harness.cpp
         +++ b/hardware/Patmos-harness.cpp
-        @@ -58,8 +58,7 @@
+        @@ -58,6 +58,5 @@
                CORE_FIELD(root, n, fetch__DOT__pc_next) = -1; \
                CORE_FIELD(root, n, icache__DOT__repl__DOT__hitReg) = 0; \
         -      CORE_FIELD(root, n, icache__DOT__repl__DOT__hitNext) = 0; \
