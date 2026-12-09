@@ -173,6 +173,8 @@ object RustBoardInfo {
             }
         },
         preamble = """
+        |use panic_halt as _;
+        |
         |#[global_allocator]
         |static HEAP: embedded_alloc::LlffHeap = embedded_alloc::LlffHeap::empty();
     """.trimMargin(),
@@ -209,15 +211,19 @@ object RustBoardInfo {
                 addAll(listOf("-C", "link-arg=-Tlinkall.x"))
             },
             dependencies = mapOf(
-                "esp-hal" to """{ version = "~1.2", features = ["$c", "unstable"] }""",
-                "esp-rtos" to """{ version = "0.4", features = ["$c", "embassy"] }""",
-                "esp-alloc" to """{ version = "0.11", features = ["$c"] }""",
-                "esp-bootloader-esp-idf" to """{ version = "0.6", features = ["$c"] }""",
+                "esp-hal" to """{ version = "~1.3", features = ["$c", "unstable"] }""",
+                "esp-rtos" to """{ version = "0.5", features = ["$c", "embassy"] }""",
+                "esp-alloc" to """{ version = "0.12", features = ["$c"] }""",
+                "esp-bootloader-esp-idf" to """{ version = "0.7", features = ["$c"] }""",
                 "embassy-executor" to """{ version = "$EMBASSY_EXECUTOR" }""",
                 "embassy-time" to """{ version = "$EMBASSY_TIME" }""",
-                "panic-halt" to """{ version = "1.0" }""",
+                // Print panics and crashes to serial instead of hanging silently.
+                "esp-backtrace" to """{ version = "0.21", features = ["$c", "panic-handler", "println"] }""",
+                "esp-println" to """{ version = "0.19", features = ["$c"] }""",
             ),
             preamble = """
+                |use esp_backtrace as _;
+                |
                 |// Application descriptor, read by the ESP-IDF bootloader.
                 |esp_bootloader_esp_idf::esp_app_desc!();
             """.trimMargin(),
@@ -229,7 +235,7 @@ object RustBoardInfo {
                 |esp_alloc::heap_allocator!(size: $heapKib * 1024);
                 |// esp-rtos is the embassy time driver
                 |let timg0 = esp_hal::timer::timg::TimerGroup::new(peripherals.TIMG0);
-                |esp_rtos::start(timg0.timer0, peripherals.FROM_CPU_INTR0);
+                |esp_rtos::start(timg0.timer0);
             """.trimMargin(),
         )
     }
@@ -260,6 +266,8 @@ object RustBoardInfo {
         ),
         runtimeFeatures = listOf(ARMV6M_RUNTIME_FEATURE),
         preamble = """
+            |use panic_halt as _;
+            |
             |#[global_allocator]
             |static HEAP: embedded_alloc::LlffHeap = embedded_alloc::LlffHeap::empty();
         """.trimMargin(),

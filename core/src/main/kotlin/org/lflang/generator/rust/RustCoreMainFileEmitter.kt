@@ -30,8 +30,6 @@ object RustCoreMainFileEmitter : RustEmitterBase() {
             |
             |extern crate alloc;
             |
-            |use panic_halt as _;
-            |
             |// user dependencies
 ${"         |"..gen.crate.dependencies.keys.joinWithLn { "extern crate ${it.replace('-', '_')};" }}
             |
