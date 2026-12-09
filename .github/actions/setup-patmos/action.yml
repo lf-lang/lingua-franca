@@ -38,14 +38,42 @@ runs:
         diff --git a/hardware/Patmos-harness.cpp b/hardware/Patmos-harness.cpp
         --- a/hardware/Patmos-harness.cpp
         +++ b/hardware/Patmos-harness.cpp
-        @@ -58,6 +58,5 @@
-               CORE_FIELD(root, n, fetch__DOT__pc_next) = -1; \
-               CORE_FIELD(root, n, icache__DOT__repl__DOT__hitReg) = 0; \
-        -      CORE_FIELD(root, n, icache__DOT__repl__DOT__hitNext) = 0; \
-             ) \
-             CORE_FIELD(root, n, fetch__DOT__relBaseReg) = 0; \
-             CORE_FIELD(root, n, fetch__DOT__relocReg) = base - 1; \
+        @@ -45,7 +45,18 @@
+        +#ifdef LF_VERILATOR_PUBLIC
+        +#define __PVT__enableReg enableReg
+        +#define __PVT__icache__DOT__ctrl__DOT__callRetBaseReg icache__DOT__ctrl__DOT__callRetBaseReg
+        +#define __PVT__memory__DOT__memReg_mem_brcf memory__DOT__memReg_mem_brcf
+        +#define __PVT__memory__DOT__memReg_mem_ret memory__DOT__memReg_mem_ret
+        +#endif
+         #if CORE_COUNT > 1
+        +#ifdef LF_VERILATOR_PUBLIC
+        +#define CORE_FIELD_IMPL(root, n, field) \
+        +  ((root)->__PVT__Patmos__DOT__cores_##n)->field
+        +#else
+         #define CORE_FIELD_IMPL(root, n, field) \
+           ((root)->__PVT__Patmos__DOT__cores_##n)->__PVT__##field
+        +#endif
+         #else
+         #define CORE_FIELD_IMPL(root, n, field) \
+           (root)->Patmos__DOT__cores_##n##__DOT__##field
+         #endif
         PATCH
+          # Verilator 5.020 hides Patmos internals, including hitNext, by default.
+          python3 - "$PATMOS_HOME/patmos/Makefile" <<'PY'
+        from pathlib import Path
+        import sys
+
+        makefile = Path(sys.argv[1])
+        content = makefile.read_text()
+        original = '\t\t-CFLAGS "$(LIBELF_CFLAGS) -Wno-undefined-bool-conversion -O3" \\\n'
+        updated = (
+            '\t\t-CFLAGS "$(LIBELF_CFLAGS) -Wno-undefined-bool-conversion -O3 -DLF_VERILATOR_PUBLIC" \\\n'
+            '\t\t--public-flat-rw \\\n'
+        )
+        if content.count(original) != 1:
+            raise SystemExit(f"Expected one Verilator CFLAGS line in {makefile}")
+        makefile.write_text(content.replace(original, updated, 1))
+        PY
           make -C "$PATMOS_HOME/patmos" emulator BOARD="$BOARD"
         else
           ./misc/build.sh -q toolchain1
