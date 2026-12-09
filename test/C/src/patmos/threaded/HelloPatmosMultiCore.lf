@@ -7,10 +7,12 @@ target C {
 reactor Worker(id: int = 0) {
   reaction(startup) {=
     printf("Worker %d starting on Patmos\n", self->id);
+    fflush(stdout);
   =}
 
   reaction(shutdown) {=
     printf("Worker %d shutting down\n", self->id);
+    fflush(stdout);
   =}
 }
 
@@ -20,9 +22,11 @@ main reactor {
 
   reaction(startup) {=
     printf("MultiCore Patmos test started\n");
+    fflush(stdout);
   =}
 
   reaction(shutdown) {=
     printf("MultiCore Patmos test completed\n");
+    fflush(stdout);
   =}
 }

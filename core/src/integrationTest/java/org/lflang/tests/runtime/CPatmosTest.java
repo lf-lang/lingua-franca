@@ -63,6 +63,8 @@ public class CPatmosTest extends TestBase {
         .environment()
         .put("PATH", simPath + ":" + processBuilder.environment().get("PATH"));
 
+    System.out.println("Patmos emulator: " + simPath + "/" + SIMULATOR);
+    System.out.println("Patmos command: " + String.join(" ", fullCommand));
     return processBuilder;
   }
 

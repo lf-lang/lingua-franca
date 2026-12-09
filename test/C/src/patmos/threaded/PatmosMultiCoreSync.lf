@@ -25,10 +25,12 @@ reactor Consumer {
   reaction(in) {=
     self->last_received = in->value;
     printf("Consumer received: %d\n", in->value);
+    fflush(stdout);
   =}
 
   reaction(shutdown) {=
     printf("Last received value: %d\n", self->last_received);
+    fflush(stdout);
   =}
 }
 
@@ -40,9 +42,11 @@ main reactor {
 
   reaction(startup) {=
     printf("MultiCore Patmos synchronization test started\n");
+    fflush(stdout);
   =}
 
   reaction(shutdown) {=
     printf("MultiCore Patmos synchronization test completed\n");
+    fflush(stdout);
   =}
 }

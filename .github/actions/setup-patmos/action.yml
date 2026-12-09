@@ -51,3 +51,11 @@ runs:
           ./misc/build.sh -q toolchain1
         fi
         patmos-clang --version
+        printf 'Patmos revision: '
+        git -C "$PATMOS_HOME/patmos" rev-parse HEAD
+        printf 'Patmos misc revision: '
+        git -C "$PATMOS_HOME/misc" rev-parse HEAD
+        verilator --version
+        printf 'Patmos emulator: '
+        command -v patemu
+        sha256sum "$(command -v patemu)"
