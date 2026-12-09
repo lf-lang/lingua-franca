@@ -24,11 +24,30 @@ runs:
       env:
         BOARD: ${{ inputs.board }}
       run: |
-        export PATH=$PATH:$HOME/t-crest/local/bin
-        echo "PATH=$PATH:$HOME/t-crest/local/bin" >> "$GITHUB_ENV"
+        export PATMOS_HOME="${PATMOS_HOME:-$HOME/t-crest}"
+        export PATH="$PATH:$PATMOS_HOME/local/bin"
+        echo "PATMOS_HOME=$PATMOS_HOME" >> "$GITHUB_ENV"
+        echo "PATH=$PATH" >> "$GITHUB_ENV"
         echo $PATH
-        mkdir ~/t-crest
-        cd ~/t-crest
+        mkdir -p "$PATMOS_HOME"
+        cd "$PATMOS_HOME"
         git clone https://github.com/t-crest/patmos-misc.git misc
-        ./misc/build.sh -q toolchain1
+        if [ "$BOARD" = "altde2-115-multicore" ]; then
+          ./misc/build.sh -q -m toolchain1
+          git -C "$PATMOS_HOME/patmos" apply <<'PATCH'
+        diff --git a/hardware/Patmos-harness.cpp b/hardware/Patmos-harness.cpp
+        --- a/hardware/Patmos-harness.cpp
+        +++ b/hardware/Patmos-harness.cpp
+        @@ -58,8 +58,7 @@
+               CORE_FIELD(root, n, fetch__DOT__pc_next) = -1; \
+               CORE_FIELD(root, n, icache__DOT__repl__DOT__hitReg) = 0; \
+        -      CORE_FIELD(root, n, icache__DOT__repl__DOT__hitNext) = 0; \
+             ) \
+             CORE_FIELD(root, n, fetch__DOT__relBaseReg) = 0; \
+             CORE_FIELD(root, n, fetch__DOT__relocReg) = base - 1; \
+        PATCH
+          make -C "$PATMOS_HOME/patmos" emulator BOARD="$BOARD"
+        else
+          ./misc/build.sh -q toolchain1
+        fi
         patmos-clang --version
