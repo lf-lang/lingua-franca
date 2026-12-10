@@ -29,6 +29,10 @@ reactor Consumer {
   =}
 
   reaction(shutdown) {=
+    if (self->last_received != 2) {
+      printf("ERROR: expected last received value 2, got %d\n", self->last_received);
+      exit(1);
+    }
     printf("Last received value: %d\n", self->last_received);
     fflush(stdout);
   =}
