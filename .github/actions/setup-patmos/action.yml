@@ -35,48 +35,6 @@ runs:
         # Only the multicore board builds the emulator used by the threaded smoke tests.
         if [ "$BOARD" = "altde2-115-multicore" ]; then
           ./misc/build.sh -q -m toolchain1
-          # Ubuntu 24.04 provides Verilator 5.020, which hides internal signals that the
-          # Patmos harness initializes. Expose them and adapt the harness to the generated names.
-          git -C "$PATMOS_HOME/patmos" apply <<'PATCH'
-        diff --git a/hardware/Patmos-harness.cpp b/hardware/Patmos-harness.cpp
-        --- a/hardware/Patmos-harness.cpp
-        +++ b/hardware/Patmos-harness.cpp
-        @@ -45,7 +45,18 @@
-        +#ifdef LF_VERILATOR_PUBLIC
-        +#define __PVT__enableReg enableReg
-        +#define __PVT__icache__DOT__ctrl__DOT__callRetBaseReg icache__DOT__ctrl__DOT__callRetBaseReg
-        +#define __PVT__memory__DOT__memReg_mem_brcf memory__DOT__memReg_mem_brcf
-        +#define __PVT__memory__DOT__memReg_mem_ret memory__DOT__memReg_mem_ret
-        +#endif
-         #if CORE_COUNT > 1
-        +#ifdef LF_VERILATOR_PUBLIC
-        +#define CORE_FIELD_IMPL(root, n, field) \
-        +  ((root)->__PVT__Patmos__DOT__cores_##n)->field
-        +#else
-         #define CORE_FIELD_IMPL(root, n, field) \
-           ((root)->__PVT__Patmos__DOT__cores_##n)->__PVT__##field
-        +#endif
-         #else
-         #define CORE_FIELD_IMPL(root, n, field) \
-           (root)->Patmos__DOT__cores_##n##__DOT__##field
-         #endif
-        PATCH
-          # Keep hitNext initialization; --public-flat-rw makes it available in Verilator 5.020.
-          python3 - "$PATMOS_HOME/patmos/Makefile" <<'PY'
-        from pathlib import Path
-        import sys
-
-        makefile = Path(sys.argv[1])
-        content = makefile.read_text()
-        original = '\t\t-CFLAGS "$(LIBELF_CFLAGS) -Wno-undefined-bool-conversion -O3" \\\n'
-        updated = (
-            '\t\t-CFLAGS "$(LIBELF_CFLAGS) -Wno-undefined-bool-conversion -O3 -DLF_VERILATOR_PUBLIC" \\\n'
-            '\t\t--public-flat-rw \\\n'
-        )
-        if content.count(original) != 1:
-            raise SystemExit(f"Expected one Verilator CFLAGS line in {makefile}")
-        makefile.write_text(content.replace(original, updated, 1))
-        PY
           make -C "$PATMOS_HOME/patmos" emulator BOARD="$BOARD"
         else
           ./misc/build.sh -q toolchain1
