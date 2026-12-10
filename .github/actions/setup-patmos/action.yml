@@ -32,8 +32,11 @@ runs:
         mkdir -p "$PATMOS_HOME"
         cd "$PATMOS_HOME"
         git clone https://github.com/t-crest/patmos-misc.git misc
+        # Only the multicore board builds the emulator used by the threaded smoke tests.
         if [ "$BOARD" = "altde2-115-multicore" ]; then
           ./misc/build.sh -q -m toolchain1
+          # Ubuntu 24.04 provides Verilator 5.020, which hides internal signals that the
+          # Patmos harness initializes. Expose them and adapt the harness to the generated names.
           git -C "$PATMOS_HOME/patmos" apply <<'PATCH'
         diff --git a/hardware/Patmos-harness.cpp b/hardware/Patmos-harness.cpp
         --- a/hardware/Patmos-harness.cpp
@@ -58,7 +61,7 @@ runs:
            (root)->Patmos__DOT__cores_##n##__DOT__##field
          #endif
         PATCH
-          # Verilator 5.020 hides Patmos internals, including hitNext, by default.
+          # Keep hitNext initialization; --public-flat-rw makes it available in Verilator 5.020.
           python3 - "$PATMOS_HOME/patmos/Makefile" <<'PY'
         from pathlib import Path
         import sys
