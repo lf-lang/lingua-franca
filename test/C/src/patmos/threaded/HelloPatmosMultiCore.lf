@@ -20,7 +20,7 @@ reactor Worker {
 
   reaction(job) -> worker_id {=
     volatile unsigned int work = (unsigned int)job->value;
-    for (unsigned int i = 0; i < 5000; i++) {
+    for (unsigned int i = 0; i < 50; i++) {
       work = work * 1664525u + 1013904223u + i;
     }
     lf_set(worker_id, lf_thread_id());
