@@ -53,13 +53,32 @@ public class CPatmosTest extends TestBase {
 
     ProcessBuilder processBuilder = new ProcessBuilder(fullCommand).directory(command.directory());
 
-    // Patmos tools are installed under ~/t-crest/local/bin by the CI setup action.
-    String simPath = System.getProperty("user.home") + "/t-crest/local/bin";
+    // Patmos tools are installed under PATMOS_HOME/local/bin by the CI setup action.
+    String patmosHome = System.getenv("PATMOS_HOME");
+    if (patmosHome == null || patmosHome.isBlank()) {
+      patmosHome = System.getProperty("user.home") + "/t-crest";
+    }
+    String simPath = patmosHome + "/local/bin";
     processBuilder
         .environment()
         .put("PATH", simPath + ":" + processBuilder.environment().get("PATH"));
 
+    System.out.println("Patmos emulator: " + simPath + "/" + SIMULATOR);
+    System.out.println("Patmos command: " + String.join(" ", fullCommand));
     return processBuilder;
+  }
+
+  @Test
+  public void runPatmosThreadedTests() {
+    Assumptions.assumeTrue(isLinux(), "Patmos tests only run on Linux");
+    super.runTestsFor(
+        List.of(Target.C),
+        Message.DESC_PATMOS,
+        TestCategory.PATMOS_THREADED::equals,
+        Transformers::noChanges,
+        Configurators::makePatmosCompatible,
+        TestLevel.EXECUTION,
+        false);
   }
 
   @Test
@@ -68,7 +87,7 @@ public class CPatmosTest extends TestBase {
     super.runTestsFor(
         List.of(Target.C),
         Message.DESC_PATMOS,
-        TestCategory.PATMOS::equals,
+        TestCategory.PATMOS_UNTHREADED::equals,
         Transformers::noChanges,
         Configurators::makePatmosCompatibleUnthreaded,
         TestLevel.EXECUTION,

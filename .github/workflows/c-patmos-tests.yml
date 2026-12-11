@@ -23,7 +23,16 @@ on:
 
 jobs:
   Patmos-tests:
+    name: Patmos tests (${{ matrix.test-method }})
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - board: altde2-115-multicore
+            test-method: runPatmosThreadedTests
+          - board: altde2-115
+            test-method: runPatmosUnthreadedTests
     steps:
       - name: Check out lingua-franca repository
         uses: actions/checkout@v3
@@ -36,6 +45,8 @@ jobs:
         uses: ./.github/actions/prepare-build-env
       - name: Setup and build Patmos
         uses: ./.github/actions/setup-patmos
+        with:
+          board: ${{ matrix.board }}
       - name: Check out specific ref of reactor-c
         uses: actions/checkout@v3
         with:
@@ -46,7 +57,7 @@ jobs:
       - name: Run Patmos Smoke tests
         run: |
           ./gradlew core:integrationTest \
-            --tests org.lflang.tests.runtime.CPatmosTest.* \
+            --tests org.lflang.tests.runtime.CPatmosTest.${{ matrix.test-method }} \
             core:integrationTestCodeCoverageReport
           rm -rf test/C/src-gen
       - name: Report to CodeCov

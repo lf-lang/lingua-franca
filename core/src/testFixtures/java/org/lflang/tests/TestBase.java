@@ -533,12 +533,20 @@ public abstract class TestBase extends LfInjectedTestBase {
       long t0 = System.nanoTime();
       var timeout = !p.waitFor(getMaxExecutionTimeSeconds(), TimeUnit.SECONDS);
       test.setExecutionTimeNanoseconds(System.nanoTime() - t0);
-      stdout.interrupt();
-      stderr.interrupt();
       if (timeout) {
         p.destroy();
+        if (!p.waitFor(1, TimeUnit.SECONDS)) {
+          p.destroyForcibly();
+          p.waitFor(1, TimeUnit.SECONDS);
+        }
+        stdout.join(1_000);
+        stderr.join(1_000);
+        stdout.interrupt();
+        stderr.interrupt();
         throw new TestError(Result.TEST_TIMEOUT);
       } else {
+        stdout.interrupt();
+        stderr.interrupt();
         if (stdoutException.get() != null || stderrException.get() != null) {
           StringBuilder sb = new StringBuilder();
           if (stdoutException.get() != null) {
