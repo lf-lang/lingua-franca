@@ -5,6 +5,10 @@ inputs:
     description: Patmos board configuration to build
     required: false
     default: altde2-115-multicore
+  core-count:
+    description: Number of Patmos cores for the multicore emulator (1 to 64; even or a square)
+    required: false
+    default: "4"
 runs:
   using: "composite"
   steps:
@@ -23,6 +27,7 @@ runs:
       shell: bash
       env:
         BOARD: ${{ inputs.board }}
+        CORE_COUNT: ${{ inputs.core-count }}
       run: |
         export PATMOS_HOME="${PATMOS_HOME:-$HOME/t-crest}"
         export PATH="$PATH:$PATMOS_HOME/local/bin"
@@ -34,8 +39,27 @@ runs:
         git clone https://github.com/t-crest/patmos-misc.git misc
         # Only the multicore board builds the emulator used by the threaded smoke tests.
         if [ "$BOARD" = "altde2-115-multicore" ]; then
+          if [[ ! "$CORE_COUNT" =~ ^[1-9][0-9]*$ ]] || (( CORE_COUNT > 64 )); then
+            echo "core-count must be an integer from 1 to 64; got '$CORE_COUNT'" >&2
+            exit 1
+          fi
+          if (( CORE_COUNT % 2 != 0 )); then
+            root=1
+            while (( root * root < CORE_COUNT )); do ((root++)); done
+            if (( root * root != CORE_COUNT )); then
+              echo "Patmos Argo core-count must be even or a square; got '$CORE_COUNT'" >&2
+              exit 1
+            fi
+          fi
           ./misc/build.sh -q -m toolchain1
-          make -C "$PATMOS_HOME/patmos" emulator BOARD="$BOARD"
+          CONFIG_FILE="$PATMOS_HOME/patmos/hardware/config/$BOARD.xml"
+          sed -i -E "s#(<cores count=\")[0-9]+(\"/>)#\\1${CORE_COUNT}\\2#" "$CONFIG_FILE"
+          if ! grep -q "<cores count=\"$CORE_COUNT\"/>" "$CONFIG_FILE"; then
+            echo "Could not set the core count in $CONFIG_FILE" >&2
+            exit 1
+          fi
+          echo "Building Patmos emulator with $CORE_COUNT cores"
+          make -C "$PATMOS_HOME/patmos" emulator BOARD="$BOARD" CORE_CNT="$CORE_COUNT"
         else
           ./misc/build.sh -q toolchain1
         fi

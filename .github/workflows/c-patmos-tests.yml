@@ -30,6 +30,7 @@ jobs:
       matrix:
         include:
           - board: altde2-115-multicore
+            core-count: 4
             test-method: runPatmosThreadedTests
           - board: altde2-115
             test-method: runPatmosUnthreadedTests
@@ -47,6 +48,7 @@ jobs:
         uses: ./.github/actions/setup-patmos
         with:
           board: ${{ matrix.board }}
+          core-count: ${{ matrix.core-count || '4' }}
       - name: Check out specific ref of reactor-c
         uses: actions/checkout@v3
         with:

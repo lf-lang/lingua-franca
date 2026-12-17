@@ -1,4 +1,9 @@
-// Verify that independent work runs on more than one Patmos scheduler worker.
+/*
+Patmos's pthread implementation assigns each pthread to a distinct hardware
+core. This test checks that independent jobs complete on multiple LF workers and
+that the reported core IDs are valid.
+
+*/
 target C {
   platform: "Patmos",
   workers: 2
@@ -37,8 +42,8 @@ reactor VerifyWorkers {
     for (int i = 0; i < worker_ids_width; i++) {
       if (worker_ids[i]->is_present) {
         int worker_id = worker_ids[i]->value;
-        if (worker_id < 0) {
-          fprintf(stderr, "Invalid scheduler worker ID: %d\n", worker_id);
+        if (worker_id < 0 || worker_id >= 2) {
+          fprintf(stderr, "Unexpected Patmos worker core ID: %d\n", worker_id);
           exit(1);
         }
         if (self->first_worker_id < 0) {
@@ -54,11 +59,11 @@ reactor VerifyWorkers {
   reaction(shutdown) {=
     if (self->completed_jobs != 8 || !self->observed_multiple_workers) {
       fprintf(stderr,
-        "Expected 8 completed jobs on multiple workers; got %d jobs, first worker ID %d.\n",
-        self->completed_jobs, self->first_worker_id);
+        "Expected 8 completed jobs on multiple cores; got %d jobs.\n",
+        self->completed_jobs);
       exit(1);
     }
-    printf("Observed multiple Patmos scheduler workers across %d jobs.\n", self->completed_jobs);
+    printf("Completed %d Patmos jobs on multiple LF worker cores.\n", self->completed_jobs);
     fflush(stdout);
   =}
 }

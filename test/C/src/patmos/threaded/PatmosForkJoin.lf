@@ -1,0 +1,75 @@
+// Exercise concurrent branches and a same-tag join on Patmos's multicore runtime.
+target C {
+  platform: "Patmos",
+  workers: 2,
+  timeout: 10 msec
+}
+
+reactor Source {
+  output value: int
+  timer tick(0, 1 msec)
+  state next_value: int = 1
+
+  reaction(tick) -> value {=
+    if (self->next_value <= 3) {
+      lf_set(value, self->next_value);
+      self->next_value++;
+    }
+  =}
+}
+
+reactor Double {
+  input value: int
+  output result: int
+
+  reaction(value) -> result {=
+    lf_set(result, value->value * 2);
+  =}
+}
+
+reactor AddTen {
+  input value: int
+  output result: int
+
+  reaction(value) -> result {=
+    lf_set(result, value->value + 10);
+  =}
+}
+
+reactor Join {
+  input doubled: int
+  input increased: int
+  state received: int = 0
+  state total: int = 0
+
+  reaction(doubled, increased) {=
+    if (!doubled->is_present || !increased->is_present) {
+      fprintf(stderr, "Join received only one branch result.\n");
+      exit(1);
+    }
+    self->received++;
+    self->total += doubled->value + increased->value;
+  =}
+
+  reaction(shutdown) {=
+    if (self->received != 3 || self->total != 48) {
+      fprintf(stderr, "Expected 3 joined values totaling 48; got %d totaling %d.\n",
+        self->received, self->total);
+      exit(1);
+    }
+    printf("Patmos fork/join test passed.\n");
+    fflush(stdout);
+  =}
+}
+
+main reactor {
+  source = new Source()
+  doubler = new Double()
+  add_ten = new AddTen()
+  join = new Join()
+
+  source.value -> doubler.value
+  source.value -> add_ten.value
+  doubler.result -> join.doubled
+  add_ten.result -> join.increased
+}

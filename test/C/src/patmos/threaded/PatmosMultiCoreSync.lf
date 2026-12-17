@@ -1,4 +1,4 @@
-// Test multi-threaded synchronization on Patmos with message passing
+// Test synchronization and message passing across Patmos worker cores.
 target C {
   platform: "Patmos",
   workers: 2,
