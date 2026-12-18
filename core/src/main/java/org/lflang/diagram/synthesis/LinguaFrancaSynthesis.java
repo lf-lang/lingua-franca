@@ -246,7 +246,7 @@ public class LinguaFrancaSynthesis extends AbstractDiagramSynthesis<Model> {
       SynthesisOption.<Integer>createRangeOption("Spacing (%)", 0, 150, 5, 75).setCategory(LAYOUT);
 
   public static final SynthesisOption SHOW_HEAT_MAP =
-      SynthesisOption.createCheckOption("Reaction Heat Map", false)
+      SynthesisOption.createCheckOption("Reaction Heat Map", true)
           .setCategory(EXPERIMENTAL);
 
   /** Synthesis actions */

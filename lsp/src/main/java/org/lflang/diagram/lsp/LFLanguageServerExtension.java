@@ -43,6 +43,9 @@ class LFLanguageServerExtension implements ILanguageServerExtension {
   /** The TCP server that receives live heat map execution data from running LF programs. */
   private HeatMapDataServer heatMapDataServer;
 
+  /** Reference to the main language/diagram server for triggering server-side diagram refreshes. */
+  private LFLanguageServer languageServer;
+
   @Inject Injector injector;
 
   @Override
@@ -51,7 +54,12 @@ class LFLanguageServerExtension implements ILanguageServerExtension {
   }
 
   public void setClient(LFLanguageClient client) {
+    setClient(client, null);
+  }
+
+  public void setClient(LFLanguageClient client, LFLanguageServer languageServer) {
     this.client = client;
+    this.languageServer = languageServer;
     startHeatMapServer();
   }
 
@@ -64,6 +72,9 @@ class LFLanguageServerExtension implements ILanguageServerExtension {
           () -> {
             if (client != null) {
               client.notifyHeatMapUpdate("updated");
+            }
+            if (languageServer != null) {
+              languageServer.refreshOpenDiagrams();
             }
           });
       heatMapDataServer.start();

@@ -357,11 +357,15 @@ public class LinguaFrancaShapeExtensions extends AbstractSynthesisExtensions {
     }
   }
 
+  /** Fixed lower bound (0 ns) and upper bound (1 s in ns) for log-scale heat map coloring. */
+  private static final long HEAT_MAP_MIN_NANOS = 0L;
+  private static final long HEAT_MAP_MAX_NANOS = 1_000_000_000L;
+
   /**
-   * Compute a heat-map color for the given average execution time using a blue-to-red gradient with
-   * log-scale normalization for wide dynamic range.
+   * Compute a heat-map color for the given average execution time using a green-to-red gradient
+   * with log-scale normalization for wide dynamic range.
    *
-   * <p>Gradient stops: Blue (cold) -> Cyan -> Green -> Yellow -> Red (hot).
+   * <p>Gradient: Green (cold) -> Red (hot).
    *
    * @param avgNanos the average execution time in nanoseconds
    * @param globalMin the minimum average across all tracked reactions
@@ -370,8 +374,8 @@ public class LinguaFrancaShapeExtensions extends AbstractSynthesisExtensions {
    */
   public static int[] computeHeatColor(long avgNanos, long globalMin, long globalMax) {
     if (globalMax <= globalMin || avgNanos <= globalMin) {
-      // Cold: blue
-      return new int[] {0, 0, 255};
+      // Cold: green
+      return new int[] {0, 255, 0};
     }
     if (avgNanos >= globalMax) {
       // Hot: red
@@ -385,30 +389,10 @@ public class LinguaFrancaShapeExtensions extends AbstractSynthesisExtensions {
     double t = (logVal - logMin) / (logMax - logMin);
     t = Math.max(0.0, Math.min(1.0, t));
 
-    // 4-stop gradient: Blue(0) -> Cyan(0.25) -> Green(0.5) -> Yellow(0.75) -> Red(1.0)
-    int r, g, b;
-    if (t < 0.25) {
-      double s = t / 0.25;
-      r = 0;
-      g = (int) (255 * s);
-      b = 255;
-    } else if (t < 0.5) {
-      double s = (t - 0.25) / 0.25;
-      r = 0;
-      g = 255;
-      b = (int) (255 * (1 - s));
-    } else if (t < 0.75) {
-      double s = (t - 0.5) / 0.25;
-      r = (int) (255 * s);
-      g = 255;
-      b = 0;
-    } else {
-      double s = (t - 0.75) / 0.25;
-      r = 255;
-      g = (int) (255 * (1 - s));
-      b = 0;
-    }
-    return new int[] {r, g, b};
+    // Direct linear transition from Green (0, 255, 0) to Red (255, 0, 0).
+    int r = (int) Math.round(255 * t);
+    int g = (int) Math.round(255 * (1.0 - t));
+    return new int[] {r, g, 0};
   }
 
   /**
@@ -447,19 +431,14 @@ public class LinguaFrancaShapeExtensions extends AbstractSynthesisExtensions {
       int reactionIndex = reactor.reactions.indexOf(reaction);
       heatData = HeatMapDataProvider.getInstance().getExecutionData(traceName, reactionIndex);
       if (heatData != null) {
-        long globalMin = HeatMapDataProvider.getInstance().getGlobalMinNanos();
-        long globalMax = HeatMapDataProvider.getInstance().getGlobalMaxNanos();
-        int[] rgb = computeHeatColor(heatData.getAvgNs(), globalMin, globalMax);
-        _kRenderingExtensions.setBackground(baseShape, Colors.WHITE);
-        var bgColor = _kRenderingExtensions.getBackground(baseShape);
-        bgColor.setRed(rgb[0]);
-        bgColor.setGreen(rgb[1]);
-        bgColor.setBlue(rgb[2]);
-        _kRenderingExtensions.setForeground(baseShape, Colors.WHITE);
-        var fgColor = _kRenderingExtensions.getForeground(baseShape);
-        fgColor.setRed(Math.max(0, rgb[0] - 40));
-        fgColor.setGreen(Math.max(0, rgb[1] - 40));
-        fgColor.setBlue(Math.max(0, rgb[2] - 40));
+        int[] rgb =
+            computeHeatColor(heatData.getAvgNs(), HEAT_MAP_MIN_NANOS, HEAT_MAP_MAX_NANOS);
+        _kRenderingExtensions.setBackgroundColor(baseShape, rgb[0], rgb[1], rgb[2]);
+        _kRenderingExtensions.setForegroundColor(
+            baseShape,
+            Math.max(0, rgb[0] - 40),
+            Math.max(0, rgb[1] - 40),
+            Math.max(0, rgb[2] - 40));
       }
     }
 

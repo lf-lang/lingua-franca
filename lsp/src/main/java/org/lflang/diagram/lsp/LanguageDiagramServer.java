@@ -1,5 +1,6 @@
 package org.lflang.diagram.lsp;
 
+import com.google.inject.Injector;
 import com.google.inject.Module;
 import com.google.inject.name.Names;
 import com.google.inject.util.Modules;
@@ -12,13 +13,18 @@ import de.cau.cs.kieler.klighd.lsp.launch.AbstractLsCreator;
 import de.cau.cs.kieler.klighd.lsp.launch.AbstractRegistrationLanguageServerExtension;
 import de.cau.cs.kieler.klighd.lsp.launch.ILanguageRegistration;
 import de.cau.cs.kieler.klighd.lsp.launch.Language;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.function.Function;
 import org.eclipse.xtext.Constants;
 import org.eclipse.xtext.IGrammarAccess;
 import org.eclipse.xtext.ide.server.ILanguageServerExtension;
 import org.eclipse.xtext.ide.server.LanguageServerImpl;
 import org.eclipse.xtext.service.AbstractGenericModule;
 import org.eclipse.xtext.util.Modules2;
+import org.eclipse.lsp4j.jsonrpc.MessageConsumer;
 import org.lflang.generator.LanguageServerMessageReporter;
 import org.lflang.ide.LFIdeSetup;
 
@@ -55,6 +61,22 @@ public class LanguageDiagramServer extends AbstractLanguageServer {
     LayeredInteractiveLanguageServerExtension constraints;
     RectpackingInteractiveLanguageServerExtension rectPack;
     LFLanguageServerExtension lfExtension;
+    LFLanguageServer lfLanguageServer;
+
+    @Override
+    public void buildAndStartLS(
+        Injector injector,
+        LanguageServerImpl ls,
+        InputStream in,
+        OutputStream out,
+        ExecutorService executorService,
+        Function<MessageConsumer, MessageConsumer> wrapper,
+        boolean socket) {
+      if (ls instanceof LFLanguageServer lfLs) {
+        this.lfLanguageServer = lfLs;
+      }
+      super.buildAndStartLS(injector, ls, in, out, executorService, wrapper, socket);
+    }
 
     @Override
     public List<ILanguageServerExtension> getLanguageServerExtensions() {
@@ -79,7 +101,7 @@ public class LanguageDiagramServer extends AbstractLanguageServer {
       constraints.setClient((KGraphLanguageClient) languageClient);
       rectPack.setClient((LFLanguageClient) languageClient);
       LanguageServerMessageReporter.setClient(languageClient);
-      lfExtension.setClient((LFLanguageClient) languageClient);
+      lfExtension.setClient((LFLanguageClient) languageClient, lfLanguageServer);
       // The following is needed because VS Code treats System.err like System.out and System.out
       // like a shout
       // into the void.
