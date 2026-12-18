@@ -1,8 +1,9 @@
 /*
+Check that independent jobs execute across multiple LF workers on Patmos.
 Patmos's pthread implementation assigns each pthread to a distinct hardware
-core. This test checks that independent jobs complete on multiple LF workers and
-that the reported core IDs are valid.
-
+core, so each job records its worker's core ID. The verifier checks that all
+eight jobs complete, that more than one worker ID was observed, and that each
+reported ID is in the expected range.
 */
 target C {
   platform: "Patmos",

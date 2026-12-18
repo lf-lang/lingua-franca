@@ -1,4 +1,9 @@
-// Exercise concurrent branches and a same-tag join on Patmos's multicore runtime.
+/*
+Exercise concurrent branches and a same-tag join on Patmos's multicore runtime.
+For each of three source values, the value is sent to independent doubling and
+add-ten branches. The join verifies that both results arrive at the same tag,
+then checks that all three joined pairs produce the expected total of 48.
+*/
 target C {
   platform: "Patmos",
   workers: 2,
