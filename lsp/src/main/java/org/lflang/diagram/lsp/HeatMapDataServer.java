@@ -81,7 +81,7 @@ public class HeatMapDataServer {
 
   /** Returns the port this server is listening on. */
   public int getPort() {
-    return port;
+    return serverSocket != null ? serverSocket.getLocalPort() : port;
   }
 
   /** Register a listener that will be called (throttled) when heat map data changes. */
@@ -111,7 +111,8 @@ public class HeatMapDataServer {
 
   private void handleClient(Socket socket) {
     try (BufferedReader reader =
-        new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8))) {
+        new BufferedReader(
+            new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8))) {
       String line;
       while ((line = reader.readLine()) != null) {
         line = line.trim();

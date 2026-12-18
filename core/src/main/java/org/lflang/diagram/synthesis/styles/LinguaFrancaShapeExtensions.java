@@ -53,9 +53,9 @@ import org.lflang.AttributeUtils;
 import org.lflang.ast.ASTUtils;
 import org.lflang.diagram.synthesis.AbstractSynthesisExtensions;
 import org.lflang.diagram.synthesis.LinguaFrancaSynthesis;
-import org.lflang.diagram.synthesis.util.UtilityExtensions;
 import org.lflang.diagram.synthesis.util.HeatMapDataProvider;
 import org.lflang.diagram.synthesis.util.HeatMapDataProvider.ReactionExecutionData;
+import org.lflang.diagram.synthesis.util.UtilityExtensions;
 import org.lflang.generator.ReactionInstance;
 import org.lflang.generator.ReactorInstance;
 import org.lflang.generator.TimerInstance;
@@ -359,6 +359,7 @@ public class LinguaFrancaShapeExtensions extends AbstractSynthesisExtensions {
 
   /** Fixed lower bound (0 ns) and upper bound (1 s in ns) for log-scale heat map coloring. */
   private static final long HEAT_MAP_MIN_NANOS = 0L;
+
   private static final long HEAT_MAP_MAX_NANOS = 1_000_000_000L;
 
   /**
@@ -431,8 +432,7 @@ public class LinguaFrancaShapeExtensions extends AbstractSynthesisExtensions {
       int reactionIndex = reactor.reactions.indexOf(reaction);
       heatData = HeatMapDataProvider.getInstance().getExecutionData(traceName, reactionIndex);
       if (heatData != null) {
-        int[] rgb =
-            computeHeatColor(heatData.getAvgNs(), HEAT_MAP_MIN_NANOS, HEAT_MAP_MAX_NANOS);
+        int[] rgb = computeHeatColor(heatData.getAvgNs(), HEAT_MAP_MIN_NANOS, HEAT_MAP_MAX_NANOS);
         _kRenderingExtensions.setBackgroundColor(baseShape, rgb[0], rgb[1], rgb[2]);
         _kRenderingExtensions.setForegroundColor(
             baseShape,

@@ -42,10 +42,10 @@ public class LFLanguageServer extends KGraphLanguageServerExtension {
       }
     }
     if (!uris.isEmpty()) {
-      AbstractLanguageServer.addToMainThreadQueue(
-          ignored -> kgraphUpdater.updateDiagrams2(uris));
+      AbstractLanguageServer.addToMainThreadQueue(ignored -> kgraphUpdater.updateDiagrams2(uris));
     }
   }
+
   @Override
   public void cancelProgress(WorkDoneProgressCancelParams params) {
     Progress.cancel(params.getToken().getRight().intValue());

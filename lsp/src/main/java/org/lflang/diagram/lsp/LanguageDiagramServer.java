@@ -18,13 +18,13 @@ import java.io.OutputStream;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.function.Function;
+import org.eclipse.lsp4j.jsonrpc.MessageConsumer;
 import org.eclipse.xtext.Constants;
 import org.eclipse.xtext.IGrammarAccess;
 import org.eclipse.xtext.ide.server.ILanguageServerExtension;
 import org.eclipse.xtext.ide.server.LanguageServerImpl;
 import org.eclipse.xtext.service.AbstractGenericModule;
 import org.eclipse.xtext.util.Modules2;
-import org.eclipse.lsp4j.jsonrpc.MessageConsumer;
 import org.lflang.generator.LanguageServerMessageReporter;
 import org.lflang.ide.LFIdeSetup;
 
