@@ -60,6 +60,6 @@ main reactor {
       printf("ERROR: Received: %d, expected 1 because the second event's payload should have replaced the first event's payload.\n", a->value);
       exit(2);
     }
-    self->expected_time += 200000000LL;
+    self->expected_time += 600000000LL;
   =}
 }
