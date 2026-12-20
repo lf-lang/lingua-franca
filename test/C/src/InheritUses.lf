@@ -2,6 +2,7 @@ target C
 
 reactor Base {
   input in: int
+
   reaction(in) {=
     lf_print("Received %d", in->value);
   =}
@@ -17,7 +18,8 @@ reactor Derived extends Base {
 }
 
 main reactor {
-  d = new Derived();
+  d = new Derived()
+
   reaction(startup) -> d.in {=
     lf_set(d.in, 42);
   =}
