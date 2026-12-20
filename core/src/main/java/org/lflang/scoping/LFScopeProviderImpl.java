@@ -276,10 +276,12 @@ public class LFScopeProviderImpl extends AbstractLFScopeProvider {
               var candidates = new ArrayList<EObject>();
               if (mode != null) {
                 candidates.addAll(mode.getActions());
+                candidates.addAll(mode.getTimers());
               }
               candidates.addAll(allInputs(reactor));
               candidates.addAll(allOutputs(reactor));
               candidates.addAll(allActions(reactor));
+              candidates.addAll(allTimers(reactor));
               return Scopes.scopeFor(candidates);
             }
           case EFFECT:
