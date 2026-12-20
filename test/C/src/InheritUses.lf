@@ -1,0 +1,24 @@
+target C
+
+reactor Base {
+  input in: int
+  reaction(in) {=
+    lf_print("Received %d", in->value);
+  =}
+}
+
+reactor Derived extends Base {
+  reaction(startup) in {=
+    if (!in->is_present) {
+      lf_print_error_and_exit("Input is not present");
+    }
+    lf_print("Received %d", in->value);
+  =}
+}
+
+main reactor {
+  d = new Derived();
+  reaction(startup) -> d.in {=
+    lf_set(d.in, 42);
+  =}
+}
