@@ -1,0 +1,26 @@
+target Python
+
+reactor Base {
+  input x
+
+  reaction(x) {=
+    print(f"Received {x.value}")
+  =}
+}
+
+reactor Derived extends Base {
+  reaction(startup) x {=
+    if not x.is_present:
+      sys.stderr.write("ERROR: Input is not present\n")
+      exit(1)
+    print(f"Received {x.value}")
+  =}
+}
+
+main reactor {
+  d = new Derived()
+
+  reaction(startup) -> d.x {=
+    d.x.set(42)
+  =}
+}
