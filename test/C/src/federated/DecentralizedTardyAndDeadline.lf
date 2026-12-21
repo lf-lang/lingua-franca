@@ -1,8 +1,8 @@
 /**
  * Test that when a reaction to a network input has both a tardy handler and a deadline handler, and
  * the input is tardy and the deadline is violated, both handlers are invoked, the tardy handler
- * first, and the reaction body is not invoked. In `SingleReceiver`, the input triggers one reaction,
- * which the runtime executes inline in the thread that handles the network input. In
+ * first, and the reaction body is not invoked. In `SingleReceiver`, the input triggers one
+ * reaction, which the runtime executes inline in the thread that handles the network input. In
  * `DoubleReceiver`, the input triggers two reactions, so they are executed by worker threads from
  * the reaction queue.
  */
@@ -26,8 +26,7 @@ reactor Sender(period: time = 500 ms, delay: time = 200 ms) {
 reactor SingleReceiver(period: time = 500 ms) {
   input in: int
   timer t(0, period)
-  // 0 = waiting for the tardy handler, 1 = tardy handler done.
-  state phase: int = 0
+  state phase: int = 0  // 0 = waiting for the tardy handler, 1 = tardy handler done.
   state handled: int = 0
 
   reaction(in) {=
