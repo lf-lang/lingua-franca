@@ -429,8 +429,18 @@ public class CGenerator extends GeneratorBase {
     // since we need main to get all enclaves.
     var nWatchdogs =
         enclaveGenerator.getEnclaves().stream().map(it -> it.numWatchdogs).reduce(0, Integer::sum);
+    var nOtherEnvironmentWorkers =
+        enclaveGenerator.getEnclaves().stream()
+            .filter(it -> !it.getReactorInstance().isMainOrFederated())
+            .map(it -> it.numWorkers)
+            .reduce(0, Integer::sum);
     CompileDefinitionsProperty.INSTANCE.update(
-        targetConfig, Map.of("NUMBER_OF_WATCHDOGS", String.valueOf(nWatchdogs)));
+        targetConfig,
+        Map.of(
+            "NUMBER_OF_WATCHDOGS",
+            String.valueOf(nWatchdogs),
+            "NUMBER_OF_OTHER_ENV_WORKERS",
+            String.valueOf(nOtherEnvironmentWorkers)));
 
     var isArduino =
         targetConfig.getOrDefault(PlatformProperty.INSTANCE).platform() == Platform.ARDUINO;
