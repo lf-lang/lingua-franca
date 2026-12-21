@@ -36,12 +36,12 @@ main reactor {
     }
     lf_thread_t threadId;
   =}
-  timer t(0, 200 msec)
+  timer t(0, 600 msec)
   state thread_id: lf_thread_t = 0
   state expected_time: time = 100 msec
   state toggle: bool = false
 
-  physical action a(100 msec, 100 msec, "replace"): int
+  physical action a(100 msec, 300 msec, "replace"): int
   state i: int = 0
 
   reaction(t) -> a {=
@@ -60,6 +60,6 @@ main reactor {
       printf("ERROR: Received: %d, expected 1 because the second event's payload should have replaced the first event's payload.\n", a->value);
       exit(2);
     }
-    self->expected_time += 200000000LL;
+    self->expected_time += 600000000LL;
   =}
 }

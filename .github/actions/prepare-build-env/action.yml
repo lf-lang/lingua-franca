@@ -18,16 +18,21 @@ runs:
       with:
         path: core/.antlr-generator-3.2.0-patch.jar
         key: antlr-generator-3.2.0-patch
-    - name: Gradle Build Action
-      uses: gradle/gradle-build-action@v2.8.0
-      with:
-        cache-read-only: false
-    - name: Download Gradle and print version
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@v4
+    - name: Download Gradle and resolve buildSrc dependencies
       working-directory: ${{ inputs.lingua-franca-dir }}
       run: |
-        # Retry 3 times before the steps actually fails
-        (echo "==== Gradle Download Attempt: 1 ====" && ./gradlew --version) || \
-        (sleep 30 && echo "==== Gradle Download Attempt: 2 ====" && ./gradlew --version) || \
-        (sleep 30 && echo "==== Gradle Download Attempt: 3 ====" && ./gradlew --version) || \
-        (echo "==== Gradle Download Failed ====" && exit 1)
+        # Retry up to 3 times on transient network or rate-limit (429) errors
+        for attempt in 1 2 3; do
+          echo "==== Gradle Setup Attempt: $attempt ===="
+          if ./gradlew --version && ./gradlew help; then
+            exit 0
+          fi
+          if [ "$attempt" -lt 3 ]; then
+            sleep $((attempt * 30))
+          fi
+        done
+        echo "==== Gradle Setup Failed ===="
+        exit 1
       shell: bash
