@@ -1,9 +1,8 @@
-/*
-Exercise timer-driven message passing from a producer to a consumer under
-Patmos's threaded runtime. The producer emits values 0 through 2 on successive
-timer tags; the consumer records each value and checks at shutdown that the
-final received value is 2.
-*/
+/**
+ * Exercise timer-driven message passing from a producer to a consumer under Patmos's threaded
+ * runtime. The producer emits values 0 through 2 on successive timer tags; the consumer records
+ * each value and checks at shutdown that the final received value is 2.
+ */
 target C {
   platform: "Patmos",
   workers: 2,
