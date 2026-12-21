@@ -84,6 +84,15 @@ jobs:
           cmake --build build
           sudo cmake --install build
         if: ${{ runner.os == 'macOS' || runner.os == 'Linux' }}
+      - name: Cache Maven packages for the SST Auth server
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.m2/repository
+            !~/.m2/repository/org/iot/auth
+          key: sst-maven-${{ runner.os }}-${{ hashFiles('iotauth/auth/**/pom.xml') }}
+          restore-keys: sst-maven-${{ runner.os }}-
+        if: ${{ runner.os == 'macOS' || runner.os == 'Linux' }}
       - name: Run Python tests
         run: ./gradlew targetTest -Ptarget=Python
       - name: Report to CodeCov
