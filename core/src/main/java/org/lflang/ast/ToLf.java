@@ -315,10 +315,17 @@ public class ToLf extends LfSwitch<MalleableString> {
 
   @Override
   public MalleableString caseAttrParm(AttrParm object) {
-    // (name=ID '=')? value=AttrParmValue;
+    // (name=ID '=')? value=AttrParmValue | name=ID (bare identifier, e.g. @language(C))
     var builder = new Builder();
-    if (object.getName() != null) builder.append(object.getName()).append(" = ");
     var value = object.getValue();
+    if (object.getName() != null) {
+      if (value == null && object.getTime() == null) {
+        // Bare identifier case: @language(C) → name="C", value=null, time=null.
+        // Render as just the identifier with no '=' prefix.
+        return MalleableString.anyOf(object.getName());
+      }
+      builder.append(object.getName()).append(" = ");
+    }
     if (value == null) {
       // The value is a Time.
       return caseTime(object.getTime());
@@ -714,8 +721,12 @@ public class ToLf extends LfSwitch<MalleableString> {
 
   @Override
   public MalleableString caseDeadline(Deadline object) {
-    // 'deadline' '(' delay=Expression ')' code=Code
-    return handler(object, "deadline", Deadline::getDelay, Deadline::getCode);
+    // 'deadline' '(' delay=Expression ')' (code=Code)?
+    if (object.getCode() != null) {
+      return handler(object, "deadline", Deadline::getDelay, Deadline::getCode);
+    } else {
+      return new Builder().append("deadline").append(list(false, object.getDelay())).get();
+    }
   }
 
   @Override

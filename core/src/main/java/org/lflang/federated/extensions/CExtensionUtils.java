@@ -13,6 +13,7 @@ import org.lflang.ast.ASTUtils;
 import org.lflang.federated.generator.FederateInstance;
 import org.lflang.federated.generator.FederationFileConfig;
 import org.lflang.federated.launcher.RtiConfig;
+import org.lflang.federated.serialization.FedProtoCSerialization;
 import org.lflang.federated.serialization.FedROS2CPPSerialization;
 import org.lflang.federated.serialization.SupportedSerializers;
 import org.lflang.generator.CodeBuilder;
@@ -28,6 +29,7 @@ import org.lflang.target.property.ClockSyncModeProperty;
 import org.lflang.target.property.ClockSyncOptionsProperty;
 import org.lflang.target.property.ClockSyncOptionsProperty.ClockSyncOptions;
 import org.lflang.target.property.CmakeIncludeProperty;
+import org.lflang.target.property.CommunicationModeProperty;
 import org.lflang.target.property.CompileDefinitionsProperty;
 import org.lflang.target.property.CoordinationOptionsProperty;
 import org.lflang.target.property.CoordinationProperty;
@@ -59,7 +61,6 @@ public class CExtensionUtils {
     CodeBuilder code = new CodeBuilder();
     if (!federate.networkMessageActions.isEmpty()) {
       var actionTableCount = 0;
-      var zeroDelayActionTableCount = 0;
       for (int i = 0; i < federate.networkMessageActions.size(); ++i) {
         // Find the corresponding ActionInstance.
         Action action = federate.networkMessageActions.get(i);
@@ -82,10 +83,17 @@ public class CExtensionUtils {
         // Set the ID of the source federate.
         code.pr(
             trigger + ".source_id = " + federate.networkMessageSourceFederate.get(i).id + "; \\");
-        if (federate.zeroDelayCycleNetworkMessageActions.contains(action)) {
+        int j = federate.zeroDelayCycleNetworkMessageActions.indexOf(action);
+        if (j >= 0) {
+          var upstream = federate.zeroDelayCycleNetworkUpstreamFeds.get(j);
+          code.pr("_lf_zero_delay_cycle_upstream_ids[" + j + "] = " + upstream.id + "; \\");
+          if (upstream.isTransient) {
+            // Transient federates are assumed to be initially disconnected.
+            code.pr("_lf_zero_delay_cycle_upstream_disconnected[" + j + "] = true; \\");
+          }
           code.pr(
               "_lf_zero_delay_cycle_action_table["
-                  + zeroDelayActionTableCount++
+                  + j
                   + "] = (lf_action_base_t*)&"
                   + trigger
                   + "; \\");
@@ -151,7 +159,8 @@ public class CExtensionUtils {
    */
   public static String createPortStatusFieldForInput(Input input) {
     StringBuilder builder = new StringBuilder();
-    // If it is not a multiport, then we could re-use the port trigger, and nothing needs to be done
+    // If it is not a multiport, then we could re-use the port trigger, and nothing
+    // needs to be done
     if (ASTUtils.isMultiport(input)) {
       // If it is a multiport, then create an auxiliary list of port
       // triggers for each channel of
@@ -201,6 +210,10 @@ public class CExtensionUtils {
     if (federate.targetConfig.get(AuthProperty.INSTANCE)) {
       definitions.put("FEDERATED_AUTHENTICATED", "");
     }
+    if (federate.targetConfig.isSet(CommunicationModeProperty.INSTANCE)) {
+      definitions.put(
+          "COMM_TYPE", federate.targetConfig.get(CommunicationModeProperty.INSTANCE).toString());
+    }
     definitions.put("NUMBER_OF_FEDERATES", String.valueOf(federateNames.size()));
     definitions.put("EXECUTABLE_PREAMBLE", "");
     definitions.put("FEDERATE_ID", String.valueOf(federate.id));
@@ -236,12 +249,13 @@ public class CExtensionUtils {
    *
    * <p>Clock synchronization can be enabled using the clock-sync target property.
    *
-   * @see <a
-   *     href="https://github.com/icyphy/lingua-franca/wiki/Distributed-Execution#clock-synchronization">Documentation</a>
+   * @see <a href=
+   *     "https://github.com/icyphy/lingua-franca/wiki/Distributed-Execution#clock-synchronization">Documentation</a>
    */
   public static void initializeClockSynchronization(
       FederateInstance federate, RtiConfig rtiConfig, MessageReporter messageReporter) {
-    // Check if clock synchronization should be enabled for this federate in the first place
+    // Check if clock synchronization should be enabled for this federate in the
+    // first place
     if (clockSyncIsOn(federate, rtiConfig)) {
       messageReporter
           .nowhere()
@@ -267,8 +281,8 @@ public class CExtensionUtils {
    *
    * <p>Clock synchronization can be enabled using the clock-sync target property.
    *
-   * @see <a
-   *     href="https://github.com/icyphy/lingua-franca/wiki/Distributed-Execution#clock-synchronization">Documentation</a>
+   * @see <a href=
+   *     "https://github.com/icyphy/lingua-franca/wiki/Distributed-Execution#clock-synchronization">Documentation</a>
    */
   public static void addClockSyncCompileDefinitions(FederateInstance federate) {
 
@@ -311,8 +325,15 @@ public class CExtensionUtils {
         "add_compile_definitions(LF_SOURCE_DIRECTORY=\"" + fileConfig.srcPath + "\")");
     cmakeIncludeCode.pr(
         "add_compile_definitions(LF_PACKAGE_DIRECTORY=\"" + fileConfig.srcPkgPath + "\")");
+    // After federates have been divided, their root package directory is different.
     cmakeIncludeCode.pr(
-        "add_compile_definitions(LF_SOURCE_GEN_DIRECTORY=\"" + fileConfig.getSrcGenPath() + "\")");
+        "add_compile_definitions(LF_FED_PACKAGE_DIRECTORY=\""
+            + fileConfig.srcPkgPath
+            + File.separator
+            + "fed-gen"
+            + File.separator
+            + fileConfig.name
+            + "\")");
     cmakeIncludeCode.pr("add_compile_definitions(LF_FILE_SEPARATOR=\"" + File.separator + "\")");
     try (var srcWriter = Files.newBufferedWriter(cmakeIncludePath)) {
       srcWriter.write(cmakeIncludeCode.getCode());
@@ -325,7 +346,7 @@ public class CExtensionUtils {
 
   /**
    * Generate code that sends the neighbor structure message to the RTI. See
-   * `MSG_TYPE_NEIGHBOR_STRUCTURE` in `federated/net_common.h`.
+   * `MSG_TYPE_NEIGHBOR_STRUCTURE` in `network/api/net_common.h`.
    *
    * @param federate The federate that is sending its neighbor structure
    */
@@ -342,7 +363,7 @@ public class CExtensionUtils {
             "* information is needed for the RTI to perform the centralized coordination.",
             "* @see MSG_TYPE_NEIGHBOR_STRUCTURE in net_common.h",
             "*/",
-            "void lf_send_neighbor_structure_to_RTI(int rti_socket) {"));
+            "void lf_send_neighbor_structure_to_RTI(net_abstraction_t rti_net) {"));
     code.indent();
     // Initialize the array of information about the federate's immediate upstream
     // and downstream relayed (through the RTI) logical connections, to send to the
@@ -444,8 +465,8 @@ public class CExtensionUtils {
     code.pr(
         String.join(
             "\n",
-            "write_to_socket_fail_on_error(",
-            "    &rti_socket, ",
+            "write_to_net_fail_on_error(",
+            "    rti_net, ",
             "    buffer_size,",
             "    buffer_to_send,",
             "    NULL,",
@@ -530,12 +551,19 @@ public class CExtensionUtils {
     CodeBuilder code = new CodeBuilder();
     for (SupportedSerializers serializer : federate.enabledSerializers) {
       switch (serializer) {
-        case NATIVE, PROTO -> {
+        case NATIVE -> {
           // No need to do anything at this point.
+        }
+        case PROTO -> {
+          var protoSerializer = new FedProtoCSerialization();
+          code.pr(protoSerializer.generatePreambleForSupport().toString());
         }
         case ROS2 -> {
           var ROSSerializer = new FedROS2CPPSerialization();
           code.pr(ROSSerializer.generatePreambleForSupport().toString());
+        }
+        case CUSTOM -> {
+          // Custom serialization is only supported for the Python target.
         }
       }
     }
@@ -547,7 +575,7 @@ public class CExtensionUtils {
     CodeBuilder code = new CodeBuilder();
     for (SupportedSerializers serializer : federate.enabledSerializers) {
       switch (serializer) {
-        case NATIVE, PROTO -> {
+        case NATIVE, PROTO, CUSTOM -> {
           // No CMake code is needed for now
         }
         case ROS2 -> {

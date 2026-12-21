@@ -200,7 +200,7 @@ public class PythonReactionGenerator {
               generateCPythonSTPCaller(tpr, reactionIndex, pyObjects)));
     }
     // Generate code for the deadline violation function, if there is one.
-    if (reaction.getDeadline() != null) {
+    if (reaction.getDeadline() != null && reaction.getDeadline().getCode() != null) {
       code.pr(
           generateFunction(
               CReactionGenerator.generateDeadlineFunctionHeader(tpr, reactionIndex),
@@ -309,7 +309,7 @@ public class PythonReactionGenerator {
    * initialization code is put at the beginning of the reaction before user code
    *
    * @param parameters The parameters used for function definition
-   * @param inits The initialization code for those paramters
+   * @param inits The initialization code for those parameters
    * @param decl Reactor declaration
    * @param reaction The reaction to be used to generate parameters for
    */
@@ -476,7 +476,8 @@ public class PythonReactionGenerator {
               nameOfSelfStruct, generateCPythonSTPFunctionName(reaction.index),
               instance, generatePythonSTPFunctionName(reaction.index)));
     }
-    if (reaction.getDefinition().getDeadline() != null) {
+    if (reaction.getDefinition().getDeadline() != null
+        && reaction.getDefinition().getDeadline().getCode() != null) {
       code.pr(
           generateCPythonFunctionLinker(
               nameOfSelfStruct, generateCPythonDeadlineFunctionName(reaction.index),
@@ -583,7 +584,7 @@ public class PythonReactionGenerator {
         code.pr(
             generatePythonFunction(
                 generatePythonSTPFunctionName(reactionIndex),
-                "",
+                inits.toString(),
                 ASTUtils.toText(reaction.getTardy().getCode()),
                 reactionParameters));
       }
@@ -591,16 +592,16 @@ public class PythonReactionGenerator {
       code.pr(
           generatePythonFunction(
               generatePythonSTPFunctionName(reactionIndex),
-              "",
+              inits.toString(),
               ASTUtils.toText(reaction.getStp().getCode()),
               reactionParameters));
     }
     // Generate code for the deadline violation function, if there is one.
-    if (reaction.getDeadline() != null) {
+    if (reaction.getDeadline() != null && reaction.getDeadline().getCode() != null) {
       code.pr(
           generatePythonFunction(
               generatePythonDeadlineFunctionName(reactionIndex),
-              "",
+              inits.toString(),
               ASTUtils.toText(reaction.getDeadline().getCode()),
               reactionParameters));
     }

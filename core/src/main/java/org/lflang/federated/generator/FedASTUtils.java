@@ -198,11 +198,21 @@ public class FedASTUtils {
     if (connection.serializer == SupportedSerializers.NATIVE) {
       action.setType(EcoreUtil.copy(connection.getSourcePortInstance().getDefinition().getType()));
     } else {
-      Type action_type = factory.createType();
-      action_type.setId(
-          FedTargetExtensionFactory.getExtension(connection.srcFederate.targetConfig.target)
-              .getNetworkBufferType());
-      action.setType(action_type);
+      String bufferType =
+          FedTargetExtensionFactory.getExtension(connection.dstFederate.targetConfig.target)
+              .getNetworkBufferType();
+      if (bufferType != null && !bufferType.isEmpty()) {
+        Type action_type = factory.createType();
+        // Split trailing '*' into the stars list to match the LF grammar:
+        //   id=DottedName (stars+='*')*
+        String baseType = bufferType;
+        while (baseType.endsWith("*")) {
+          baseType = baseType.substring(0, baseType.length() - 1).trim();
+          action_type.getStars().add("*");
+        }
+        action_type.setId(baseType);
+        action.setType(action_type);
+      }
     }
 
     // The connection is 'physical' if it uses the ~> notation.
@@ -248,8 +258,11 @@ public class FedASTUtils {
       Resource resource,
       MessageReporter messageReporter) {
     LfFactory factory = LfFactory.eINSTANCE;
+    // Use the destination federate's target extension for the receiver reactor.
+    // (Using srcFederate here was a latent bug that only surfaces in Polyglot where
+    // src and dst federates may have different targets.)
     var extension =
-        FedTargetExtensionFactory.getExtension(connection.srcFederate.targetConfig.target);
+        FedTargetExtensionFactory.getExtension(connection.dstFederate.targetConfig.target);
     Type type = EcoreUtil.copy(connection.getDestinationPortInstance().getDefinition().getType());
 
     VarRef sourceRef = factory.createVarRef(); // source fed
@@ -306,9 +319,10 @@ public class FedASTUtils {
     connection.dstFederate.networkMessageSourceFederate.add(connection.srcFederate);
     connection.dstFederate.networkMessageActionDelays.add(connection.getDefinition().getDelay());
     if (connection.srcFederate.isInZeroDelayCycle()
-        && connection.getDefinition().getDelay() == null)
+        && connection.getDefinition().getDelay() == null) {
       connection.dstFederate.zeroDelayCycleNetworkMessageActions.add(networkAction);
-
+      connection.dstFederate.zeroDelayCycleNetworkUpstreamFeds.add(connection.srcFederate);
+    }
     // Get the largest STAA for any reaction triggered by the destination port.
     TimeValue maxSTAA = findMaxSTAA(connection, coordination);
 
@@ -655,7 +669,7 @@ public class FedASTUtils {
   /**
    * Return a null-safe List
    *
-   * @param <E> The type of the list
+   * @tparam <E> The type of the list
    * @param list The potentially null List
    * @return Empty list or the original list
    */

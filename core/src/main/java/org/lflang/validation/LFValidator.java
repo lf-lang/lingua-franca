@@ -594,7 +594,15 @@ public class LFValidator extends BaseLFValidator {
 
   @Check
   public void checkImport(Import imp) {
-    if (toDefinition(imp.getReactorClasses().get(0)).eResource().getErrors().size() > 0) {
+    if (imp.getReactorClasses().isEmpty()) {
+      return;
+    }
+    var imported = toDefinition(imp.getReactorClasses().get(0));
+    if (imported == null || imported.eResource() == null) {
+      error("Error loading resource.", Literals.IMPORT__IMPORT_URI); // FIXME: print specifics.
+      return;
+    }
+    if (imported.eResource().getErrors().size() > 0) {
       error("Error loading resource.", Literals.IMPORT__IMPORT_URI); // FIXME: print specifics.
       return;
     }
@@ -699,10 +707,70 @@ public class LFValidator extends BaseLFValidator {
         error("Variable-width banks are not supported.", Literals.INSTANTIATION__WIDTH_SPEC);
       }
     }
+
+    // Polyglot-specific instantiation checks.
+    if (target == Target.Polyglot) {
+      Reactor enclosing = (Reactor) instantiation.eContainer();
+      var instantiatedLang = polyglotReactorLanguage(reactor);
+      if (enclosing.isFederated()) {
+        // Top-level federate: language must be known (either @language or imported from C/Python).
+        if (instantiatedLang.isEmpty()) {
+          error(
+              "Reactor '"
+                  + reactor.getName()
+                  + "' must have a @language(C) or @language(Python) annotation in Polyglot"
+                  + " mode, or be imported from a file with target C or Python.",
+              Literals.INSTANTIATION__REACTOR_CLASS);
+        }
+      } else {
+        // Nested instantiation: reactor language must match the enclosing reactor's language.
+        var enclosingLang = polyglotReactorLanguage(enclosing);
+        if (enclosingLang.isPresent()
+            && instantiatedLang.isPresent()
+            && enclosingLang.get() != instantiatedLang.get()) {
+          error(
+              "Cannot instantiate a "
+                  + instantiatedLang.get().getDisplayName()
+                  + " reactor inside a "
+                  + enclosingLang.get().getDisplayName()
+                  + " reactor in Polyglot mode.",
+              Literals.INSTANTIATION__REACTOR_CLASS);
+        }
+      }
+    }
+  }
+
+  /**
+   * Return the effective compilation target of a reactor in a Polyglot program. Returns {@link
+   * Target#C} for a reactor with {@code @language(C)} or imported from a {@code target C} file,
+   * {@link Target#Python} for the Python equivalents, and an empty optional if the language cannot
+   * be determined (e.g., the reactor is locally defined in the Polyglot file without an
+   * annotation).
+   */
+  private Optional<Target> polyglotReactorLanguage(Reactor reactor) {
+    String langAttr = AttributeUtils.getAttributeValue(reactor, "language");
+    if (langAttr != null) {
+      return Target.forName(langAttr);
+    }
+    // Infer from the source file's target declaration.
+    var targetDecl = GeneratorUtils.findTargetDecl(reactor.eResource());
+    if (targetDecl == null) return Optional.empty();
+    return Target.forName(targetDecl.getName())
+        .filter(t -> t == Target.C || t == Target.CCPP || t == Target.Python)
+        .map(t -> t == Target.CCPP ? Target.C : t);
   }
 
   @Check(CheckType.FAST)
   public void checkModel(Model model) {
+    if (model.getTarget() == null) {
+      if (isUlfFile(model)) {
+        this.target = Target.UC;
+      } else {
+        error("Target declaration is required in .lf files.", Literals.MODEL__TARGET);
+        // Avoid NPEs in subsequent @Check methods that rely on `this.target`.
+        this.target = Target.Python;
+      }
+    }
     // Since we're doing a fast check, we only want to update
     // if the model info hasn't been initialized yet. If it has,
     // we use the old information and update it during a normal
@@ -768,16 +836,36 @@ public class LFValidator extends BaseLFValidator {
 
     if (this.target == Target.CPP) {
       EObject container = param.eContainer();
-      Reactor reactor = (Reactor) container;
-      if (reactor.isMain()) {
-        // we need to check for the cli parameters that are always taken
-        List<String> cliParams = List.of("t", "threads", "o", "timeout", "f", "fast", "help");
-        if (cliParams.contains(param.getName())) {
-          error(
-              "Parameter '"
-                  + param.getName()
-                  + "' is already in use as command line argument by Lingua Franca,",
-              Literals.PARAMETER__NAME);
+      if (container instanceof Reactor) {
+        Reactor reactor = (Reactor) container;
+        if (reactor.isMain()) {
+          // we need to check for the cli parameters that are always taken
+          List<String> cliParams = List.of("t", "threads", "o", "timeout", "f", "fast", "help");
+          if (cliParams.contains(param.getName())) {
+            error(
+                "Parameter '"
+                    + param.getName()
+                    + "' is already in use as command line argument by Lingua Franca,",
+                Literals.PARAMETER__NAME);
+          }
+        }
+      }
+    }
+
+    if (isCBasedTarget()) {
+      EObject container = param.eContainer();
+      if (container instanceof Reactor) {
+        Reactor reactor = (Reactor) container;
+        if (reactor.isMain() || reactor.isFederated()) {
+          List<String> reservedNames =
+              List.of("fast", "timeout", "keepalive", "workers", "id", "rti", "help");
+          if (reservedNames.contains(param.getName())) {
+            error(
+                "Parameter '"
+                    + param.getName()
+                    + "' name conflicts with a built-in command-line option.",
+                Literals.PARAMETER__NAME);
+          }
         }
       }
     }
@@ -1186,6 +1274,30 @@ public class LFValidator extends BaseLFValidator {
 
       FedValidator.validateFederatedReactor(reactor, this.errorReporter);
     }
+
+    // Polyglot-specific checks.
+    if (target == Target.Polyglot) {
+      if (reactor.isMain() && !reactor.isFederated()) {
+        // The main reactor in a Polyglot program must be a federated reactor.
+        error(
+            "The Polyglot target requires a 'federated reactor' declaration.",
+            Literals.REACTOR__MAIN);
+      }
+      if (!reactor.isFederated() && !reactor.isMain()) {
+        // Every non-federated reactor must declare its language via @language, unless it is
+        // imported from a file that itself declares target C or target Python (in which case the
+        // language is implied by the source file).
+        String lang = AttributeUtils.getAttributeValue(reactor, "language");
+        if (lang == null && polyglotReactorLanguage(reactor).isEmpty()) {
+          error(
+              "Reactor '"
+                  + reactor.getName()
+                  + "' must have a @language(C) or @language(Python) annotation in Polyglot"
+                  + " mode, or be imported from a file with target C or Python.",
+              Literals.REACTOR_DECL__NAME);
+        }
+      }
+    }
   }
 
   /** Check if the requested serialization is supported. */
@@ -1224,6 +1336,9 @@ public class LFValidator extends BaseLFValidator {
 
   @Check(CheckType.FAST)
   public void checkTargetDecl(TargetDecl target) throws IOException {
+    if (isUlfFile(target) && target.getConfig() != null) {
+      error("Target properties are not allowed in .ulf files.", Literals.TARGET_DECL__CONFIG);
+    }
     Optional<Target> targetOpt = Target.forName(target.getName());
     if (targetOpt.isEmpty()) {
       error("Unrecognized target: " + target.getName(), Literals.TARGET_DECL__NAME);
@@ -1260,6 +1375,12 @@ public class LFValidator extends BaseLFValidator {
   @Check(CheckType.FAST)
   public void checkType(Type type) {
     if (type == null) {
+      return;
+    }
+    // For the Polyglot target, skip file-level type checks. Each reactor in a Polyglot program
+    // declares its own language via @language, and per-federate compilation validates types for
+    // the actual target language (C or Python).
+    if (this.target == Target.Polyglot) {
       return;
     }
     if (this.target == Target.Python) {
@@ -1321,6 +1442,11 @@ public class LFValidator extends BaseLFValidator {
   @Check(CheckType.FAST)
   public void checkAttributes(Attribute attr) {
     String name = attr.getAttrName().toString();
+    // @language is handled separately (uses a bare-ID parameter not a quoted string).
+    if (name.equals("language")) {
+      checkLanguageAttribute(attr);
+      return;
+    }
     AttributeSpec spec = AttributeSpec.ATTRIBUTE_SPECS_BY_NAME.get(name);
     if (spec == null) {
       error("Unknown attribute: " + name, Literals.ATTRIBUTE__ATTR_NAME);
@@ -1333,6 +1459,51 @@ public class LFValidator extends BaseLFValidator {
       checkMaxWaitAttribute(attr);
     } else if (name.equals("absent_after")) {
       checkAbsentAfterAttribute(attr);
+    } else if (name.equals("transient")) {
+      checkTransientAttribute(attr);
+    }
+    if (GLOBAL_ATTRIBUTE_NAMES.contains(name)) {
+      checkGlobalAttribute(attr);
+    }
+  }
+
+  private void checkLanguageAttribute(Attribute attr) {
+    // @language is only meaningful in Polyglot programs.
+    if (target != Target.Polyglot) {
+      error(
+          "@language is only allowed with the Polyglot target.",
+          attr,
+          Literals.ATTRIBUTE__ATTR_NAME);
+      return;
+    }
+    // Must be placed on a non-federated reactor definition (not on the main/federated reactor).
+    var container = attr.eContainer();
+    if (!(container instanceof org.lflang.lf.Reactor reactor)) {
+      error(
+          "@language must be placed on a reactor definition.", attr, Literals.ATTRIBUTE__ATTR_NAME);
+      return;
+    }
+    if (reactor.isFederated() || reactor.isMain()) {
+      error(
+          "@language cannot be placed on the federated reactor itself.",
+          attr,
+          Literals.ATTRIBUTE__ATTR_NAME);
+      return;
+    }
+    // The value must be a recognized, federation-capable target (C or Python for now).
+    String langName = AttributeUtils.getAttributeValue(reactor, "language");
+    var langOpt =
+        (langName != null) ? Target.forName(langName) : java.util.Optional.<Target>empty();
+    if (langOpt.isEmpty()) {
+      error(
+          "Unknown language: '" + langName + "'. Supported languages are: C, Python.",
+          attr,
+          Literals.ATTRIBUTE__ATTR_NAME);
+    } else if (langOpt.get() != Target.C && langOpt.get() != Target.Python) {
+      error(
+          "Unsupported language: '" + langName + "'. Supported languages are: C, Python.",
+          attr,
+          Literals.ATTRIBUTE__ATTR_NAME);
     }
   }
 
@@ -1355,6 +1526,24 @@ public class LFValidator extends BaseLFValidator {
     }
   }
 
+  private void checkGlobalAttribute(Attribute attr) {
+    var container = attr.eContainer();
+    if (!(container instanceof Reactor)) {
+      error(
+          "The @" + attr.getAttrName() + " attribute is only allowed on a reactor.",
+          Literals.ATTRIBUTE__ATTR_NAME);
+      return;
+    }
+    Reactor reactor = (Reactor) container;
+    if (!reactor.isMain() && !reactor.isFederated()) {
+      error(
+          "The @"
+              + attr.getAttrName()
+              + " attribute is only allowed on a main or federated reactor.",
+          Literals.ATTRIBUTE__ATTR_NAME);
+    }
+  }
+
   private void checkAbsentAfterAttribute(Attribute attr) {
     // Check that the attribute is at the top level.
     var container = attr.eContainer();
@@ -1371,6 +1560,32 @@ public class LFValidator extends BaseLFValidator {
           attr,
           Literals.ATTRIBUTE__ATTR_NAME);
       return;
+    }
+  }
+
+  /** @transient marks a federate instantiation as transient (join/leave during execution). */
+  private void checkTransientAttribute(Attribute attr) {
+    EObject container = attr.eContainer();
+    if (!(container instanceof Instantiation)) {
+      error(
+          "The @transient attribute can only be applied to a federate instantiation.",
+          attr,
+          Literals.ATTRIBUTE__ATTR_NAME);
+      return;
+    }
+    EObject parent = container.eContainer();
+    if (!(parent instanceof Reactor reactor) || !reactor.isFederated()) {
+      error(
+          "The @transient attribute can only be applied inside a federated reactor.",
+          attr,
+          Literals.ATTRIBUTE__ATTR_NAME);
+      return;
+    }
+    if (!isCBasedTarget() && this.target != Target.Python) {
+      error(
+          "The @transient attribute is only supported for the C and Python targets.",
+          attr,
+          Literals.ATTRIBUTE__ATTR_NAME);
     }
   }
 
@@ -1992,6 +2207,11 @@ public class LFValidator extends BaseLFValidator {
     return type1.getCode().getBody().equals(type2.getCode().getBody());
   }
 
+  /** Return true if the given object is in a file with the .ulf extension. */
+  private boolean isUlfFile(EObject object) {
+    return "ulf".equalsIgnoreCase(object.eResource().getURI().fileExtension());
+  }
+
   //////////////////////////////////////////////////////////////
   //// Private fields.
 
@@ -2053,6 +2273,9 @@ public class LFValidator extends BaseLFValidator {
   private static String RESERVED_MESSAGE =
       "Reserved words in the target language are not allowed for objects (inputs, outputs, actions,"
           + " timers, parameters, state, reactor definitions, and reactor instantiation): ";
+
+  private static final Set<String> GLOBAL_ATTRIBUTE_NAMES =
+      Set.of("build_type", "logging", "timeout", "fast", "keepalive", "platform");
 
   private static List<String> SPACING_VIOLATION_POLICIES =
       List.of("defer", "drop", "replace", "update");

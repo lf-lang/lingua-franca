@@ -17,7 +17,9 @@ import org.lflang.federated.generator.FedConnectionInstance;
 import org.lflang.federated.generator.FederateInstance;
 import org.lflang.federated.generator.FederationFileConfig;
 import org.lflang.federated.launcher.RtiConfig;
+import org.lflang.federated.serialization.FedProtoCSerialization;
 import org.lflang.federated.serialization.FedROS2CPPSerialization;
+import org.lflang.federated.serialization.FedSerialization;
 import org.lflang.generator.ActionInstance;
 import org.lflang.generator.CodeBuilder;
 import org.lflang.generator.LFGeneratorContext;
@@ -188,8 +190,24 @@ public class CExtension implements FedTargetExtension {
           }
         }
       }
-      case PROTO ->
-          throw new UnsupportedOperationException("Protobuf serialization is not supported yet.");
+      case PROTO -> {
+        var portType = ASTUtils.getInferredType(((Port) receivingPort.getVariable()));
+        var portTypeStr = types.getTargetType(portType);
+        if (!CUtil.isPointerType(portType)) {
+          messageReporter
+              .at(receivingPort.getVariable())
+              .error(
+                  "Protobuf serialization requires a pointer-typed port (e.g. 'MyMessage*'). "
+                      + "Found type: "
+                      + portTypeStr);
+          return;
+        }
+        var protoDeserializer = new FedProtoCSerialization();
+        result.pr(
+            protoDeserializer.generateNetworkDeserializerCode(
+                "self->_lf__" + action.getName(), portTypeStr));
+        result.pr(protoDeserializer.generatePortAssignmentCode(receiveRef));
+      }
       case ROS2 -> {
         var portType = ASTUtils.getInferredType(((Port) receivingPort.getVariable()));
         var portTypeStr = types.getTargetType(portType);
@@ -213,6 +231,12 @@ public class CExtension implements FedTargetExtension {
         } else {
           result.pr("lf_set(" + receiveRef + ", std::move(" + value + "));");
         }
+      }
+      case CUSTOM -> {
+        messageReporter
+            .at(connection.getDefinition())
+            .error("Custom serialization is not supported for the C target.");
+        return;
       }
     }
   }
@@ -412,8 +436,25 @@ public class CExtension implements FedTargetExtension {
           result.pr(sendingFunction + "(" + commonArgs + ", " + pointerExpression + ");");
         }
       }
-      case PROTO ->
-          throw new UnsupportedOperationException("Protobuf serialization is not supported yet.");
+      case PROTO -> {
+        var typeStr = types.getTargetType(type);
+        if (!CUtil.isPointerType(type)) {
+          messageReporter
+              .nowhere()
+              .error(
+                  "Protobuf serialization requires a pointer-typed port (e.g. 'MyMessage*'). "
+                      + "Found type: "
+                      + typeStr);
+          return;
+        }
+        var protoSerializer = new FedProtoCSerialization();
+        lengthExpression = protoSerializer.serializedBufferLength();
+        pointerExpression = protoSerializer.serializedBufferVar();
+        result.pr(protoSerializer.generateNetworkSerializerCode(sendRef, typeStr));
+        result.pr("size_t _lf_message_length = " + lengthExpression + ";");
+        result.pr(sendingFunction + "(" + commonArgs + ", " + pointerExpression + ");");
+        result.pr("free(" + FedSerialization.serializedVarName + ");");
+      }
       case ROS2 -> {
         var typeStr = types.getTargetType(type);
         if (CUtil.isTokenType(type) || CUtil.isFixedSizeArrayType(type)) {
@@ -433,6 +474,12 @@ public class CExtension implements FedTargetExtension {
                 sendRef, typeStr, CExtensionUtils.isSharedPtrType(type, types)));
         result.pr("size_t _lf_message_length = " + lengthExpression + ";");
         result.pr(sendingFunction + "(" + commonArgs + ", " + pointerExpression + ");");
+      }
+      case CUSTOM -> {
+        messageReporter
+            .at(connection.getDefinition())
+            .error("Custom serialization is not supported for the C target.");
+        return;
       }
     }
   }
@@ -467,7 +514,7 @@ public class CExtension implements FedTargetExtension {
                 + receivingPortID
                 + ", "
                 + connection.getDstFederate().id
-                + ", (long long) lf_time_logical_elapsed());",
+                + ", lf_time_logical_elapsed());",
             "if (" + sendRef + " == NULL || !" + sendRef + "->is_present) {",
             "LF_PRINT_LOG(\"The output port is NULL or it is not present.\");",
             "    lf_send_port_absent_to_federate("
@@ -489,11 +536,12 @@ public class CExtension implements FedTargetExtension {
   /** Put the C preamble in a `include/_federate.name + _preamble.h` file. */
   protected final void writePreambleFile(
       FederateInstance federate,
+      List<FederateInstance> allFederates,
       FederationFileConfig fileConfig,
       RtiConfig rtiConfig,
       MessageReporter messageReporter)
       throws IOException {
-    String cPreamble = makePreamble(federate, rtiConfig, messageReporter);
+    String cPreamble = makePreamble(federate, allFederates, rtiConfig, messageReporter);
     String relPath = getPreamblePath(federate);
     Path fedPreamblePath = fileConfig.getSrcPath().resolve(relPath);
     Files.createDirectories(fedPreamblePath.getParent());
@@ -509,11 +557,12 @@ public class CExtension implements FedTargetExtension {
   @Override
   public String generatePreamble(
       FederateInstance federate,
+      List<FederateInstance> allFederates,
       FederationFileConfig fileConfig,
       RtiConfig rtiConfig,
       MessageReporter messageReporter)
       throws IOException {
-    writePreambleFile(federate, fileConfig, rtiConfig, messageReporter);
+    writePreambleFile(federate, allFederates, fileConfig, rtiConfig, messageReporter);
     var includes = new CodeBuilder();
     includes.pr(
         """
@@ -521,9 +570,9 @@ public class CExtension implements FedTargetExtension {
         extern "C" {
         #endif""");
     includes.pr("#include \"core/federated/federate.h\"");
-    includes.pr("#include \"core/federated/network/net_common.h\"");
-    includes.pr("#include \"core/federated/network/net_util.h\"");
-    includes.pr("#include \"core/federated/network/socket_common.h\"");
+    includes.pr("#include \"network/api/net_abstraction.h\"");
+    includes.pr("#include \"network/api/net_common.h\"");
+    includes.pr("#include \"network/api/net_util.h\"");
     includes.pr("#include \"core/federated/clock-sync.h\"");
     includes.pr("#include \"core/threaded/reactor_threaded.h\"");
     includes.pr("#include \"core/utils/util.h\"");
@@ -539,14 +588,17 @@ public class CExtension implements FedTargetExtension {
 
   /** Generate the preamble to setup federated execution in C. */
   protected String makePreamble(
-      FederateInstance federate, RtiConfig rtiConfig, MessageReporter messageReporter) {
+      FederateInstance federate,
+      List<FederateInstance> allFederates,
+      RtiConfig rtiConfig,
+      MessageReporter messageReporter) {
 
     var code = new CodeBuilder();
 
     code.pr("#include \"core/federated/federate.h\"");
-    code.pr("#include \"core/federated/network/net_common.h\"");
-    code.pr("#include \"core/federated/network/net_util.h\"");
-    code.pr("#include \"core/federated/network/socket_common.h\"");
+    code.pr("#include \"network/api/net_abstraction.h\"");
+    code.pr("#include \"network/api/net_common.h\"");
+    code.pr("#include \"network/api/net_util.h\"");
     code.pr("#include \"core/federated/clock-sync.h\"");
     code.pr("#include \"core/threaded/reactor_threaded.h\"");
     code.pr("#include \"core/utils/util.h\"");
@@ -556,15 +608,33 @@ public class CExtension implements FedTargetExtension {
     // that handles incoming network messages destined to the specified
     // port. This will only be used if there are federates.
     int numOfNetworkActions = federate.networkMessageActions.size();
+    int numZDCNetworkActions = federate.zeroDelayCycleNetworkMessageActions.size();
     code.pr(
         """
         interval_t _lf_action_delay_table[%1$s];
         lf_action_base_t* _lf_action_table[%1$s];
         size_t _lf_action_table_size = %1$s;
-        lf_action_base_t* _lf_zero_delay_cycle_action_table[%2$s];
-        size_t _lf_zero_delay_cycle_action_table_size = %2$s;
         """
-            .formatted(numOfNetworkActions, federate.zeroDelayCycleNetworkMessageActions.size()));
+            .formatted(numOfNetworkActions));
+    if (numZDCNetworkActions > 0) {
+      code.pr(
+          """
+          lf_action_base_t* _lf_zero_delay_cycle_action_table[%1$s];
+          size_t _lf_zero_delay_cycle_action_table_size = %1$s;
+          uint16_t _lf_zero_delay_cycle_upstream_ids[%1$s];
+          bool _lf_zero_delay_cycle_upstream_disconnected[%1$s] = { false };
+          """
+              .formatted(numZDCNetworkActions));
+    } else {
+      // Make sure these symbols are defined, even though only size will be used.
+      code.pr(
+          """
+          lf_action_base_t** _lf_zero_delay_cycle_action_table = NULL;
+          size_t _lf_zero_delay_cycle_action_table_size = 0;
+          uint16_t* _lf_zero_delay_cycle_upstream_ids = NULL;
+          bool* _lf_zero_delay_cycle_upstream_disconnected = NULL;
+          """);
+    }
 
     int numOfNetworkReactions = federate.networkReceiverReactions.size();
     code.pr(
@@ -591,7 +661,7 @@ public class CExtension implements FedTargetExtension {
             """
                 .formatted(numOfSTAAOffsets)));
 
-    code.pr(generateExecutablePreamble(federate, rtiConfig, messageReporter));
+    code.pr(generateExecutablePreamble(federate, allFederates, rtiConfig, messageReporter));
 
     code.pr(generateSTAAInitialization(federate));
 
@@ -645,12 +715,15 @@ public class CExtension implements FedTargetExtension {
 
   /** Generate code for an executed preamble. */
   private String generateExecutablePreamble(
-      FederateInstance federate, RtiConfig rtiConfig, MessageReporter messageReporter) {
+      FederateInstance federate,
+      List<FederateInstance> allFederates,
+      RtiConfig rtiConfig,
+      MessageReporter messageReporter) {
     CodeBuilder code = new CodeBuilder();
 
     code.pr(generateCodeForPhysicalActions(federate, messageReporter));
 
-    code.pr(generateCodeToInitializeFederate(federate, rtiConfig, messageReporter));
+    code.pr(generateCodeToInitializeFederate(federate, allFederates, rtiConfig, messageReporter));
     return """
            void _lf_executable_preamble(environment_t* env) {
            %s
@@ -680,14 +753,17 @@ public class CExtension implements FedTargetExtension {
    * @return The generated code
    */
   private String generateCodeToInitializeFederate(
-      FederateInstance federate, RtiConfig rtiConfig, MessageReporter messageReporter) {
+      FederateInstance federate,
+      List<FederateInstance> allFederates,
+      RtiConfig rtiConfig,
+      MessageReporter messageReporter) {
     CodeBuilder code = new CodeBuilder();
     code.pr("// ***** Start initializing the federated execution. */");
     code.pr(
         String.join(
             "\n",
             "// Initialize the socket mutexes",
-            "lf_mutex_init(&lf_outbound_socket_mutex);",
+            "lf_mutex_init(&lf_outbound_net_mutex);",
             "init_shutdown_mutex();",
             "lf_cond_init(&lf_port_status_changed, &env->mutex);"));
 
@@ -714,9 +790,10 @@ public class CExtension implements FedTargetExtension {
           code.pr("lf_set_stp_offset(" + ((CodeExprImpl) globalSTP).getCode().getBody() + ");");
         else messageReporter.at(stpParam.get().eContainer()).error("Invalid STA offset");
       } else {
-        // Check for an annotation on the federate instantiation.
+        // Check for an annotation on the federate instantiation. The default is FOREVER
+        // (matching the C runtime default), so only emit code when the value differs.
         var maxwait = AttributeUtils.getMaxWait(federate.instantiation);
-        if (maxwait != TimeValue.ZERO) {
+        if (!maxwait.equals(TimeValue.FOREVER)) {
           code.pr("lf_set_stp_offset(" + CTypes.getInstance().getTargetTimeExpr(maxwait) + ");");
         }
       }
@@ -732,32 +809,47 @@ public class CExtension implements FedTargetExtension {
     }
     // Set global variable identifying the federate.
     code.pr("_lf_my_fed_id = " + federate.id + ";");
+    // Set indicator variable that specifies whether the federate is transient or not.
+    code.pr("_fed.is_transient = " + federate.isTransient + ";");
 
     // We keep separate record for incoming and outgoing p2p connections to allow incoming traffic
     // to be processed in a separate
     // thread without requiring a mutex lock.
     var numberOfInboundConnections = federate.inboundP2PConnections.size();
     var numberOfOutboundConnections = federate.outboundP2PConnections.size();
+    var numberOfInboundConnectionsToTransients =
+        (int) federate.inboundP2PConnections.stream().filter(f -> f.isTransient).count();
+    var numberOfOutboundConnectionsToTransients =
+        (int) federate.outboundP2PConnections.stream().filter(f -> f.isTransient).count();
 
     code.pr(
         String.join(
             "\n",
             "_fed.number_of_inbound_p2p_connections = " + numberOfInboundConnections + ";",
-            "_fed.number_of_outbound_p2p_connections = " + numberOfOutboundConnections + ";"));
+            "_fed.number_of_outbound_p2p_connections = " + numberOfOutboundConnections + ";",
+            "_fed.number_of_inbound_p2p_transients = "
+                + numberOfInboundConnectionsToTransients
+                + ";",
+            "_fed.number_of_downstream_p2p_transients = "
+                + numberOfOutboundConnectionsToTransients
+                + ";"));
+
     code.pr(
         String.join(
             "\n",
-            "// Initialize the array of socket for incoming connections to -1.",
+            "// Initialize the array of network abstractions for incoming connections to -1.",
             "for (int i = 0; i < NUMBER_OF_FEDERATES; i++) {",
-            "    _fed.sockets_for_inbound_p2p_connections[i] = -1;",
+            "    _fed.net_for_inbound_p2p_connections[i] = NULL;",
+            "    _fed.upstream_fed_is_transient[i] = false;",
             "}"));
     code.pr(
         String.join(
             "\n",
-            "// Initialize the array of socket for outgoing connections to -1.",
+            "// Initialize the array of network abstractions for outgoing connections to -1.",
             "for (int i = 0; i < NUMBER_OF_FEDERATES; i++) {",
-            "    _fed.sockets_for_outbound_p2p_connections[i] = -1;",
+            "    _fed.net_for_outbound_p2p_connections[i] = NULL;",
             "}"));
+
     var clockSyncOptions = federate.targetConfig.getOrDefault(ClockSyncOptionsProperty.INSTANCE);
     // If a test clock offset has been specified, insert code to set it here.
     if (clockSyncOptions.testOffset != null) {
@@ -772,7 +864,7 @@ public class CExtension implements FedTargetExtension {
     code.pr(
         String.join(
             "\n",
-            "// Connect to the RTI. This sets _fed.socket_TCP_RTI and _lf_rti_socket_UDP.",
+            "// Connect to the RTI. This sets _fed.net_to_RTI and _lf_rti_socket_UDP.",
             "lf_connect_to_rti("
                 + addDoubleQuotes(rtiConfig.getHost())
                 + ", "
@@ -782,14 +874,14 @@ public class CExtension implements FedTargetExtension {
     // Disable clock synchronization for the federate if it resides on the same host as the RTI,
     // unless that is overridden with the clock-sync-options target property.
     if (CExtensionUtils.clockSyncIsOn(federate, rtiConfig)) {
-      code.pr("synchronize_initial_physical_clock_with_rti(&_fed.socket_TCP_RTI);");
+      code.pr("synchronize_initial_physical_clock_with_rti(_fed.net_to_RTI);");
     }
 
     if (numberOfInboundConnections > 0) {
       code.pr(
           String.join(
               "\n",
-              "// Create a socket server to listen to other federates.",
+              "// Create a server to listen to other federates.",
               "// If a port is specified by the user, that will be used",
               "// as the only possibility for the server. If not, the port",
               "// will be selected by the OS (by specifying port 0).",
@@ -799,13 +891,25 @@ public class CExtension implements FedTargetExtension {
               "// This is done in a separate thread because this thread will call",
               "// lf_connect_to_federate for each outbound connection at the same",
               "// time that the new thread is listening for such connections for inbound",
-              "// connections. The thread will live until all connections have been established.",
+              "// connections. The thread will live until all connections have been established,",
+              "// or if outbound connections are transient, until the end of the execution.",
               "lf_thread_create(&_fed.inbound_p2p_handling_thread_id,"
                   + " lf_handle_p2p_connections_from_federates, env);"));
     }
 
     for (FederateInstance remoteFederate : federate.outboundP2PConnections) {
-      code.pr("lf_connect_to_federate(" + remoteFederate.id + ");");
+      code.pr(
+          "lf_connect_to_federate("
+              + remoteFederate.id
+              + ", "
+              + (remoteFederate.isTransient ? "FOREVER_TAG" : "NEVER_TAG")
+              + ", -1, 0);");
+      code.pr(
+          "_fed.downstream_p2p_joined_tag["
+              + remoteFederate.id
+              + "] = "
+              + (remoteFederate.isTransient ? "FOREVER_TAG" : "NEVER_TAG")
+              + ";");
     }
     return code.getCode();
   }
