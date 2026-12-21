@@ -7,7 +7,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Singleton that stores the latest reaction execution data received from a running Lingua Franca
  * program. Data is keyed by a composite string {@code "reactorName/reactionIndex"}.
  *
- * <p>Thread-safe: all internal state is stored in a {@link ConcurrentHashMap} and the global
+ * <p>Thread-safe: all internal state is stored in a {@code ConcurrentHashMap} and the global
  * min/max values are derived on read so that no locking is required.
  */
 public final class HeatMapDataProvider {
