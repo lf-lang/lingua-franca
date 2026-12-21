@@ -1,0 +1,128 @@
+/**
+ * Test that when a reaction to a network input has both a tardy handler and a deadline handler, and
+ * the input is tardy and the deadline is violated, both handlers are invoked, the tardy handler
+ * first, and the reaction body is not invoked. In `SingleReceiver`, the input triggers one reaction,
+ * which the runtime executes inline in the thread that handles the network input. In
+ * `DoubleReceiver`, the input triggers two reactions, so they are executed by worker threads from
+ * the reaction queue.
+ */
+target C {
+  timeout: 2 sec,
+  coordination: decentralized
+}
+
+reactor Sender(period: time = 500 ms, delay: time = 200 ms) {
+  output out: int
+  timer t(0, period)
+  state count: int = 0
+
+  reaction(t) -> out {=
+    // Sleep so that the message arrives tardy at the receivers.
+    lf_sleep(self->delay);
+    lf_set(out, self->count++);
+  =}
+}
+
+reactor SingleReceiver(period: time = 500 ms) {
+  input in: int
+  timer t(0, period)
+  // 0 = waiting for the tardy handler, 1 = tardy handler done.
+  state phase: int = 0
+  state handled: int = 0
+
+  reaction(in) {=
+    lf_print_error_and_exit("Reaction body invoked. Expected tardy and deadline handlers.");
+  =} tardy {=
+    if (self->phase != 0) {
+      lf_print_error_and_exit("Tardy handler invoked twice without deadline handler.");
+    }
+    lf_print("Tardy handler invoked at " PRINTF_TAG ".", lf_time_logical_elapsed(), lf_tag().microstep);
+    self->phase = 1;
+  =} deadline(0) {=
+    if (self->phase != 1) {
+      lf_print_error_and_exit("Deadline handler invoked without a preceding tardy handler.");
+    }
+    lf_print("Deadline handler invoked at " PRINTF_TAG ".", lf_time_logical_elapsed(), lf_tag().microstep);
+    self->phase = 0;
+    self->handled++;
+  =}
+
+  reaction(t) {=  =}
+
+  reaction(shutdown) {=
+    if (self->handled == 0) {
+      lf_print_error_and_exit("Handlers were never invoked.");
+    }
+    if (self->phase != 0) {
+      lf_print_error_and_exit("Tardy handler invoked without deadline handler.");
+    }
+    lf_print("Handlers invoked in order %d times.", self->handled);
+  =}
+}
+
+reactor DoubleReceiver(period: time = 500 ms) {
+  input in: int
+  timer t(0, period)
+  // Per reaction: 0 = waiting for the tardy handler, 1 = tardy handler done.
+  state phase: int[2] = {0, 0}
+  state handled: int[2] = {0, 0}
+
+  method on_tardy(index: int) {=
+    if (self->phase[index] != 0) {
+      lf_print_error_and_exit("Reaction %d: tardy handler invoked twice without deadline handler.", index);
+    }
+    lf_print("Reaction %d: tardy handler invoked at " PRINTF_TAG ".", index, lf_time_logical_elapsed(),
+        lf_tag().microstep);
+    self->phase[index] = 1;
+  =}
+
+  method deadline_missed(index: int) {=
+    if (self->phase[index] != 1) {
+      lf_print_error_and_exit("Reaction %d: deadline handler invoked without a preceding tardy handler.", index);
+    }
+    lf_print("Reaction %d: deadline handler invoked at " PRINTF_TAG ".", index, lf_time_logical_elapsed(),
+        lf_tag().microstep);
+    self->phase[index] = 0;
+    self->handled[index]++;
+  =}
+
+  reaction(in) {=
+    lf_print_error_and_exit("Reaction 0 body invoked. Expected tardy and deadline handlers.");
+  =} tardy {=
+    on_tardy(0);
+  =} deadline(0) {=
+    deadline_missed(0);
+  =}
+
+  reaction(in) {=
+    lf_print_error_and_exit("Reaction 1 body invoked. Expected tardy and deadline handlers.");
+  =} tardy {=
+    on_tardy(1);
+  =} deadline(0) {=
+    deadline_missed(1);
+  =}
+
+  reaction(t) {=  =}
+
+  reaction(shutdown) {=
+    for (int i = 0; i < 2; i++) {
+      if (self->handled[i] == 0) {
+        lf_print_error_and_exit("Reaction %d: handlers were never invoked.", i);
+      }
+      if (self->phase[i] != 0) {
+        lf_print_error_and_exit("Reaction %d: tardy handler invoked without deadline handler.", i);
+      }
+      lf_print("Reaction %d: handlers invoked in order %d times.", i, self->handled[i]);
+    }
+  =}
+}
+
+federated reactor {
+  s = new Sender()
+  @maxwait(0)
+  single = new SingleReceiver()
+  @maxwait(0)
+  dbl = new DoubleReceiver()
+  s.out -> single.in
+  s.out -> dbl.in
+}
