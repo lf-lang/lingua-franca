@@ -53,6 +53,8 @@ import org.lflang.AttributeUtils;
 import org.lflang.ast.ASTUtils;
 import org.lflang.diagram.synthesis.AbstractSynthesisExtensions;
 import org.lflang.diagram.synthesis.LinguaFrancaSynthesis;
+import org.lflang.diagram.synthesis.util.HeatMapDataProvider;
+import org.lflang.diagram.synthesis.util.HeatMapDataProvider.ReactionExecutionData;
 import org.lflang.diagram.synthesis.util.UtilityExtensions;
 import org.lflang.generator.ReactionInstance;
 import org.lflang.generator.ReactorInstance;
@@ -360,6 +362,59 @@ public class LinguaFrancaShapeExtensions extends AbstractSynthesisExtensions {
     }
   }
 
+  /** Fixed lower bound (0 ns) and upper bound (1 s in ns) for log-scale heat map coloring. */
+  private static final long HEAT_MAP_MIN_NANOS = 0L;
+
+  private static final long HEAT_MAP_MAX_NANOS = 1_000_000_000L;
+
+  /**
+   * Compute a heat-map color for the given average execution time using a green-to-red gradient
+   * with log-scale normalization for wide dynamic range.
+   *
+   * <p>Gradient: Green (cold) -> Red (hot).
+   *
+   * @param avgNanos the average execution time in nanoseconds
+   * @param globalMin the minimum average across all tracked reactions
+   * @param globalMax the maximum average across all tracked reactions
+   * @return an RGB int array {@code {red, green, blue}} in the range 0-255
+   */
+  public static int[] computeHeatColor(long avgNanos, long globalMin, long globalMax) {
+    if (globalMax <= globalMin || avgNanos <= globalMin) {
+      // Cold: green
+      return new int[] {0, 255, 0};
+    }
+    if (avgNanos >= globalMax) {
+      // Hot: red
+      return new int[] {255, 0, 0};
+    }
+
+    // Log-scale normalization to handle wide dynamic ranges.
+    double logMin = Math.log1p(globalMin);
+    double logMax = Math.log1p(globalMax);
+    double logVal = Math.log1p(avgNanos);
+    double t = (logVal - logMin) / (logMax - logMin);
+    t = Math.max(0.0, Math.min(1.0, t));
+
+    // Direct linear transition from Green (0, 255, 0) to Red (255, 0, 0).
+    int r = (int) Math.round(255 * t);
+    int g = (int) Math.round(255 * (1.0 - t));
+    return new int[] {r, g, 0};
+  }
+
+  /**
+   * Derive the trace-compatible reactor name from the diagram full name. The diagram uses {@code
+   * getFullName()} which includes the top-level reactor (e.g. "main.counter"), while the trace
+   * system uses a shortened name with the top-level stripped (e.g. "counter"). This method strips
+   * the first segment to bridge the two naming conventions.
+   */
+  private static String toTraceName(String diagramFullName) {
+    int dot = diagramFullName.indexOf('.');
+    if (dot >= 0 && dot < diagramFullName.length() - 1) {
+      return diagramFullName.substring(dot + 1);
+    }
+    return diagramFullName;
+  }
+
   /** Creates the visual representation of a reaction node */
   public KPolygon addReactionFigure(KNode node, ReactionInstance reaction) {
     int minHeight = 22;
@@ -373,6 +428,25 @@ public class LinguaFrancaShapeExtensions extends AbstractSynthesisExtensions {
     _kRenderingExtensions.setLineWidth(baseShape, 1);
     _kRenderingExtensions.setForeground(baseShape, Colors.GRAY_45);
     _kRenderingExtensions.setBackground(baseShape, Colors.GRAY_65);
+
+    // Heat map coloring: override the background if enabled and data is available.
+    boolean heatMapEnabled = getBooleanValue(LinguaFrancaSynthesis.SHOW_HEAT_MAP);
+    ReactionExecutionData heatData = null;
+    if (heatMapEnabled && HeatMapDataProvider.getInstance().hasData()) {
+      String traceName = toTraceName(reactor.getFullName());
+      int reactionIndex = reactor.reactions.indexOf(reaction);
+      heatData = HeatMapDataProvider.getInstance().getExecutionData(traceName, reactionIndex);
+      if (heatData != null) {
+        int[] rgb = computeHeatColor(heatData.getAvgNs(), HEAT_MAP_MIN_NANOS, HEAT_MAP_MAX_NANOS);
+        _kRenderingExtensions.setBackgroundColor(baseShape, rgb[0], rgb[1], rgb[2]);
+        _kRenderingExtensions.setForegroundColor(
+            baseShape,
+            Math.max(0, rgb[0] - 40),
+            Math.max(0, rgb[1] - 40),
+            Math.max(0, rgb[2] - 40));
+      }
+    }
+
     _linguaFrancaStyleExtensions.boldLineSelectionStyle(baseShape);
     baseShape
         .getPoints()
@@ -545,7 +619,26 @@ public class LinguaFrancaShapeExtensions extends AbstractSynthesisExtensions {
       }
     }
 
+    // Add execution time label when heat map is active and data is available.
+    if (heatData != null) {
+      String timeLabel = formatNanos(heatData.getAvgNs());
+      _kLabelExtensions.addOutsideBottomCenteredNodeLabel(node, timeLabel, 7);
+    }
+
     return baseShape;
+  }
+
+  /** Format nanoseconds into a human-readable string (ns, us, ms, or s). */
+  private static String formatNanos(long ns) {
+    if (ns < 1_000L) {
+      return ns + " ns";
+    } else if (ns < 1_000_000L) {
+      return String.format("%.1f us", ns / 1_000.0);
+    } else if (ns < 1_000_000_000L) {
+      return String.format("%.2f ms", ns / 1_000_000.0);
+    } else {
+      return String.format("%.3f s", ns / 1_000_000_000.0);
+    }
   }
 
   /** Stopwatch figure for deadlines. */
