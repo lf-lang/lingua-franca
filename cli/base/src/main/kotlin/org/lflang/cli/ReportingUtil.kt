@@ -281,12 +281,7 @@ class ReportingBackend(
 
         val header = severity.name.lowercase(Locale.ROOT)
 
-        val formattedMessage = if (severity == Severity.INFO) {
-            colors.greenAndBold(": " + issue.message)
-        } else {
-            colors.bold(": " + issue.message)
-        }
-        var fullMessage: String = this.header + colors.severityColors(header, severity) + formattedMessage
+        var fullMessage: String = this.header + colors.severityColors(header, severity) + colors.bold(": " + issue.message)
         val snippet: String? = filePath?.let { formatIssue(issue, filePath) }
 
         if (snippet == null) {
@@ -296,8 +291,7 @@ class ReportingBackend(
         } else {
             fullMessage += "\n" + snippet + "\n"
         }
-        val out = if (severity == Severity.INFO) io.out else io.err
-        out.println(fullMessage)
+        io.err.println(fullMessage)
     }
 
     private fun formatIssue(issue: LfIssue, path: Path): String? {
@@ -488,9 +482,6 @@ class AnsiColors(private val useAnsi: Boolean) {
     /** Return the given string in yellow color and bold face.  */
     fun yellowAndBold(s: String): String = apply(s) { "\u001b[1;33m$s$ANSI_RESET" }
 
-    /** Return the given string in green color and bold face.  */
-    fun greenAndBold(s: String): String = apply(s) { "\u001b[1;32m$s$ANSI_RESET" }
-
     /** Return the given string in cyan color and bold face.  */
     fun cyanAndBold(s: String): String = apply(s) { "\u001b[1;36m$s$ANSI_RESET" }
 
@@ -500,7 +491,6 @@ class AnsiColors(private val useAnsi: Boolean) {
         when (severity) {
             Severity.ERROR   -> redAndBold(message)
             Severity.WARNING -> yellowAndBold(message)
-            Severity.INFO    -> greenAndBold(message)
             else             -> bold(message)
         }
     }
