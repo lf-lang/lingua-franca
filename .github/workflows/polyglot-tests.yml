@@ -62,6 +62,14 @@ jobs:
           cmake -S . -B build
           cmake --build build
           sudo cmake --install build
+      - name: Cache Maven packages for the SST Auth server
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.m2/repository
+            !~/.m2/repository/org/iot/auth
+          key: sst-maven-${{ runner.os }}-${{ hashFiles('iotauth/auth/**/pom.xml') }}
+          restore-keys: sst-maven-${{ runner.os }}-
       - name: Run Polyglot tests
         run: ./gradlew targetTest -Ptarget=Polyglot
       - name: Report to CodeCov
