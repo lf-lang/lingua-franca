@@ -236,8 +236,7 @@ public class SSTGenerator {
     // Values to fill in
     String entityName = "net1." + name;
     int authID = 101;
-    String sessionkey_encryptionMode = "AES_128_CBC";
-    int hmacMode = 1;
+    String distKeyEncryptionMode = "AES_128_CBC";
     String pubkeyRoot =
         fileConfig.getSSTCredentialsPath().resolve("auth_certs").toString()
             + File.separator
@@ -281,19 +280,13 @@ public class SSTGenerator {
         .append("entityInfo.number_key=1\n")
         .append("authInfo.id=")
         .append(authID)
-        .append("\n")
-        .append("sessionKey.encryptionMode=")
-        .append(sessionkey_encryptionMode)
-        .append("\n")
-        .append("HmacMode=")
-        .append(hmacMode)
         .append("\n");
 
     if (usePermanentDistKey) {
       configContent
           .append("PermanentDistKeyMode=on\n")
           .append("distKey.encryptionMode=")
-          .append(sessionkey_encryptionMode)
+          .append(distKeyEncryptionMode)
           .append("\n")
           .append("distKey.cipherkey.path=")
           .append(cipherkeyRoot)
