@@ -266,7 +266,7 @@ class ReportingBackend(
         printIssue(LfIssue(message, Severity.WARNING))
     }
 
-    /** Print an informational message to [Io.out]. */
+    /** Print an informational message to [Io.err]. */
     fun printInfo(message: String) {
         printIssue(LfIssue(message, Severity.INFO))
     }
@@ -296,8 +296,7 @@ class ReportingBackend(
         } else {
             fullMessage += "\n" + snippet + "\n"
         }
-        val out = if (severity == Severity.INFO) io.out else io.err
-        out.println(fullMessage)
+        io.err.println(fullMessage)
     }
 
     private fun formatIssue(issue: LfIssue, path: Path): String? {
