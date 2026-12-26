@@ -126,7 +126,8 @@ public class FederateInstance {
   /**
    * Map from the federates that this federate sends messages to the delays on connections to that
    * federate. The delay set may include null, meaning that there is a connection from the federate
-   * instance that has no delay.
+   * instance that has no delay. This map is populated for every coordination mode so that
+   * zero-delay cycle detection can walk the graph.
    */
   public Map<FederateInstance, Set<Expression>> sendsTo = new LinkedHashMap<>();
 

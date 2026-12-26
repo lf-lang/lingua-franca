@@ -34,6 +34,7 @@ import org.lflang.target.property.CompileDefinitionsProperty;
 import org.lflang.target.property.CoordinationOptionsProperty;
 import org.lflang.target.property.CoordinationProperty;
 import org.lflang.target.property.type.ClockSyncModeType.ClockSyncMode;
+import org.lflang.target.property.type.CoordinationModeType.CoordinationMode;
 
 /**
  * Utility class for the C extension.
@@ -352,6 +353,13 @@ public class CExtensionUtils {
    */
   public static String generateFederateNeighborStructure(FederateInstance federate) {
     var code = new CodeBuilder();
+    // Neighbor structure describes connections routed through the RTI. Decentralized
+    // logical connections are P2P, so keep reporting an empty neighborhood even though
+    // `sendsTo` is populated for cycle detection.
+    boolean rtiNeighbors =
+        federate.targetConfig.get(CoordinationProperty.INSTANCE) != CoordinationMode.DECENTRALIZED;
+    int numUpstreams = rtiNeighbors ? federate.dependsOn.keySet().size() : 0;
+    int numDownstreams = rtiNeighbors ? federate.sendsTo.keySet().size() : 0;
     code.pr(
         String.join(
             "\n",
@@ -373,25 +381,19 @@ public class CExtensionUtils {
             "\n",
             "interval_t candidate_tmp;",
             "size_t buffer_size = 1 + 8 + ",
-            "                "
-                + federate.dependsOn.keySet().size()
-                + " * ( sizeof(uint16_t) + sizeof(int64_t) ) +",
-            "                " + federate.sendsTo.keySet().size() + " * sizeof(uint16_t);",
+            "                " + numUpstreams + " * ( sizeof(uint16_t) + sizeof(int64_t) ) +",
+            "                " + numDownstreams + " * sizeof(uint16_t);",
             "unsigned char buffer_to_send[buffer_size];",
             "",
             "size_t message_head = 0;",
             "buffer_to_send[message_head] = MSG_TYPE_NEIGHBOR_STRUCTURE;",
             "message_head++;",
-            "encode_int32((int32_t)"
-                + federate.dependsOn.keySet().size()
-                + ", &(buffer_to_send[message_head]));",
+            "encode_int32((int32_t)" + numUpstreams + ", &(buffer_to_send[message_head]));",
             "message_head+=sizeof(int32_t);",
-            "encode_int32((int32_t)"
-                + federate.sendsTo.keySet().size()
-                + ", &(buffer_to_send[message_head]));",
+            "encode_int32((int32_t)" + numDownstreams + ", &(buffer_to_send[message_head]));",
             "message_head+=sizeof(int32_t);"));
 
-    if (!federate.dependsOn.keySet().isEmpty()) {
+    if (numUpstreams > 0) {
       // Next, populate these arrays.
       // Find the minimum delay in the process.
       // FIXME: Zero delay is not really the same as a microstep delay.
@@ -452,7 +454,7 @@ public class CExtensionUtils {
     }
 
     // Next, set up the downstream array.
-    if (!federate.sendsTo.keySet().isEmpty()) {
+    if (numDownstreams > 0) {
       // Next, populate the array.
       for (FederateInstance downstreamFederate : federate.sendsTo.keySet()) {
         code.pr(
