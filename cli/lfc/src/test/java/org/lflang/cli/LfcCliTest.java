@@ -246,6 +246,8 @@ public class LfcCliTest {
         .verify(
             result -> {
               result.checkOk();
+              result.checkNoErrorOutput();
+              result.checkStdOut(containsString("Code generation finished."));
               dirChecker(tempDir)
                   .check("src-gen", isDirectory())
                   .check("bin", isDirectory())
