@@ -80,7 +80,7 @@ public class LfcCliTest {
               "build-type": "Release",
               "clean": true,
               "compiler": "gcc",
-              "external-runtime-path": "src",
+              "runtime-path": "src",
               "federated": true,
               "logging": "info",
               "lint": true,
@@ -105,7 +105,9 @@ public class LfcCliTest {
               result.checkStdOut(containsString("lfc"));
               result.checkStdOut(containsString("-b, --build-type"));
               result.checkStdOut(containsString("-C, --compiler"));
+              result.checkStdOut(containsString("-r, --runtime-path"));
               result.checkStdOut(containsString("-v, --verbose"));
+              result.checkStdOut(not(containsString("--external-runtime-path")));
               result.checkStdOut(containsString("Print verbose compiler messages"));
               result.checkStdOut(not(containsString("--quiet")));
               result.checkStdOut(not(containsString("--rti")));
@@ -328,7 +330,7 @@ public class LfcCliTest {
       "--clean",
       "--compiler",
       "gcc",
-      "--external-runtime-path",
+      "--runtime-path",
       "src",
       "--federated",
       "--logging",

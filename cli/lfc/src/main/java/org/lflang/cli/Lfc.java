@@ -79,9 +79,9 @@ public class Lfc extends CliBase {
   private String compiler;
 
   @Option(
-      names = "--external-runtime-path",
-      description = "Specify an external runtime library to be used by the" + " compiled binary.")
-  private Path externalRuntimePath;
+      names = {"-r", "--runtime-path"},
+      description = "Runtime library to use instead of the default.")
+  private Path path;
 
   @Option(
       names = {"-f", "--federated"},
@@ -322,12 +322,12 @@ public class Lfc extends CliBase {
    * Return a URI that points to an external runtime if one has been specified via the CLI
    * arguments, or `null` otherwise.
    */
-  private URI getExternalRuntimeUri() {
-    URI externalRuntimeUri = null;
-    if (externalRuntimePath != null) {
-      externalRuntimeUri = externalRuntimePath.toUri();
+  private URI getRuntimeUri() {
+    URI runtimeUri = null;
+    if (path != null) {
+      runtimeUri = path.toUri();
     }
-    return externalRuntimeUri;
+    return runtimeUri;
   }
 
   /**
@@ -367,7 +367,7 @@ public class Lfc extends CliBase {
 
     return new GeneratorArguments(
         clean,
-        getExternalRuntimeUri(),
+        getRuntimeUri(),
         hierarchicalBin,
         getJsonObject(),
         lint,
