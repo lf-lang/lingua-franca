@@ -90,11 +90,9 @@ public class Lfc extends CliBase {
   private boolean federated;
 
   @Option(
-      names = {"--hierarchical-bin"},
+      names = {"-H", "--hierarchical-bin"},
       arity = "0",
-      description =
-          "Organize the generated binaries hierarchically, reflecting the structure of the source"
-              + " tree.")
+      description = "Binaries in subdirectories, matching src.")
   private boolean hierarchicalBin;
 
   @Option(names = "--logging", description = "The logging level to use by the generated binary.")

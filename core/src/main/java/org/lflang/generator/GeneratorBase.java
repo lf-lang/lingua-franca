@@ -683,7 +683,7 @@ public abstract class GeneratorBase extends AbstractLFValidator {
     messageReporter.nowhere().verbose("Generation mode: " + context.getMode());
     messageReporter
         .nowhere()
-        .verbose("Generating sources into: " + context.getFileConfig().getSrcGenPath());
+        .info("Generating source code into: " + context.getFileConfig().getSrcGenPath());
     messageReporter.nowhere().verbose(context.getTargetConfig().settings());
   }
 
