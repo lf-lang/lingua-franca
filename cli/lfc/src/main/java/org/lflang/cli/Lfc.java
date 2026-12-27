@@ -117,9 +117,9 @@ public class Lfc extends CliBase {
   private Boolean verify;
 
   @Option(
-      names = {"--print-statistics"},
+      names = {"-p", "--print-statistics"},
       arity = "0",
-      description = "Instruct the runtime to collect and print statistics.")
+      description = "Print statistics when the program runs (Cpp only).")
   private Boolean printStatistics;
 
   @Option(
