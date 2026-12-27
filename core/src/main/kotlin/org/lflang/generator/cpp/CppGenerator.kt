@@ -173,7 +173,7 @@ class CppGenerator(
             true)
 
         // copy or download reactor-cpp
-        if (!targetConfig.isSet(ExternalRuntimePathProperty.INSTANCE)) {
+        if (!targetConfig.isSet(RuntimePathProperty.INSTANCE)) {
             if (targetConfig.isSet(RuntimeVersionProperty.INSTANCE)) {
                 fetchReactorCpp(targetConfig.get(RuntimeVersionProperty.INSTANCE))
             } else {

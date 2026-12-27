@@ -9,7 +9,7 @@ import java.util.List;
  *
  * @param clean Whether to clean before building.
  * @param externalRuntimeUri FIXME: change type of
- *     org.lflang.target.property.ExternalRuntimePathProperty to URI
+ *     org.lflang.target.property.RuntimePathProperty to URI
  * @param hierarchicalBin Whether the bin directory should have a flat or hierarchical organization.
  * @param jsonObject Generator arguments and target properties in JSON format.
  * @param lint For enabling or disabling the linting of generated code.
