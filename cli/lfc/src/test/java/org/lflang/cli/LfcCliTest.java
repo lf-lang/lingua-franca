@@ -107,7 +107,7 @@ public class LfcCliTest {
               result.checkStdOut(containsString("Usage:"));
               result.checkStdOut(containsString("lfc"));
               result.checkStdOut(containsString("-v, --verbose"));
-              result.checkStdOut(containsString("Print verbose compiler messages."));
+              result.checkStdOut(containsString("Print verbose compiler messages"));
             });
   }
 
@@ -262,7 +262,8 @@ public class LfcCliTest {
             result -> {
               result.checkOk();
               result.checkNoErrorOutput();
-              result.checkStdOut(containsString("Code generation finished."));
+              result.checkStdOut(
+                  containsString("Code generated into src-gen/File but not compiled."));
               dirChecker(tempDir)
                   .check("src-gen", isDirectory())
                   .check("bin", isDirectory())

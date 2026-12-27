@@ -36,6 +36,7 @@ import org.lflang.federated.launcher.FedLauncherGenerator;
 import org.lflang.federated.launcher.RtiConfig;
 import org.lflang.generator.CodeMap;
 import org.lflang.generator.GeneratorArguments;
+import org.lflang.generator.GeneratorCommandFactory;
 import org.lflang.generator.GeneratorResult.Status;
 import org.lflang.generator.GeneratorUtils;
 import org.lflang.generator.IntegratedBuilder;
@@ -262,8 +263,9 @@ public class FedGenerator {
     FederationFileConfig fileConfig = this.fileConfig;
     Path rtiSrcPath = fileConfig.getRtiSrcGenPath().resolve("core/federated/RTI");
     String cores = String.valueOf(Runtime.getRuntime().availableProcessors());
+    boolean quiet = GeneratorCommandFactory.shouldSuppressOutput(context, messageReporter);
 
-    var clean = LFCommand.get("rm", List.of("-rf", "build"), false, fileConfig.getRtiSrcGenPath());
+    var clean = LFCommand.get("rm", List.of("-rf", "build"), quiet, fileConfig.getRtiSrcGenPath());
 
     var configureArgs = new java.util.ArrayList<String>();
     configureArgs.add("-Bbuild");
@@ -281,13 +283,13 @@ public class FedGenerator {
 
     configureArgs.add(".");
 
-    var configure = LFCommand.get("cmake", configureArgs, false, fileConfig.getRtiSrcGenPath());
+    var configure = LFCommand.get("cmake", configureArgs, quiet, fileConfig.getRtiSrcGenPath());
 
     var build =
         LFCommand.get(
             "cmake",
             List.of("--build", "build", "--target", "install", "--parallel", cores),
-            false,
+            quiet,
             fileConfig.getRtiSrcGenPath());
 
     if (clean.run() != 0) {

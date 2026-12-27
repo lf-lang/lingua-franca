@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 import org.apache.commons.text.StringEscapeUtils;
+import org.lflang.generator.GeneratorCommandFactory;
 import org.lflang.generator.LFGeneratorContext;
 import org.lflang.target.property.DockerProperty;
 import org.lflang.util.FileUtil;
@@ -157,11 +158,13 @@ public class DockerComposeGenerator {
    * @return `true` if successful,`false` otherwise.
    */
   public boolean build() {
+    boolean quiet =
+        GeneratorCommandFactory.shouldSuppressOutput(context, context.getErrorReporter());
     return Objects.requireNonNull(
                 LFCommand.get(
                     "docker",
                     List.of("compose", "build"),
-                    false,
+                    quiet,
                     context.getFileConfig().getSrcGenPath()))
             .run()
         == 0;

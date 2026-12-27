@@ -176,12 +176,8 @@ public abstract class GeneratorBase extends AbstractLFValidator {
     // Markers mark problems in the Eclipse IDE when running in integrated mode.
     messageReporter.clearHistory();
 
-    // Configure the command factory
-    commandFactory.setVerbose();
-    if (Objects.equal(context.getMode(), LFGeneratorContext.Mode.STANDALONE)
-        && context.getArgs().quiet()) {
-      commandFactory.setQuiet();
-    }
+    // Configure the command factory. Standalone builds print command output only with -v.
+    commandFactory.configureFor(context);
 
     // If "-c" or "--clean" is specified, delete any existing generated directories.
     cleanIfNeeded(context);

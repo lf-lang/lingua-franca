@@ -81,6 +81,7 @@ public class CCompiler {
    */
   public boolean runCCompiler(GeneratorBase generator, LFGeneratorContext context)
       throws IOException {
+    commandFactory.configureFor(context);
     // Set the build directory to be "build"
     Path buildPath = fileConfig.getSrcGenPath().resolve("build");
     // Remove the previous build directory if it exists to

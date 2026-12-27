@@ -34,6 +34,7 @@ import org.lflang.target.property.type.LoggingType;
 import org.lflang.target.property.type.LoggingType.LogLevel;
 import org.lflang.target.property.type.SchedulerType;
 import org.lflang.target.property.type.SchedulerType.Scheduler;
+import org.lflang.util.FileUtil;
 import picocli.CommandLine.ArgGroup;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
@@ -129,7 +130,9 @@ public class Lfc extends CliBase {
   @Option(
       names = {"-v", "--verbose"},
       arity = "0",
-      description = "Print verbose compiler messages.")
+      description =
+          "Print verbose compiler messages, including output of the target compiler and other"
+              + " commands.")
   private boolean verbose;
 
   @Option(
@@ -256,7 +259,17 @@ public class Lfc extends CliBase {
       // Print all other issues (not errors).
       issueCollector.getAllIssues().forEach(reporter::printIssue);
 
-      messageReporter.nowhere().info("Code generation finished.");
+      if (Boolean.TRUE.equals(noCompile)) {
+        FileConfig fileConfig = context.getFileConfig();
+        String location;
+        try {
+          location =
+              FileUtil.toUnixString(fileConfig.srcPkgPath.relativize(fileConfig.getSrcGenPath()));
+        } catch (IllegalArgumentException e) {
+          location = FileUtil.toUnixString(fileConfig.getSrcGenPath());
+        }
+        messageReporter.nowhere().info("Code generated into " + location + " but not compiled.");
+      }
     }
   }
 
