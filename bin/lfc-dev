@@ -64,4 +64,18 @@ if ! build_lfc --offline; then
     build_lfc
 fi
 
-"${base}/cli/lfc/build/install/lfc/bin/lfc" "$@"
+lfc="${base}/cli/lfc/build/install/lfc/bin/lfc"
+
+# If help was requested, identify this wrapper before printing lfc's usage.
+for arg in "$@"; do
+    if [[ "${arg}" == "--" ]]; then
+        break
+    fi
+    if [[ "${arg}" == "-h" || "${arg}" == "--help" || "${arg}" =~ ^-[^-]*h ]]; then
+        echo "Usage: lfc-dev [options] FILES..."
+        echo "    where [options] are those accepted by \`lfc\`:"
+        break
+    fi
+done
+
+"${lfc}" "$@"
