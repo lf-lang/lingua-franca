@@ -96,7 +96,7 @@ public class Lfc extends CliBase {
   private boolean hierarchicalBin;
 
   @Option(names = {"-L", "--logging"}, description = "The logging level to use by the generated binary.")
-  private String logging;
+  private String level;
 
   @Option(
       names = {"-l", "--lint"},
@@ -148,7 +148,7 @@ public class Lfc extends CliBase {
   private Boolean tracing;
 
   @Option(
-      names = {"--no-source-mapping"},
+      names = {"-N", "--no-source-mapping"},
       arity = "0",
       description = "Do not map lines in generated code to LF sources.")
   private Boolean noSourceMapping;
@@ -291,13 +291,13 @@ public class Lfc extends CliBase {
   /**
    * Return a log level if one has been specified via the CLI arguments, or `null` otherwise.
    */
-  private LogLevel getLogging() {
+  private LogLevel getLevel() {
     LogLevel resolved = null;
-    if (logging != null) {
+    if (level != null) {
       // Validate log level.
-      resolved = new LoggingType().forName(logging);
+      resolved = new LoggingType().forName(level);
       if (resolved == null) {
-        reporter.printFatalErrorAndExit(logging + ": Invalid log level.");
+        reporter.printFatalErrorAndExit(level + ": Invalid log level.");
       }
     }
     return resolved;
@@ -372,7 +372,7 @@ public class Lfc extends CliBase {
         List.of(
             new Argument<>(BuildTypeProperty.INSTANCE, getType()),
             new Argument<>(CompilerProperty.INSTANCE, compiler),
-            new Argument<>(LoggingProperty.INSTANCE, getLogging()),
+            new Argument<>(LoggingProperty.INSTANCE, getLevel()),
             new Argument<>(PrintStatisticsProperty.INSTANCE, printStatistics),
             new Argument<>(NoCompileProperty.INSTANCE, noCompile),
             new Argument<>(NoSourceMappingProperty.INSTANCE, noSourceMapping),

@@ -74,7 +74,7 @@ public abstract class CliBase implements Runnable {
       names = {"-o", "--output-path"},
       defaultValue = "",
       description = "Specify the root output directory.")
-  private Path outputPath;
+  private Path path;
 
   /** Used to collect all errors that happen during validation/generation. */
   @Inject protected IssueCollector issueCollector;
@@ -224,22 +224,22 @@ public abstract class CliBase implements Runnable {
    */
   protected Path getOutputRoot() {
     Path root = null;
-    Path path = null;
+    Path outpath = null;
 
-    if (!outputPath.toString().isEmpty()) {
-      path = outputPath;
+    if (!path.toString().isEmpty()) {
+      outpath = path;
     } else {
       var json = getJsonObject();
       if (json != null) {
         var obj = json.get("out");
         if (obj != null) {
-          path = Path.of(obj.getAsString());
+          outpath = Path.of(obj.getAsString());
         }
       }
     }
 
-    if (path != null) {
-      root = io.getWd().resolve(path).normalize();
+    if (outpath != null) {
+      root = io.getWd().resolve(outpath).normalize();
       if (!Files.exists(root)) {
         reporter.printFatalErrorAndExit(root + ": Output location does not exist.");
       }
