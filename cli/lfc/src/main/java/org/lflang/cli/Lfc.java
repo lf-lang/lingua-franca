@@ -66,7 +66,7 @@ public class Lfc extends CliBase {
   @Option(
       names = {"-b", "--build-type"},
       description = "The build type (e.g. Debug, Release, ...).")
-  private String buildType;
+  private String type;
 
   @Option(
       names = {"-c", "--clean"},
@@ -74,8 +74,10 @@ public class Lfc extends CliBase {
       description = "Clean before building.")
   private boolean clean;
 
-  @Option(names = "--compiler", description = "Target compiler to invoke.")
-  private String targetCompiler;
+  @Option(
+      names = {"-C", "--compiler"},
+      description = "Compiler for generated code.")
+  private String compiler;
 
   @Option(
       names = "--external-runtime-path",
@@ -282,13 +284,13 @@ public class Lfc extends CliBase {
   /**
    * Return a build type if one has been specified via the CLI arguments, or `null` otherwise.
    */
-  private BuildType getBuildType() {
+  private BuildType getType() {
     BuildType resolved = null;
-    if (buildType != null) {
+    if (type != null) {
       // Validate build type.
-      resolved = new BuildTypeType().forName(buildType);
+      resolved = new BuildTypeType().forName(type);
       if (resolved == null) {
-        reporter.printFatalErrorAndExit(buildType + ": Invalid build type.");
+        reporter.printFatalErrorAndExit(type + ": Invalid build type.");
       }
     }
     return resolved;
@@ -393,8 +395,8 @@ public class Lfc extends CliBase {
         lint,
         getRtiUri(),
         List.of(
-            new Argument<>(BuildTypeProperty.INSTANCE, getBuildType()),
-            new Argument<>(CompilerProperty.INSTANCE, targetCompiler),
+            new Argument<>(BuildTypeProperty.INSTANCE, getType()),
+            new Argument<>(CompilerProperty.INSTANCE, compiler),
             new Argument<>(LoggingProperty.INSTANCE, getLogging()),
             new Argument<>(PrintStatisticsProperty.INSTANCE, printStatistics),
             new Argument<>(NoCompileProperty.INSTANCE, noCompile),
