@@ -57,10 +57,14 @@ public abstract class CliBase implements Runnable {
         description = "Paths to one or more Lingua Franca programs.")
     protected List<Path> files;
 
-    @Option(names = {"-j", "--json"}, description = "JSON object containing CLI arguments.")
+    @Option(
+        names = {"-j", "--json"},
+        description = "JSON object containing CLI arguments.")
     String jsonString;
 
-    @Option(names = {"-J", "--json-file"}, description = "JSON file containing CLI arguments.")
+    @Option(
+        names = {"-J", "--json-file"},
+        description = "JSON file containing CLI arguments.")
     Path file;
 
     @Option(names = "--stdin", description = "Read paths to Lingua Franca programs from stdin.")
