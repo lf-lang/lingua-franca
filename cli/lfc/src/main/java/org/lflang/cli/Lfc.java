@@ -2,7 +2,6 @@ package org.lflang.cli;
 
 import com.google.inject.Inject;
 import java.net.URI;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import org.eclipse.emf.ecore.resource.Resource;
@@ -132,11 +131,6 @@ public class Lfc extends CliBase {
           "Print verbose compiler messages, including output of the target compiler and other"
               + " commands.")
   private boolean verbose;
-
-  @Option(
-      names = {"-r", "--rti"},
-      description = "Specify the location of the RTI.")
-  private Path rti;
 
   @Option(
       names = "--runtime-version",
@@ -311,22 +305,6 @@ public class Lfc extends CliBase {
     return resolved;
   }
 
-  /**
-   * Return a URI that points to the RTI if one has been specified via the CLI arguments,
-   * or `null` otherwise.
-   */
-  private URI getRtiUri() {
-    URI uri = null;
-    if (rti != null) {
-      // Validate RTI path.
-      if (!Files.exists(io.getWd().resolve(rti))) {
-        reporter.printFatalErrorAndExit(rti + ": Invalid RTI path.");
-      }
-      uri = rti.toUri();
-    }
-    return uri;
-  }
-
   /** Return a scheduler one has been specified via the CLI arguments, or `null` otherwise. */
   private Scheduler getScheduler() {
     Scheduler resolved = null;
@@ -393,7 +371,6 @@ public class Lfc extends CliBase {
         hierarchicalBin,
         getJsonObject(),
         lint,
-        getRtiUri(),
         List.of(
             new Argument<>(BuildTypeProperty.INSTANCE, getType()),
             new Argument<>(CompilerProperty.INSTANCE, compiler),

@@ -35,10 +35,8 @@ import static org.lflang.cli.TestUtils.isRegularFile;
 
 import com.google.gson.JsonParser;
 import com.google.inject.Injector;
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.lflang.LocalStrings;
@@ -88,7 +86,6 @@ public class LfcCliTest {
               "lint": true,
               "no-compile": true,
               "print-statistics": true,
-              "rti": "path/to/rti",
               "runtime-version": "rs",
               "scheduler": "GEDF_NP",
               "single-threaded": true
@@ -111,6 +108,7 @@ public class LfcCliTest {
               result.checkStdOut(containsString("-v, --verbose"));
               result.checkStdOut(containsString("Print verbose compiler messages"));
               result.checkStdOut(not(containsString("--quiet")));
+              result.checkStdOut(not(containsString("--rti")));
             });
   }
 
@@ -213,15 +211,6 @@ public class LfcCliTest {
               result.checkFailed();
             });
 
-    // Invalid RTI path.
-    fixture
-        .run(tempDir, "--rti", "unknown/rti/path", "src/File.lf")
-        .verify(
-            result -> {
-              result.checkStdErr(containsString("Invalid RTI path."));
-              result.checkFailed();
-            });
-
     // Invalid scheduler.
     fixture
         .run(tempDir, "--scheduler", "unknown-scheduler", "src/File.lf")
@@ -297,9 +286,6 @@ public class LfcCliTest {
               assertEquals(true, genArgs.clean());
               assertEquals("src", Path.of(genArgs.externalRuntimeUri()).getFileName().toString());
               assertEquals(true, genArgs.lint());
-              assertEquals(
-                  Path.of("path", "to", "rti"),
-                  Path.of(new File("").getAbsolutePath()).relativize(Paths.get(genArgs.rti())));
             });
   }
 
@@ -332,7 +318,6 @@ public class LfcCliTest {
   public void testGeneratorArgs(@TempDir Path tempDir) throws IOException {
     TempDirBuilder dir = dirBuilder(tempDir);
     dir.file("src/File.lf", LF_PYTHON_FILE);
-    dir.mkdirs("path//to/rti");
 
     String[] args = {
       "src/File.lf",
@@ -351,8 +336,6 @@ public class LfcCliTest {
       "--lint",
       "--no-compile",
       "--print-statistics",
-      "--rti",
-      "path/to/rti",
       "--runtime-version",
       "rs",
       "--scheduler",
@@ -366,7 +349,6 @@ public class LfcCliTest {
   public void testGeneratorArgsJsonString(@TempDir Path tempDir) throws IOException {
     TempDirBuilder dir = dirBuilder(tempDir);
     dir.file("src/File.lf", LF_PYTHON_FILE);
-    dir.mkdirs("path/to/rti");
 
     String[] args = {"--json", JSON_STRING};
     verifyJsonGeneratorArgs(tempDir, args);
@@ -377,7 +359,6 @@ public class LfcCliTest {
     TempDirBuilder dir = dirBuilder(tempDir);
     dir.file("src/File.lf", LF_PYTHON_FILE);
     dir.file("src/test.json", JSON_STRING);
-    dir.mkdirs("path/to/rti");
 
     String[] args = {"--json-file", "src/test.json"};
     verifyJsonGeneratorArgs(tempDir, args);

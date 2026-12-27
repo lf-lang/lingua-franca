@@ -5,7 +5,6 @@ import static org.lflang.target.property.type.PlatformType.Platform.supportsFede
 
 import com.google.inject.Injector;
 import java.io.IOException;
-import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -143,9 +142,6 @@ public class FedGenerator {
     // otherwise a federate could exit simply because it hasn't received
     // any messages.
     KeepaliveProperty.INSTANCE.override(targetConfig, true);
-
-    // Process command-line arguments
-    processCLIArguments(context);
 
     // Find the federated reactor
     Reactor federation = FedASTUtils.findFederatedReactor(resource);
@@ -555,40 +551,8 @@ public class FedGenerator {
   }
 
   /**
-   * Process command-line arguments passed on to the generator.
-   *
-   * @param context Context of the build process.
-   */
-  private void processCLIArguments(LFGeneratorContext context) {
-    if (context.getArgs().rti() != null) {
-      setFederationRTIProperties(context);
-    }
-  }
-
-  /**
-   * Set the RTI hostname, port and username if given as compiler arguments
-   *
-   * @param context Context of the build process.
-   */
-  private void setFederationRTIProperties(LFGeneratorContext context) {
-    URI rtiAddr = context.getArgs().rti();
-    var host = rtiAddr.getHost();
-    var port = rtiAddr.getPort();
-    var user = rtiAddr.getUserInfo();
-    if (host != null) {
-      rtiConfig.setHost(host);
-    }
-    if (port >= 0) {
-      rtiConfig.setPort(port);
-    }
-    if (user != null) {
-      rtiConfig.setUser(user);
-    }
-  }
-
-  /**
-   * Make sure that if no federation RTI properties were given in the cmdline, then those specified
-   * in the lf file are not lost. Also, if the federation is dockerized, use "rti" as the hostname.
+   * Apply the RTI host and user specified in the LF file. If the federation is dockerized, use "rti"
+   * as the hostname.
    *
    * @param federation The top-level Reactor.
    */
