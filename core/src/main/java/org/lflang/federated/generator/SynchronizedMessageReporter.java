@@ -45,6 +45,7 @@ public class SynchronizedMessageReporter extends MessageReporterBase {
 
   @Override
   public synchronized void setVerbose(boolean verbose) {
+    super.setVerbose(verbose);
     parent.setVerbose(verbose);
   }
 
