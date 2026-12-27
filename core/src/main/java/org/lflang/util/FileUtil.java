@@ -664,6 +664,7 @@ public class FileUtil {
    *
    * @param srcGenPath The folder to search for folders and files to delete.
    * @param threadingOn Whether threading is enabled.
+   * @param messageReporter Reporter used for verbose progress messages.
    * @throws IOException If the given folder and unneeded files cannot be deleted.
    */
   public static void arduinoDeleteHelper(
