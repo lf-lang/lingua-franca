@@ -117,12 +117,14 @@ public class Lfc extends CliBase {
 
   @Option(
       names = {"--verify"},
+      hidden = true,
       arity = "0",
       description = "Run the generated verification models.")
   private Boolean verify;
 
   @Option(
       names = {"-p", "--print-statistics"},
+      hidden = true,
       arity = "0",
       description = "Print statistics when the program runs (Cpp only).")
   private Boolean printStatistics;
@@ -130,9 +132,7 @@ public class Lfc extends CliBase {
   @Option(
       names = {"-v", "--verbose"},
       arity = "0",
-      description =
-          "Print verbose compiler messages, including output of the target compiler and other"
-              + " commands.")
+      description = "Print verbose compiler messages.")
   private boolean verbose;
 
   @Option(
@@ -145,13 +145,13 @@ public class Lfc extends CliBase {
 
   @Option(
       names = {"-s", "--scheduler"},
-      description = "Specify the runtime scheduler (if supported).")
+      description = "Specify the runtime scheduler (C, CCpp, Python).")
   private String sched;
 
   @Option(
-      names = {"--tracing"},
+      names = {"-t", "--tracing"},
       arity = "0",
-      description = "Specify whether to enable run-time tracing (if supported).")
+      description = "Enable run-time tracing.")
   private Boolean tracing;
 
   @Option(
@@ -163,9 +163,9 @@ public class Lfc extends CliBase {
   /** Mutually exclusive options related to threading. */
   static class ThreadingMutuallyExclusive {
     @Option(
-        names = "--single-threaded",
+        names = {"-S", "--single-threaded"},
         arity = "0",
-        description = "Specify whether the runtime should be single-threaded.")
+        description = "Use single-threaded runtime system.")
     private boolean singleThreaded;
 
     @Option(

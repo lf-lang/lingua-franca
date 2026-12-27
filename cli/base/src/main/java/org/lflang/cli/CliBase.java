@@ -67,7 +67,9 @@ public abstract class CliBase implements Runnable {
         description = "JSON file containing CLI arguments.")
     Path file;
 
-    @Option(names = "--stdin", description = "Read paths to Lingua Franca programs from stdin.")
+    @Option(
+        names = {"-i", "--stdin"},
+        description = "Read paths to Lingua Franca programs from stdin.")
     private boolean stdin;
   }
 
