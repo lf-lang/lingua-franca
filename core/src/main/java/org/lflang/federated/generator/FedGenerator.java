@@ -198,6 +198,7 @@ public class FedGenerator {
     prepareRtiLocalBuild(context);
 
     var useDocker = context.getTargetConfig().get(DockerProperty.INSTANCE).enabled();
+    var noCompile = targetConfig.get(NoCompileProperty.INSTANCE);
 
     // Compile federates
     Map<Path, CodeMap> codeMapMap =
@@ -217,13 +218,15 @@ public class FedGenerator {
                   });
               if (useDocker) {
                 buildUsingDocker(context, subContexts);
-              } else {
+              } else if (!noCompile) {
                 generateLaunchScript();
               }
             });
 
     // Compile an RTI for this federation.
-    buildRtiLocally(context);
+    if (!noCompile) {
+      buildRtiLocally(context);
+    }
 
     // Generate SST configurations/credentials or TLS credentials depending on the
     // mode.
@@ -235,7 +238,7 @@ public class FedGenerator {
       new TLSGenerator(fileConfig, messageReporter, context).setupTLS(federates);
     }
 
-    context.finish(Status.COMPILED, codeMapMap);
+    context.finish(noCompile ? Status.GENERATED : Status.COMPILED, codeMapMap);
     return context.getErrorReporter().getErrorsOccurred();
   }
 
@@ -249,7 +252,9 @@ public class FedGenerator {
     try {
       var dockerGen = new FedDockerComposeGenerator(context, rtiConfig.getHost());
       dockerGen.writeDockerComposeFile(createDockerFiles(context, subContexts));
-      dockerGen.buildIfRequested();
+      if (!targetConfig.get(NoCompileProperty.INSTANCE)) {
+        dockerGen.buildIfRequested();
+      }
     } catch (IOException e) {
       context
           .getErrorReporter()
