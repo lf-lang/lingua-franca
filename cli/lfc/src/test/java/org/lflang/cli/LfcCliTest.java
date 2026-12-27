@@ -106,6 +106,7 @@ public class LfcCliTest {
               result.checkNoErrorOutput();
               result.checkStdOut(containsString("Usage:"));
               result.checkStdOut(containsString("lfc"));
+              result.checkStdOut(containsString("-b, --build-type"));
               result.checkStdOut(containsString("-v, --verbose"));
               result.checkStdOut(containsString("Print verbose compiler messages"));
               result.checkStdOut(not(containsString("--quiet")));

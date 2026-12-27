@@ -63,7 +63,9 @@ public class Lfc extends CliBase {
    * Supported CLI options.
    */
 
-  @Option(names = "--build-type", description = "The build type to use.")
+  @Option(
+      names = {"-b", "--build-type"},
+      description = "The build type (e.g. Debug, Release, ...).")
   private String buildType;
 
   @Option(
