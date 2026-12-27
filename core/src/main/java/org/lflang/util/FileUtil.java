@@ -330,7 +330,7 @@ public class FileUtil {
           } else {
             FileUtil.copyFromFileSystem(found, dstDir, false);
           }
-          messageReporter.nowhere().info("Copied '" + fileOrDirectory + "' from the file system.");
+          messageReporter.nowhere().verbose("Copied '" + fileOrDirectory + "' from the file system.");
         } catch (IOException e) {
           String message =
               "Unable to copy '"
@@ -345,7 +345,7 @@ public class FileUtil {
             copyFileFromClassPath(fileOrDirectory, dstDir, false);
           } else {
             FileUtil.copyFromClassPath(fileOrDirectory, dstDir, false, false);
-            messageReporter.nowhere().info("Copied '" + fileOrDirectory + "' from the class path.");
+            messageReporter.nowhere().verbose("Copied '" + fileOrDirectory + "' from the class path.");
           }
         } catch (IOException e) {
           String message =

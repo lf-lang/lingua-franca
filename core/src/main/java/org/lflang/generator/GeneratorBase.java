@@ -683,12 +683,12 @@ public abstract class GeneratorBase extends AbstractLFValidator {
   public void printInfo(LFGeneratorContext context) {
     messageReporter
         .nowhere()
-        .info("Generating code for: " + context.getFileConfig().resource.getURI().toString());
-    messageReporter.nowhere().info("Generation mode: " + context.getMode());
+        .verbose("Generating code for: " + context.getFileConfig().resource.getURI().toString());
+    messageReporter.nowhere().verbose("Generation mode: " + context.getMode());
     messageReporter
         .nowhere()
-        .info("Generating sources into: " + context.getFileConfig().getSrcGenPath());
-    messageReporter.nowhere().info(context.getTargetConfig().settings());
+        .verbose("Generating sources into: " + context.getFileConfig().getSrcGenPath());
+    messageReporter.nowhere().verbose(context.getTargetConfig().settings());
   }
 
   /** Return the Targets enum for the current target */

@@ -18,6 +18,7 @@ import org.lflang.generator.Range;
  * errorReporter.at(file, line).error("an error")
  * errorReporter.at(node).warning("a warning reported on a node")
  * errorReporter.nowhere().error("Some error that has no specific position")
+ * errorReporter.verbose("A message reported only when verbose output is enabled")
  * ```
  *
  * @see MessageReporterBase
@@ -105,6 +106,13 @@ public interface MessageReporter {
     }
 
     /**
+     * Report a verbose message. Implementations emit this only when verbose reporting is enabled.
+     *
+     * @param message The message to report
+     */
+    default void verbose(String message) {}
+
+    /**
      * Report a message with the given severity. This is the only member that needs to be
      * implemented.
      *
@@ -112,6 +120,32 @@ public interface MessageReporter {
      * @param message The message to report
      */
     void report(DiagnosticSeverity severity, String message);
+  }
+
+  /**
+   * Report a verbose message with no specific position. The message is emitted only when verbose
+   * reporting is enabled.
+   *
+   * @param message The message to report
+   */
+  default void verbose(String message) {
+    nowhere().verbose(message);
+  }
+
+  /**
+   * Enable or disable verbose reporting.
+   *
+   * @param verbose Whether verbose messages should be reported
+   */
+  default void setVerbose(boolean verbose) {}
+
+  /**
+   * Return whether verbose reporting is enabled.
+   *
+   * @return true if verbose messages should be reported
+   */
+  default boolean isVerbose() {
+    return false;
   }
 
   /**

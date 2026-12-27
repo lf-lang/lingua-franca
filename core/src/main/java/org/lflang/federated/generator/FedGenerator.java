@@ -469,7 +469,7 @@ public class FedGenerator {
     var compileThreadPool = Executors.newFixedThreadPool(numOfCompileThreads);
     messageReporter
         .nowhere()
-        .info("******** Using " + numOfCompileThreads + " threads to compile the program.");
+        .verbose("******** Using " + numOfCompileThreads + " threads to compile the program.");
     Map<Path, CodeMap> codeMapMap = new ConcurrentHashMap<>();
     List<SubContext> subContexts = Collections.synchronizedList(new ArrayList<>());
     Averager averager = new Averager(federates.size());

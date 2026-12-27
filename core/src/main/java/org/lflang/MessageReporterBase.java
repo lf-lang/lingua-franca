@@ -10,6 +10,7 @@ import org.lflang.generator.Range;
 public abstract class MessageReporterBase implements MessageReporter {
 
   private boolean errorsOccurred = false;
+  private boolean verbose = false;
 
   protected MessageReporterBase() {}
 
@@ -19,17 +20,37 @@ public abstract class MessageReporterBase implements MessageReporter {
   }
 
   @Override
+  public void setVerbose(boolean verbose) {
+    this.verbose = verbose;
+  }
+
+  @Override
+  public boolean isVerbose() {
+    return verbose;
+  }
+
+  @Override
   public void clearHistory() {
     errorsOccurred = false;
   }
 
   /** A wrapper that takes care of setting the error flag if needed. */
   protected Stage2 wrap(Stage2 e) {
-    return (severity, message) -> {
-      if (severity == DiagnosticSeverity.Error) {
-        errorsOccurred = true;
+    return new Stage2() {
+      @Override
+      public void report(DiagnosticSeverity severity, String message) {
+        if (severity == DiagnosticSeverity.Error) {
+          errorsOccurred = true;
+        }
+        e.report(severity, message);
       }
-      e.report(severity, message);
+
+      @Override
+      public void verbose(String message) {
+        if (verbose) {
+          report(DiagnosticSeverity.Information, message);
+        }
+      }
     };
   }
 

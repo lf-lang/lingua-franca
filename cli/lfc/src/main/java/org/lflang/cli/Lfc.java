@@ -127,6 +127,12 @@ public class Lfc extends CliBase {
   private boolean quiet;
 
   @Option(
+      names = {"-v", "--verbose"},
+      arity = "0",
+      description = "Print verbose compiler messages.")
+  private boolean verbose;
+
+  @Option(
       names = {"-r", "--rti"},
       description = "Specify the location of the RTI.")
   private Path rti;
@@ -193,6 +199,7 @@ public class Lfc extends CliBase {
   /** Load the resource, validate it, and, invoke the code generator. */
   @Override
   public void doRun() {
+    messageReporter.setVerbose(verbose);
     List<Path> paths = getInputPaths();
     final Path outputRoot = getOutputRoot();
     var args = this.getArgs();

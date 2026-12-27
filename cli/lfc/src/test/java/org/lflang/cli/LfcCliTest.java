@@ -106,6 +106,8 @@ public class LfcCliTest {
               result.checkNoErrorOutput();
               result.checkStdOut(containsString("Usage:"));
               result.checkStdOut(containsString("lfc"));
+              result.checkStdOut(containsString("-v, --verbose"));
+              result.checkStdOut(containsString("Print verbose compiler messages."));
             });
   }
 
@@ -235,6 +237,19 @@ public class LfcCliTest {
               result.checkStdErr(containsString("is not an int"));
               result.checkFailed();
             });
+  }
+
+  @Test
+  public void testVerboseArg(@TempDir Path tempDir) throws IOException {
+    dirBuilder(tempDir).file("src/File.lf", LF_PYTHON_FILE);
+
+    lfcTester
+        .run(tempDir, "-v", "src/File.lf", "--no-compile")
+        .verify(CliToolTestFixture.ExecutionResult::checkOk);
+
+    lfcTester
+        .run(tempDir, "--verbose", "src/File.lf", "--no-compile")
+        .verify(CliToolTestFixture.ExecutionResult::checkOk);
   }
 
   @Test
