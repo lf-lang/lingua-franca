@@ -95,7 +95,7 @@ public class Lfc extends CliBase {
       description = "Binaries in subdirectories, matching src.")
   private boolean hierarchicalBin;
 
-  @Option(names = "--logging", description = "The logging level to use by the generated binary.")
+  @Option(names = {"-L", "--logging"}, description = "The logging level to use by the generated binary.")
   private String logging;
 
   @Option(

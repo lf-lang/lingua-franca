@@ -148,6 +148,15 @@ public class CCompiler {
         generator.reportCommandErrors(build.getErrors());
       }
 
+      // Command output is quiet in standalone mode unless -v is given.
+      // Compiler warnings still need to be visible.
+      if (makeReturnCode == 0
+          && build.getErrors().length() > 0
+          && GeneratorCommandFactory.shouldSuppressOutput(context, messageReporter)
+          && !outputContainsKnownCMakeErrors(build.getErrors())) {
+        System.err.print(build.getErrors());
+      }
+
       if (makeReturnCode == 0 && build.getErrors().length() == 0) {
         messageReporter
             .nowhere()

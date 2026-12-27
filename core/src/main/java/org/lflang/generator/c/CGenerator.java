@@ -1894,6 +1894,7 @@ public class CGenerator extends GeneratorBase {
               + "["
               + CUtil.runtimeIndex(instance)
               + "];");
+      initializeTriggerObjects.pr("SUPPRESS_UNUSED_WARNING(self);");
       generateReactorInstance(child);
       initializeTriggerObjects.endScopedBlock();
       startTimeStep.endScopedBlock();
