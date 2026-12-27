@@ -314,8 +314,8 @@ public class FedGenerator {
    * @param context The generator context.
    */
   private void prepareRtiDockerBuildEnvironment(LFGeneratorContext context) {
-    var rtiImage = context.getTargetConfig().get(DockerProperty.INSTANCE).rti();
-    if (rtiImage.equals(DockerOptions.LOCAL_RTI_IMAGE)) {
+    var docker = context.getTargetConfig().get(DockerProperty.INSTANCE);
+    if (docker.enabled() && docker.rti().equals(DockerOptions.LOCAL_RTI_IMAGE)) {
       var dest = context.getFileConfig().getSrcGenPath().resolve("rti");
       // 1. Create the "rti" directory
       try {
