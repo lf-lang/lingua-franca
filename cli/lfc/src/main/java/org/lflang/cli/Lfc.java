@@ -83,6 +83,9 @@ public class Lfc extends CliBase {
       description = "Runtime library to use instead of the default.")
   private Path path;
 
+  @Option(names = "--external-runtime-path", hidden = true)
+  private Path externalRuntimePath;
+
   @Option(
       names = {"-f", "--federated"},
       arity = "0",
@@ -133,15 +136,18 @@ public class Lfc extends CliBase {
   private boolean verbose;
 
   @Option(
-      names = "--runtime-version",
+      names = {"-R", "--runtime-version"},
       description =
-          "Specify the version of the runtime library used for" + " compiling LF programs.")
-  private String runtimeVersion;
+          "Version, branch, or tag of the runtime library.")
+  private String v;
+
+  @Option(names = "--external-runtime-version", hidden = true)
+  private String externalRuntimeVersion;
 
   @Option(
       names = {"-s", "--scheduler"},
       description = "Specify the runtime scheduler (if supported).")
-  private String scheduler;
+  private String sched;
 
   @Option(
       names = {"--tracing"},
@@ -306,13 +312,13 @@ public class Lfc extends CliBase {
   }
 
   /** Return a scheduler one has been specified via the CLI arguments, or `null` otherwise. */
-  private Scheduler getScheduler() {
+  private Scheduler getSched() {
     Scheduler resolved = null;
-    if (scheduler != null) {
+    if (sched != null) {
       // Validate scheduler.
-      resolved = new SchedulerType().forName(scheduler);
+      resolved = new SchedulerType().forName(sched);
       if (resolved == null) {
-        reporter.printFatalErrorAndExit(scheduler + ": Invalid scheduler.");
+        reporter.printFatalErrorAndExit(sched + ": Invalid scheduler.");
       }
     }
     return resolved;
@@ -324,8 +330,9 @@ public class Lfc extends CliBase {
    */
   private URI getRuntimeUri() {
     URI runtimeUri = null;
-    if (path != null) {
-      runtimeUri = path.toUri();
+    Path runtimePath = path != null ? path : externalRuntimePath;
+    if (runtimePath != null) {
+      runtimeUri = runtimePath.toUri();
     }
     return runtimeUri;
   }
@@ -379,8 +386,9 @@ public class Lfc extends CliBase {
             new Argument<>(NoCompileProperty.INSTANCE, noCompile),
             new Argument<>(NoSourceMappingProperty.INSTANCE, noSourceMapping),
             new Argument<>(VerifyProperty.INSTANCE, verify),
-            new Argument<>(RuntimeVersionProperty.INSTANCE, runtimeVersion),
-            new Argument<>(SchedulerProperty.INSTANCE, getScheduler()),
+            new Argument<>(
+                RuntimeVersionProperty.INSTANCE, v != null ? v : externalRuntimeVersion),
+            new Argument<>(SchedulerProperty.INSTANCE, getSched()),
             new Argument<>(SingleThreadedProperty.INSTANCE, getSingleThreaded()),
             new Argument<>(TracingProperty.INSTANCE, getTracingOptions()),
             new Argument<>(WorkersProperty.INSTANCE, getWorkers())));

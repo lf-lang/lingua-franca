@@ -108,6 +108,7 @@ public class LfcCliTest {
               result.checkStdOut(containsString("-r, --runtime-path"));
               result.checkStdOut(containsString("-v, --verbose"));
               result.checkStdOut(not(containsString("--external-runtime-path")));
+              result.checkStdOut(not(containsString("--external-runtime-version")));
               result.checkStdOut(containsString("Print verbose compiler messages"));
               result.checkStdOut(not(containsString("--quiet")));
               result.checkStdOut(not(containsString("--rti")));
@@ -339,6 +340,37 @@ public class LfcCliTest {
       "--no-compile",
       "--print-statistics",
       "--runtime-version",
+      "rs",
+      "--scheduler",
+      "GEDF_NP",
+      "--single-threaded"
+    };
+    verifyGeneratorArgs(tempDir, args);
+  }
+
+  @Test
+  public void testLegacyRuntimeOptionNames(@TempDir Path tempDir) throws IOException {
+    TempDirBuilder dir = dirBuilder(tempDir);
+    dir.file("src/File.lf", LF_PYTHON_FILE);
+
+    String[] args = {
+      "src/File.lf",
+      "--output-path",
+      "src",
+      "--build-type",
+      "Release",
+      "--clean",
+      "--compiler",
+      "gcc",
+      "--external-runtime-path",
+      "src",
+      "--federated",
+      "--logging",
+      "info",
+      "--lint",
+      "--no-compile",
+      "--print-statistics",
+      "--external-runtime-version",
       "rs",
       "--scheduler",
       "GEDF_NP",
