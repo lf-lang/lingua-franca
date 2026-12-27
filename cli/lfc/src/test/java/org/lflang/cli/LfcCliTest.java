@@ -266,6 +266,39 @@ public class LfcCliTest {
             });
   }
 
+  @Test
+  public void testFederatedOutputPath(@TempDir Path tempDir) throws IOException {
+    dirBuilder(tempDir)
+        .file(
+            "src/File.lf",
+            """
+            target C
+            reactor R {
+              reaction(startup) {==}
+            }
+            federated reactor {
+              r1 = new R()
+              r2 = new R()
+            }
+            """)
+        .mkdirs("out");
+
+    lfcTester
+        .run(tempDir, "src/File.lf", "--no-compile", "--output-path", "out")
+        .verify(
+            result -> {
+              result.checkOk();
+              result.checkNoErrorOutput();
+              result.checkStdOut(
+                  containsString("Code generated into out/fed-gen/File/src-gen but not compiled."));
+              dirChecker(tempDir)
+                  .check("out/fed-gen/File/src/federate__r1.lf", isRegularFile())
+                  .check("out/fed-gen/File/src-gen/federate__r1", isDirectory())
+                  .check("out/fed-gen/File/src-gen/federate__r2", isDirectory())
+                  .check("fed-gen", not(isDirectory()));
+            });
+  }
+
   // Helper method for comparing argument values in tests testGeneratorArgs,
   // testGeneratorArgsJsonString and testGeneratorArgsJsonFile.
   public void verifyGeneratorArgs(Path tempDir, String[] args) {

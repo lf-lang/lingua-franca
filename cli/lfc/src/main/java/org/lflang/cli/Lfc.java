@@ -258,13 +258,12 @@ public class Lfc extends CliBase {
 
       if (Boolean.TRUE.equals(noCompile)) {
         FileConfig fileConfig = context.getFileConfig();
-        String location;
-        try {
-          location =
-              FileUtil.toUnixString(fileConfig.srcPkgPath.relativize(fileConfig.getSrcGenPath()));
-        } catch (IllegalArgumentException e) {
-          location = FileUtil.toUnixString(fileConfig.getSrcGenPath());
-        }
+        Path srcGenPath = fileConfig.getSrcGenPath();
+        String location =
+            FileUtil.toUnixString(
+                srcGenPath.startsWith(fileConfig.srcPkgPath)
+                    ? fileConfig.srcPkgPath.relativize(srcGenPath)
+                    : srcGenPath);
         messageReporter.nowhere().info("Code generated into " + location + " but not compiled.");
       }
     }
