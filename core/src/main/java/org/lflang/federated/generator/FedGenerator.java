@@ -406,7 +406,7 @@ public class FedGenerator {
   private void cleanIfNeeded(LFGeneratorContext context) {
     if (context.getArgs().clean()) {
       try {
-        fileConfig.doClean();
+        fileConfig.doClean(messageReporter);
       } catch (IOException e) {
         System.err.println("WARNING: IO Error during clean");
       }

@@ -582,7 +582,7 @@ public abstract class GeneratorBase extends AbstractLFValidator {
   protected void cleanIfNeeded(LFGeneratorContext context) {
     if (context.isCleanRequested()) {
       try {
-        context.getFileConfig().doClean();
+        context.getFileConfig().doClean(messageReporter);
       } catch (IOException e) {
         System.err.println("WARNING: IO Error during clean");
       }

@@ -330,7 +330,9 @@ public class FileUtil {
           } else {
             FileUtil.copyFromFileSystem(found, dstDir, false);
           }
-          messageReporter.nowhere().verbose("Copied '" + fileOrDirectory + "' from the file system.");
+          messageReporter
+              .nowhere()
+              .verbose("Copied '" + fileOrDirectory + "' from the file system.");
         } catch (IOException e) {
           String message =
               "Unable to copy '"
@@ -345,7 +347,9 @@ public class FileUtil {
             copyFileFromClassPath(fileOrDirectory, dstDir, false);
           } else {
             FileUtil.copyFromClassPath(fileOrDirectory, dstDir, false, false);
-            messageReporter.nowhere().verbose("Copied '" + fileOrDirectory + "' from the class path.");
+            messageReporter
+                .nowhere()
+                .verbose("Copied '" + fileOrDirectory + "' from the class path.");
           }
         } catch (IOException e) {
           String message =
@@ -415,7 +419,7 @@ public class FileUtil {
         Files.delete(destination);
       }
     } else if (Files.isDirectory(destination)) {
-      deleteDirectory(destination);
+      deleteDirectory(destination, null);
     } else if (!Files.exists(parent)) {
       Files.createDirectories(parent);
     }
@@ -662,17 +666,18 @@ public class FileUtil {
    * @param threadingOn Whether threading is enabled.
    * @throws IOException If the given folder and unneeded files cannot be deleted.
    */
-  public static void arduinoDeleteHelper(Path srcGenPath, boolean threadingOn) throws IOException {
+  public static void arduinoDeleteHelper(
+      Path srcGenPath, boolean threadingOn, MessageReporter messageReporter) throws IOException {
     // Remove all threading-related sources and headers unless we are targeting the threaded
     // runtime.
     if (!threadingOn) {
-      deleteDirectory(srcGenPath.resolve("src/core/threaded"));
-      deleteDirectory(srcGenPath.resolve("include/core/threaded"));
-      deleteDirectory(srcGenPath.resolve("src/core/platform/arduino_mbed"));
+      deleteDirectory(srcGenPath.resolve("src/core/threaded"), messageReporter);
+      deleteDirectory(srcGenPath.resolve("include/core/threaded"), messageReporter);
+      deleteDirectory(srcGenPath.resolve("src/core/platform/arduino_mbed"), messageReporter);
     }
-    deleteDirectory(srcGenPath.resolve("src").resolve("trace"));
+    deleteDirectory(srcGenPath.resolve("src").resolve("trace"), messageReporter);
     // Delete all the federated headers
-    deleteDirectory(srcGenPath.resolve("include/core/federated"));
+    deleteDirectory(srcGenPath.resolve("include/core/federated"), messageReporter);
     // arduino-cli needs all headers to be under a "include" directory.
     // Create one for the RTI headers
     srcGenPath.resolve("include/core/federated/RTI").toFile().mkdirs();
@@ -684,7 +689,7 @@ public class FileUtil {
         srcGenPath.resolve("src/core/federated/RTI/rti_common.h"),
         srcGenPath.resolve("include/core/federated/RTI/rti_common.h"));
     // Delete the remaining federated sources and headers
-    deleteDirectory(srcGenPath.resolve("src/core/federated"));
+    deleteDirectory(srcGenPath.resolve("src/core/federated"), messageReporter);
 
     List<Path> allPaths = Files.walk(srcGenPath).sorted(Comparator.reverseOrder()).toList();
     for (Path path : allPaths) {
@@ -786,26 +791,33 @@ public class FileUtil {
    * deletion is recursive.
    *
    * @param fileOrDirectory The file or directory to delete.
+   * @param messageReporter Reporter used for verbose progress messages, or `null` to suppress
+   *     them.
    * @throws IOException If the operation failed.
    */
-  public static void delete(Path fileOrDirectory) throws IOException {
+  public static void delete(Path fileOrDirectory, MessageReporter messageReporter)
+      throws IOException {
     if (Files.isRegularFile(fileOrDirectory)) {
       Files.deleteIfExists(fileOrDirectory);
     }
     if (Files.isDirectory(fileOrDirectory)) {
-      deleteDirectory(fileOrDirectory);
+      deleteDirectory(fileOrDirectory, messageReporter);
     }
   }
 
   /**
    * Recursively delete a directory if it exists.
    *
+   * @param dir The directory to delete.
+   * @param messageReporter Reporter used for verbose progress messages, or `null` to suppress
+   *     them.
    * @throws IOException If an I/O error occurs.
    */
-  public static void deleteDirectory(Path dir) throws IOException {
+  public static void deleteDirectory(Path dir, MessageReporter messageReporter) throws IOException {
     if (Files.isDirectory(dir)) {
-      // fixme system.out
-      System.out.println("Cleaning " + dir);
+      if (messageReporter != null) {
+        messageReporter.verbose("Cleaning " + dir);
+      }
       List<Path> pathsToDelete = Files.walk(dir).sorted(Comparator.reverseOrder()).toList();
       for (Path path : pathsToDelete) {
         Files.deleteIfExists(path);

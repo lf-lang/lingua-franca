@@ -27,6 +27,7 @@ package org.lflang.generator.ts
 
 import org.eclipse.emf.ecore.resource.Resource
 import org.lflang.FileConfig
+import org.lflang.MessageReporter
 import org.lflang.generator.GeneratorUtils
 import org.lflang.util.FileUtil
 import org.lflang.util.LFCommand
@@ -50,9 +51,9 @@ class TSFileConfig(
      * Clean any artifacts produced by the TypeScript code generator.
      */
     @Throws(IOException::class)
-    override fun doClean() {
-        super.doClean()
-        FileUtil.deleteDirectory(srcGenPath)
+    override fun doClean(messageReporter: MessageReporter) {
+        super.doClean(messageReporter)
+        FileUtil.deleteDirectory(srcGenPath, messageReporter)
     }
 
     override fun getExecutableExtension(): String {

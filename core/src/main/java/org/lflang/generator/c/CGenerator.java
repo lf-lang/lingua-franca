@@ -459,7 +459,9 @@ public class CGenerator extends GeneratorBase {
         Path include = fileConfig.getSrcGenPath().resolve("include/");
         Path src = fileConfig.getSrcGenPath().resolve("src/");
         FileUtil.arduinoDeleteHelper(
-            fileConfig.getSrcGenPath(), !targetConfig.get(SingleThreadedProperty.INSTANCE));
+            fileConfig.getSrcGenPath(),
+            !targetConfig.get(SingleThreadedProperty.INSTANCE),
+            messageReporter);
         FileUtil.relativeIncludeHelper(src, include, messageReporter);
         FileUtil.relativeIncludeHelper(include, include, messageReporter);
       } catch (IOException e) {
@@ -817,7 +819,7 @@ public class CGenerator extends GeneratorBase {
 
   /** Generate user-visible header files for all reactors instantiated. */
   private void generateHeaders() throws IOException {
-    FileUtil.deleteDirectory(fileConfig.getIncludePath());
+    FileUtil.deleteDirectory(fileConfig.getIncludePath(), messageReporter);
     FileUtil.copyFromClassPath(
         fileConfig.getRuntimeIncludePath(), fileConfig.getIncludePath(), false, true);
     for (TypeParameterizedReactor tpr :

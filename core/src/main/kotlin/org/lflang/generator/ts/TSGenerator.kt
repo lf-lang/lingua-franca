@@ -217,7 +217,7 @@ class TSGenerator(
     private fun clean(context: LFGeneratorContext) {
         // Dirty shortcut for integrated mode: Delete nothing, saving the node_modules directory to avoid re-running pnpm.
         if (context.mode != LFGeneratorContext.Mode.LSP_MEDIUM) FileUtil.deleteDirectory(
-            fileConfig.srcGenPath
+            fileConfig.srcGenPath, context.errorReporter
         )
     }
 

@@ -90,7 +90,7 @@ public class CCompiler {
     // has previously occurred. Deleting the build directory
     // if no prior errors have occurred can prolong the compilation
     // substantially. See #1416 for discussion.
-    FileUtil.deleteDirectory(buildPath);
+    FileUtil.deleteDirectory(buildPath, messageReporter);
     // Make sure the build directory exists
     Files.createDirectories(buildPath);
 

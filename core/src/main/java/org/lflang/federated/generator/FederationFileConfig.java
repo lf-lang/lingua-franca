@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.lflang.FileConfig;
+import org.lflang.MessageReporter;
 import org.lflang.target.property.CmakeIncludeProperty;
 import org.lflang.target.property.CmakeInitIncludeProperty;
 import org.lflang.target.property.FilesProperty;
@@ -104,9 +105,9 @@ public class FederationFileConfig extends FileConfig {
   }
 
   @Override
-  public void doClean() throws IOException {
-    super.doClean();
-    FileUtil.deleteDirectory(this.getFedGenPath());
+  public void doClean(MessageReporter messageReporter) throws IOException {
+    super.doClean(messageReporter);
+    FileUtil.deleteDirectory(this.getFedGenPath(), messageReporter);
   }
 
   /**

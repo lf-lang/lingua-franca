@@ -112,7 +112,7 @@ class CppGenerator(
      * Copy the contents of the entire src-gen directory to a nested src-gen directory next to the generated Dockerfile.
      */
     private fun copySrcGenBaseDirIntoDockerDir() {
-        FileUtil.deleteDirectory(context.fileConfig.srcGenPath.resolve("src-gen"))
+        FileUtil.deleteDirectory(context.fileConfig.srcGenPath.resolve("src-gen"), context.errorReporter)
         try {
             // We need to copy in two steps via a temporary directory, as the target directory
             // is located within the source directory. Without the temporary directory, copying
@@ -126,7 +126,7 @@ class CppGenerator(
                     .error("Failed to copy sources to make them accessible to Docker: " + if (e.message == null) "No cause given" else e.message)
                 e.printStackTrace()
             } finally {
-                FileUtil.deleteDirectory(tempDir)
+                FileUtil.deleteDirectory(tempDir, context.errorReporter)
             }
             if (errorsOccurred()) {
                 return
