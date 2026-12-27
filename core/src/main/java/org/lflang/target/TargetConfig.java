@@ -56,6 +56,7 @@ import org.lflang.target.property.FedSetupProperty;
 import org.lflang.target.property.FileListProperty;
 import org.lflang.target.property.LoggingProperty;
 import org.lflang.target.property.NoCompileProperty;
+import org.lflang.target.property.RuntimePathProperty;
 import org.lflang.target.property.TargetProperty;
 import org.lflang.target.property.TimeOutProperty;
 import org.lflang.target.property.type.TargetPropertyType;
@@ -383,6 +384,9 @@ public class TargetConfig {
   public void load(GeneratorArguments args, MessageReporter err) {
     load(args.jsonObject(), err);
     args.overrides().forEach(a -> a.update(this, err));
+    if (args.externalRuntimeUri() != null && isSupported(RuntimePathProperty.INSTANCE)) {
+      set(RuntimePathProperty.INSTANCE, Path.of(args.externalRuntimeUri()).toString());
+    }
   }
 
   /**
