@@ -137,8 +137,7 @@ public class Lfc extends CliBase {
 
   @Option(
       names = {"-R", "--runtime-version"},
-      description =
-          "Version, branch, or tag of the runtime library.")
+      description = "Version, branch, or tag of the runtime library.")
   private String v;
 
   @Option(names = "--external-runtime-version", hidden = true)
@@ -386,8 +385,7 @@ public class Lfc extends CliBase {
             new Argument<>(NoCompileProperty.INSTANCE, noCompile),
             new Argument<>(NoSourceMappingProperty.INSTANCE, noSourceMapping),
             new Argument<>(VerifyProperty.INSTANCE, verify),
-            new Argument<>(
-                RuntimeVersionProperty.INSTANCE, v != null ? v : externalRuntimeVersion),
+            new Argument<>(RuntimeVersionProperty.INSTANCE, v != null ? v : externalRuntimeVersion),
             new Argument<>(SchedulerProperty.INSTANCE, getSched()),
             new Argument<>(SingleThreadedProperty.INSTANCE, getSingleThreaded()),
             new Argument<>(TracingProperty.INSTANCE, getTracingOptions()),
