@@ -45,13 +45,12 @@ public class GeneratorCommandFactory {
   /**
    * Return whether command output should be suppressed for this context.
    *
-   * <p>In standalone mode, command output is shown only when verbose reporting is enabled and
-   * `--quiet` is not set. Other modes keep command output visible.
+   * <p>In standalone mode, command output is shown only when verbose reporting is enabled. Other
+   * modes keep command output visible.
    */
   public static boolean shouldSuppressOutput(
       LFGeneratorContext context, MessageReporter messageReporter) {
-    return context.getMode() == LFGeneratorContext.Mode.STANDALONE
-        && (context.getArgs().quiet() || !messageReporter.isVerbose());
+    return context.getMode() == LFGeneratorContext.Mode.STANDALONE && !messageReporter.isVerbose();
   }
 
   /** Configure quiet/verbose mode from the current generator context. */

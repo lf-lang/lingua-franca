@@ -122,12 +122,6 @@ public class Lfc extends CliBase {
   private Boolean printStatistics;
 
   @Option(
-      names = {"-q", "--quiet"},
-      arity = "0",
-      description = "Suppress output of the target compiler and other commands")
-  private boolean quiet;
-
-  @Option(
       names = {"-v", "--verbose"},
       arity = "0",
       description =
@@ -395,7 +389,6 @@ public class Lfc extends CliBase {
         hierarchicalBin,
         getJsonObject(),
         lint,
-        quiet,
         getRtiUri(),
         List.of(
             new Argument<>(BuildTypeProperty.INSTANCE, getBuildType()),

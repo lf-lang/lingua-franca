@@ -455,7 +455,6 @@ public abstract class TestBase extends LfInjectedTestBase {
         true, // To avoid name clashes in the bin directory.
         null,
         false,
-        false,
         null,
         List.of());
   }

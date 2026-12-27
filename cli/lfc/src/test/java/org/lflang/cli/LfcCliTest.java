@@ -26,6 +26,7 @@ package org.lflang.cli;
 
 import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.equalTo;
+import static org.hamcrest.CoreMatchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.lflang.cli.TestUtils.TempDirBuilder.dirBuilder;
 import static org.lflang.cli.TestUtils.TempDirChecker.dirChecker;
@@ -87,7 +88,6 @@ public class LfcCliTest {
               "lint": true,
               "no-compile": true,
               "print-statistics": true,
-              "quiet": true,
               "rti": "path/to/rti",
               "runtime-version": "rs",
               "scheduler": "GEDF_NP",
@@ -108,6 +108,7 @@ public class LfcCliTest {
               result.checkStdOut(containsString("lfc"));
               result.checkStdOut(containsString("-v, --verbose"));
               result.checkStdOut(containsString("Print verbose compiler messages"));
+              result.checkStdOut(not(containsString("--quiet")));
             });
   }
 
@@ -294,7 +295,6 @@ public class LfcCliTest {
               assertEquals(true, genArgs.clean());
               assertEquals("src", Path.of(genArgs.externalRuntimeUri()).getFileName().toString());
               assertEquals(true, genArgs.lint());
-              assertEquals(true, genArgs.quiet());
               assertEquals(
                   Path.of("path", "to", "rti"),
                   Path.of(new File("").getAbsolutePath()).relativize(Paths.get(genArgs.rti())));
@@ -349,7 +349,6 @@ public class LfcCliTest {
       "--lint",
       "--no-compile",
       "--print-statistics",
-      "--quiet",
       "--rti",
       "path/to/rti",
       "--runtime-version",
