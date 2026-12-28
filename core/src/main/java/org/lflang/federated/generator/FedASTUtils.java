@@ -428,9 +428,21 @@ public class FedASTUtils {
    * absent immediately.
    */
   private static boolean isInZeroDelayCycle(FedConnectionInstance connection) {
-    return connection.srcFederate.isInZeroDelayCycle()
-        && connection.dstFederate.isInZeroDelayCycle()
-        && isZeroDelayLogical(connection);
+    if (!isZeroDelayLogical(connection)) return false;
+    var visited = new HashSet<FederateInstance>();
+    var pending = new LinkedList<FederateInstance>();
+    pending.add(connection.dstFederate);
+    while (!pending.isEmpty()) {
+      var current = pending.removeFirst();
+      if (current == connection.srcFederate) return true;
+      if (!visited.add(current)) continue;
+      for (var edge : current.connections) {
+        if (edge.srcFederate == current && isZeroDelayLogical(edge)) {
+          pending.add(edge.dstFederate);
+        }
+      }
+    }
+    return false;
   }
 
   /**
