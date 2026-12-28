@@ -85,7 +85,7 @@ federated reactor {
   planner = new Planner()
   @maxwait(0)
   control = new Control()
-  control.p -> planner.s  # absent_after defaults to forever because of ZDC
+  control.p -> planner.s
   @absent_after(forever)
   planner.e -> control.e
 }
