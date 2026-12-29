@@ -1,8 +1,8 @@
 /**
- * Modal Reactor Test. A periodic timer must restart on self-reset even when its
- * next event was rejected by the timeout. With timeout 1 sec and tick(0, 700 msec),
- * the tick at 700 ms cannot enqueue a successor at 1400 ms. A self-reset at 800 ms
- * must still restart the timer so that it fires again at 800 ms.
+ * Modal Reactor Test. A periodic timer must restart on self-reset even when its next event was
+ * rejected by the timeout. With timeout 1 sec and tick(0, 700 msec), the tick at 700 ms cannot
+ * enqueue a successor at 1400 ms. A self-reset at 800 ms must still restart the timer so that it
+ * fires again at 800 ms.
  */
 target C {
   timeout: 1 sec,
@@ -16,7 +16,6 @@ main reactor {
 
   initial mode A {
     timer tick(0, 700 msec)
-
     reaction(tick) {=
       long long elapsed = lf_time_logical_elapsed() / MSEC(1);
       self->ticks++;

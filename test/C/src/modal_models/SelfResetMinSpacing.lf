@@ -1,9 +1,8 @@
 /**
- * Modal Reactor Test. After a self-reset, a canceled action with min spacing 0
- * must not constrain a new schedule. The pending events at 1000 ms are discarded
- * at 400 ms, and the reset reactions schedule the same actions with delay 0.
- * Those new events must fire at 400 ms under both the default defer policy and
- * the drop policy.
+ * Modal Reactor Test. After a self-reset, a canceled action with min spacing 0 must not constrain a
+ * new schedule. The pending events at 1000 ms are discarded at 400 ms, and the reset reactions
+ * schedule the same actions with delay 0. Those new events must fire at 400 ms under both the
+ * default defer policy and the drop policy.
  */
 target C {
   timeout: 2 sec,
@@ -19,7 +18,6 @@ main reactor {
   initial mode A {
     logical action defer_a(0, 0)
     logical action drop_a(0, 0, "drop")
-
     reaction(startup) -> defer_a, drop_a {=
       lf_schedule(defer_a, MSEC(1000));
       lf_schedule(drop_a, MSEC(1000));
