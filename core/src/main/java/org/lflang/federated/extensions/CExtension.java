@@ -800,11 +800,16 @@ public class CExtension implements FedTargetExtension {
     }
 
     // Set indicator variables that specify whether the federate has
-    // upstream logical connections.
+    // upstream or downstream logical connections routed through the RTI.
+    // These flags are used for centralized coordination. `sendsTo` is also
+    // populated for decentralized coordination so cycle detection can run,
+    // but that must not set `has_downstream`.
     if (!federate.dependsOn.isEmpty()) {
       code.pr("_fed.has_upstream  = true;");
     }
-    if (!federate.sendsTo.isEmpty()) {
+    if (!federate.sendsTo.isEmpty()
+        && federate.targetConfig.get(CoordinationProperty.INSTANCE)
+            != CoordinationMode.DECENTRALIZED) {
       code.pr("_fed.has_downstream = true;");
     }
     // Set global variable identifying the federate.

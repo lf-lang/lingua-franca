@@ -1,0 +1,66 @@
+/**
+ * Test that idle federates in a zero-delay cycle forward absent notifications under decentralized
+ * coordination.
+ *
+ * The driver sends a request only on every other tick, and it waits indefinitely at every tick
+ * (`absent_after(forever)`) to learn whether there is a reply. The two relays have no timers or
+ * other local events. Hence, on ticks with no request, each relay has to advance to the tag of the
+ * absent message that it receives and then send its own absent message downstream. If either relay
+ * fails to do that, this program locks up at the first tick with no request.
+ */
+target C {
+  timeout: 50 ms,
+  coordination: decentralized
+}
+
+reactor Driver {
+  input reply: int
+  output request: int
+  timer t(0, 10 ms)
+  state count: int = 0
+
+  reaction(t) -> request {=
+    if (self->count % 2 == 0) {
+      lf_set(request, self->count);
+    }
+  =}
+
+  reaction(t, reply) {=
+    bool expected = (self->count % 2 == 0);
+    if (reply->is_present != expected) {
+      lf_print_error_and_exit("At tick %d, expected reply to be %s.", self->count, expected ? "present" : "absent");
+    }
+    if (reply->is_present && reply->value != self->count) {
+      lf_print_error_and_exit("At tick %d, received reply %d.", self->count, reply->value);
+    }
+    lf_print("Tick %d: reply is %s.", self->count, reply->is_present ? "present" : "absent");
+    self->count++;
+  =}
+
+  reaction(shutdown) {=
+    if (self->count != 6) {
+      lf_print_error_and_exit("Expected 6 ticks, but got %d.", self->count);
+    }
+  =}
+}
+
+reactor Relay {
+  input in: int
+  output out: int
+
+  reaction(in) -> out {=
+    lf_set(out, in->value);
+  =}
+}
+
+federated reactor {
+  @maxwait(0)
+  driver = new Driver()
+  relay1 = new Relay()
+  relay2 = new Relay()
+
+  driver.request -> relay1.in
+  relay1.out -> relay2.in
+  @absent_after(forever)
+  relay2.out -> driver.reply
+}
