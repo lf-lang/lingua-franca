@@ -1,0 +1,68 @@
+/**
+ * Modal Reactor Test. After a self-reset, a canceled action with min spacing 0
+ * must not constrain a new schedule. The pending events at 1000 ms are discarded
+ * at 400 ms, and the reset reactions schedule the same actions with delay 0.
+ * Those new events must fire at 400 ms under both the default defer policy and
+ * the drop policy.
+ */
+target C {
+  timeout: 2 sec,
+  fast: true,
+  single-threaded: true
+}
+
+main reactor {
+  timer kick(400 msec)
+  state saw_defer: bool = false
+  state saw_drop: bool = false
+
+  initial mode A {
+    logical action defer_a(0, 0)
+    logical action drop_a(0, 0, "drop")
+
+    reaction(startup) -> defer_a, drop_a {=
+      lf_schedule(defer_a, MSEC(1000));
+      lf_schedule(drop_a, MSEC(1000));
+    =}
+
+    reaction(kick) -> reset(A) {=
+      lf_set_mode(A);
+    =}
+
+    reaction(reset) -> defer_a, drop_a {=
+      lf_schedule(defer_a, 0);
+      lf_schedule(drop_a, 0);
+    =}
+
+    reaction(defer_a) {=
+      long long elapsed = lf_time_logical_elapsed() / MSEC(1);
+      if (elapsed != 400LL) {
+        lf_print_error_and_exit("defer policy: action fired at %lld ms, expected 400 ms", elapsed);
+      }
+      if (self->saw_defer) {
+        lf_print_error_and_exit("defer policy: action fired more than once");
+      }
+      self->saw_defer = true;
+    =}
+
+    reaction(drop_a) {=
+      long long elapsed = lf_time_logical_elapsed() / MSEC(1);
+      if (elapsed != 400LL) {
+        lf_print_error_and_exit("drop policy: action fired at %lld ms, expected 400 ms", elapsed);
+      }
+      if (self->saw_drop) {
+        lf_print_error_and_exit("drop policy: action fired more than once");
+      }
+      self->saw_drop = true;
+    =}
+  }
+
+  reaction(shutdown) {=
+    if (!self->saw_defer) {
+      lf_print_error_and_exit("defer policy: action never fired");
+    }
+    if (!self->saw_drop) {
+      lf_print_error_and_exit("drop policy: action never fired");
+    }
+  =}
+}
