@@ -168,6 +168,14 @@ public class TSExtension implements FedTargetExtension {
       MessageReporter messageReporter) {
     var minOutputDelay = getMinOutputDelay(federate, messageReporter);
     var upstreamConnectionDelays = getUpstreamConnectionDelays(federate);
+    // `sendsTo` is populated for decentralized coordination so cycle detection can
+    // run, but the TS federate config reports RTI-routed neighbors only.
+    var sendsToIds =
+        federate.targetConfig.get(CoordinationProperty.INSTANCE) != CoordinationMode.DECENTRALIZED
+            ? federate.sendsTo.keySet().stream()
+                .map(e -> String.valueOf(e.id))
+                .collect(Collectors.joining(","))
+            : "";
     return """
            const defaultFederateConfig: __FederateConfig = {
                dependsOn: [%s],
@@ -197,9 +205,7 @@ public class TSExtension implements FedTargetExtension {
                 .collect(Collectors.joining(",", "\"", "\"")),
             rtiConfig.getHost(),
             rtiConfig.getPort(),
-            federate.sendsTo.keySet().stream()
-                .map(e -> String.valueOf(e.id))
-                .collect(Collectors.joining(",")),
+            sendsToIds,
             String.join(",", upstreamConnectionDelays));
   }
 

@@ -657,21 +657,24 @@ public class FedGenerator {
                       dstFederate,
                       FedUtils.getSerializer(srcRange.connection, srcFederate, dstFederate));
 
-              // Create the maps that specify the delays (or absence of delays)
-              // on non-physical connections (for centralized coordination only).
-              if (!connection.getDefinition().isPhysical()
-                  && targetConfig.get(CoordinationProperty.INSTANCE)
-                      != CoordinationMode.DECENTRALIZED) {
-                // Map the delays on connections between federates.
-                Set<Expression> dependsOnDelays =
-                    connection.dstFederate.dependsOn.computeIfAbsent(
-                        connection.srcFederate, k -> new LinkedHashSet<>());
-                // Put the delay on the cache.
-                if (connection.getDefinition().getDelay() != null) {
-                  dependsOnDelays.add(connection.getDefinition().getDelay());
-                } else {
-                  // To indicate that at least one connection has no delay, add a null entry.
-                  dependsOnDelays.add(null);
+              // Record delays on non-physical connections. `sendsTo` is populated for
+              // every coordination mode so zero-delay cycle detection can walk the
+              // graph. `dependsOn` remains centralized-only because it drives RTI
+              // neighbor-structure and NET/TAG signaling.
+              if (!connection.getDefinition().isPhysical()) {
+                if (targetConfig.get(CoordinationProperty.INSTANCE)
+                    != CoordinationMode.DECENTRALIZED) {
+                  // Map the delays on connections between federates.
+                  Set<Expression> dependsOnDelays =
+                      connection.dstFederate.dependsOn.computeIfAbsent(
+                          connection.srcFederate, k -> new LinkedHashSet<>());
+                  // Put the delay on the cache.
+                  if (connection.getDefinition().getDelay() != null) {
+                    dependsOnDelays.add(connection.getDefinition().getDelay());
+                  } else {
+                    // To indicate that at least one connection has no delay, add a null entry.
+                    dependsOnDelays.add(null);
+                  }
                 }
                 // Map the connections between federates.
                 Set<Expression> sendsToDelays =

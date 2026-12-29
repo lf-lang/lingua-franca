@@ -2,7 +2,7 @@ target C {
   coordination: decentralized  // logging: debug
 }
 
-reactor Ping(count: size_t = 10, STA: time = 0) {
+reactor Ping(count: size_t = 10) {
   input receive: size_t
   input start: bool
   output send: size_t
@@ -23,7 +23,7 @@ reactor Ping(count: size_t = 10, STA: time = 0) {
         self->pingsLeft = self->count;
         lf_set(finished, true);
     }
-  =} STAA(forever) {=  =}
+  =}
 }
 
 reactor Pong(expected: size_t = 10) {
@@ -35,7 +35,7 @@ reactor Pong(expected: size_t = 10) {
     lf_print("**************************** Pong received and sent");
     self->count++;
     lf_set(send, receive->value);
-  =} STAA(1 hour) {=  =}
+  =}
 
   reaction(shutdown) {=
     if (self->count != self->expected) {
@@ -48,7 +48,7 @@ reactor Pong(expected: size_t = 10) {
   =}
 }
 
-reactor Start(STA: time = 0) {
+reactor Start {
   input finish: bool
   output start: bool
 
@@ -64,11 +64,13 @@ reactor Start(STA: time = 0) {
 
 federated reactor(numIterations: size_t = 12, count: size_t = 10) {
   start = new Start()
+  @maxwait(0)
   ping = new Ping(count=count)
   pong = new Pong(expected=count)
 
   start.start -> ping.start
   ping.finished -> start.finish
   ping.send -> pong.receive
+  @absent_after(forever)
   pong.send -> ping.receive
 }
