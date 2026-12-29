@@ -3,6 +3,7 @@ package org.lflang.federated.generator;
 import static org.lflang.generator.docker.DockerGenerator.dockerGeneratorFactory;
 import static org.lflang.target.property.type.PlatformType.Platform.supportsFederated;
 
+import com.google.inject.Inject;
 import com.google.inject.Injector;
 import java.io.IOException;
 import java.net.URI;
@@ -29,7 +30,6 @@ import org.eclipse.xtext.resource.XtextResourceSet;
 import org.eclipse.xtext.util.RuntimeIOException;
 import org.lflang.AttributeUtils;
 import org.lflang.FileConfig;
-import org.lflang.LFStandaloneSetup;
 import org.lflang.MessageReporter;
 import org.lflang.ast.ASTUtils;
 import org.lflang.federated.launcher.FedLauncherGenerator;
@@ -85,6 +85,9 @@ public class FedGenerator {
 
   /** */
   private final MessageReporter messageReporter;
+
+  /** The injector of the LFGenerator that created this generator. */
+  @Inject private Injector injector;
 
   /** A list of federate instances. */
   private final List<FederateInstance> federates = new ArrayList<>();
@@ -451,12 +454,10 @@ public class FedGenerator {
       Map<Path, CodeMap> lf2lfCodeMapMap,
       Consumer<List<SubContext>> finalizer) {
 
-    // FIXME: Use the appropriate resource set instead of always using standalone
-    Injector inj = new LFStandaloneSetup().createInjectorAndDoEMFRegistration();
-    XtextResourceSet rs = inj.getInstance(XtextResourceSet.class);
+    XtextResourceSet rs = injector.getInstance(XtextResourceSet.class);
     rs.addLoadOption(XtextResource.OPTION_RESOLVE_ALL, Boolean.TRUE);
     // define output path here
-    JavaIoFileSystemAccess fsa = inj.getInstance(JavaIoFileSystemAccess.class);
+    JavaIoFileSystemAccess fsa = injector.getInstance(JavaIoFileSystemAccess.class);
     fsa.setOutputPath("DEFAULT_OUTPUT", fileConfig.getSrcGenPath().toString());
 
     var numOfCompileThreads = 1;
@@ -521,7 +522,7 @@ public class FedGenerator {
                   }
                 };
 
-            inj.getInstance(LFGenerator.class).doGenerate(res, fsa, subContext);
+            injector.getInstance(LFGenerator.class).doGenerate(res, fsa, subContext);
             codeMapMap.putAll(subContext.getResult().getCodeMaps());
             subContexts.add(subContext);
           });
