@@ -47,7 +47,7 @@ public abstract class MessageReporterBase implements MessageReporter {
 
       @Override
       public void verbose(String message) {
-        if (verbose) {
+        if (isVerbose()) {
           report(DiagnosticSeverity.Information, message);
         }
       }
