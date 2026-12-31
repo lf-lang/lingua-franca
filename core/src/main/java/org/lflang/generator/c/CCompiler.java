@@ -81,6 +81,7 @@ public class CCompiler {
    */
   public boolean runCCompiler(GeneratorBase generator, LFGeneratorContext context)
       throws IOException {
+    commandFactory.configureFor(context);
     // Set the build directory to be "build"
     Path buildPath = fileConfig.getSrcGenPath().resolve("build");
     // Remove the previous build directory if it exists to
@@ -90,7 +91,7 @@ public class CCompiler {
     // has previously occurred. Deleting the build directory
     // if no prior errors have occurred can prolong the compilation
     // substantially. See #1416 for discussion.
-    FileUtil.deleteDirectory(buildPath);
+    FileUtil.deleteDirectory(buildPath, messageReporter);
     // Make sure the build directory exists
     Files.createDirectories(buildPath);
 
@@ -145,6 +146,15 @@ public class CCompiler {
           && context.getMode() != LFGeneratorContext.Mode.STANDALONE
           && !outputContainsKnownCMakeErrors(build.getErrors())) {
         generator.reportCommandErrors(build.getErrors());
+      }
+
+      // Command output is quiet in standalone mode unless -v is given.
+      // Compiler warnings still need to be visible.
+      if (makeReturnCode == 0
+          && build.getErrors().length() > 0
+          && GeneratorCommandFactory.shouldSuppressOutput(context, messageReporter)
+          && !outputContainsKnownCMakeErrors(build.getErrors())) {
+        System.err.print(build.getErrors());
       }
 
       if (makeReturnCode == 0 && build.getErrors().length() == 0) {

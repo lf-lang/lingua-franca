@@ -26,6 +26,7 @@ package org.lflang.cli;
 
 import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.equalTo;
+import static org.hamcrest.CoreMatchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.lflang.cli.TestUtils.TempDirBuilder.dirBuilder;
 import static org.lflang.cli.TestUtils.TempDirChecker.dirChecker;
@@ -34,10 +35,8 @@ import static org.lflang.cli.TestUtils.isRegularFile;
 
 import com.google.gson.JsonParser;
 import com.google.inject.Injector;
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.lflang.LocalStrings;
@@ -81,14 +80,12 @@ public class LfcCliTest {
               "build-type": "Release",
               "clean": true,
               "compiler": "gcc",
-              "external-runtime-path": "src",
+              "runtime-path": "src",
               "federated": true,
               "logging": "info",
               "lint": true,
               "no-compile": true,
               "print-statistics": true,
-              "quiet": true,
-              "rti": "path/to/rti",
               "runtime-version": "rs",
               "scheduler": "GEDF_NP",
               "single-threaded": true
@@ -106,6 +103,15 @@ public class LfcCliTest {
               result.checkNoErrorOutput();
               result.checkStdOut(containsString("Usage:"));
               result.checkStdOut(containsString("lfc"));
+              result.checkStdOut(containsString("-b, --build-type"));
+              result.checkStdOut(containsString("-C, --compiler"));
+              result.checkStdOut(containsString("-r, --runtime-path"));
+              result.checkStdOut(containsString("-v, --verbose"));
+              result.checkStdOut(not(containsString("--external-runtime-path")));
+              result.checkStdOut(not(containsString("--external-runtime-version")));
+              result.checkStdOut(containsString("Print verbose compiler messages"));
+              result.checkStdOut(not(containsString("--quiet")));
+              result.checkStdOut(not(containsString("--rti")));
             });
   }
 
@@ -208,15 +214,6 @@ public class LfcCliTest {
               result.checkFailed();
             });
 
-    // Invalid RTI path.
-    fixture
-        .run(tempDir, "--rti", "unknown/rti/path", "src/File.lf")
-        .verify(
-            result -> {
-              result.checkStdErr(containsString("Invalid RTI path."));
-              result.checkFailed();
-            });
-
     // Invalid scheduler.
     fixture
         .run(tempDir, "--scheduler", "unknown-scheduler", "src/File.lf")
@@ -238,6 +235,19 @@ public class LfcCliTest {
   }
 
   @Test
+  public void testVerboseArg(@TempDir Path tempDir) throws IOException {
+    dirBuilder(tempDir).file("src/File.lf", LF_PYTHON_FILE);
+
+    lfcTester
+        .run(tempDir, "-v", "src/File.lf", "--no-compile")
+        .verify(CliToolTestFixture.ExecutionResult::checkOk);
+
+    lfcTester
+        .run(tempDir, "--verbose", "src/File.lf", "--no-compile")
+        .verify(CliToolTestFixture.ExecutionResult::checkOk);
+  }
+
+  @Test
   public void testGenInSrcDir(@TempDir Path tempDir) throws IOException {
     dirBuilder(tempDir).file("src/File.lf", LF_PYTHON_FILE);
 
@@ -246,10 +256,46 @@ public class LfcCliTest {
         .verify(
             result -> {
               result.checkOk();
+              result.checkNoErrorOutput();
+              result.checkStdOut(
+                  containsString("Code generated into src-gen/File but not compiled."));
               dirChecker(tempDir)
                   .check("src-gen", isDirectory())
                   .check("bin", isDirectory())
                   .check("src-gen/File/File.py", isRegularFile());
+            });
+  }
+
+  @Test
+  public void testFederatedOutputPath(@TempDir Path tempDir) throws IOException {
+    dirBuilder(tempDir)
+        .file(
+            "src/File.lf",
+            """
+            target C
+            reactor R {
+              reaction(startup) {==}
+            }
+            federated reactor {
+              r1 = new R()
+              r2 = new R()
+            }
+            """)
+        .mkdirs("out");
+
+    lfcTester
+        .run(tempDir, "src/File.lf", "--no-compile", "--output-path", "out")
+        .verify(
+            result -> {
+              result.checkOk();
+              result.checkNoErrorOutput();
+              result.checkStdOut(
+                  containsString("Code generated into out/fed-gen/File/src-gen but not compiled."));
+              dirChecker(tempDir)
+                  .check("out/fed-gen/File/src/federate__r1.lf", isRegularFile())
+                  .check("out/fed-gen/File/src-gen/federate__r1", isDirectory())
+                  .check("out/fed-gen/File/src-gen/federate__r2", isDirectory())
+                  .check("fed-gen", not(isDirectory()));
             });
   }
 
@@ -276,10 +322,6 @@ public class LfcCliTest {
               assertEquals(true, genArgs.clean());
               assertEquals("src", Path.of(genArgs.externalRuntimeUri()).getFileName().toString());
               assertEquals(true, genArgs.lint());
-              assertEquals(true, genArgs.quiet());
-              assertEquals(
-                  Path.of("path", "to", "rti"),
-                  Path.of(new File("").getAbsolutePath()).relativize(Paths.get(genArgs.rti())));
             });
   }
 
@@ -312,7 +354,37 @@ public class LfcCliTest {
   public void testGeneratorArgs(@TempDir Path tempDir) throws IOException {
     TempDirBuilder dir = dirBuilder(tempDir);
     dir.file("src/File.lf", LF_PYTHON_FILE);
-    dir.mkdirs("path//to/rti");
+
+    String[] args = {
+      "src/File.lf",
+      "--output-path",
+      "src",
+      "--build-type",
+      "Release",
+      "--clean",
+      "--compiler",
+      "gcc",
+      "--runtime-path",
+      "src",
+      "--federated",
+      "--logging",
+      "info",
+      "--lint",
+      "--no-compile",
+      "--print-statistics",
+      "--runtime-version",
+      "rs",
+      "--scheduler",
+      "GEDF_NP",
+      "--single-threaded"
+    };
+    verifyGeneratorArgs(tempDir, args);
+  }
+
+  @Test
+  public void testLegacyRuntimeOptionNames(@TempDir Path tempDir) throws IOException {
+    TempDirBuilder dir = dirBuilder(tempDir);
+    dir.file("src/File.lf", LF_PYTHON_FILE);
 
     String[] args = {
       "src/File.lf",
@@ -331,10 +403,7 @@ public class LfcCliTest {
       "--lint",
       "--no-compile",
       "--print-statistics",
-      "--quiet",
-      "--rti",
-      "path/to/rti",
-      "--runtime-version",
+      "--external-runtime-version",
       "rs",
       "--scheduler",
       "GEDF_NP",
@@ -347,7 +416,6 @@ public class LfcCliTest {
   public void testGeneratorArgsJsonString(@TempDir Path tempDir) throws IOException {
     TempDirBuilder dir = dirBuilder(tempDir);
     dir.file("src/File.lf", LF_PYTHON_FILE);
-    dir.mkdirs("path/to/rti");
 
     String[] args = {"--json", JSON_STRING};
     verifyJsonGeneratorArgs(tempDir, args);
@@ -358,7 +426,6 @@ public class LfcCliTest {
     TempDirBuilder dir = dirBuilder(tempDir);
     dir.file("src/File.lf", LF_PYTHON_FILE);
     dir.file("src/test.json", JSON_STRING);
-    dir.mkdirs("path/to/rti");
 
     String[] args = {"--json-file", "src/test.json"};
     verifyJsonGeneratorArgs(tempDir, args);

@@ -176,12 +176,8 @@ public abstract class GeneratorBase extends AbstractLFValidator {
     // Markers mark problems in the Eclipse IDE when running in integrated mode.
     messageReporter.clearHistory();
 
-    // Configure the command factory
-    commandFactory.setVerbose();
-    if (Objects.equal(context.getMode(), LFGeneratorContext.Mode.STANDALONE)
-        && context.getArgs().quiet()) {
-      commandFactory.setQuiet();
-    }
+    // Configure the command factory. Standalone builds print command output only with -v.
+    commandFactory.configureFor(context);
 
     // If "-c" or "--clean" is specified, delete any existing generated directories.
     cleanIfNeeded(context);
@@ -582,7 +578,7 @@ public abstract class GeneratorBase extends AbstractLFValidator {
   protected void cleanIfNeeded(LFGeneratorContext context) {
     if (context.isCleanRequested()) {
       try {
-        context.getFileConfig().doClean();
+        context.getFileConfig().doClean(messageReporter);
       } catch (IOException e) {
         System.err.println("WARNING: IO Error during clean");
       }
@@ -683,12 +679,12 @@ public abstract class GeneratorBase extends AbstractLFValidator {
   public void printInfo(LFGeneratorContext context) {
     messageReporter
         .nowhere()
-        .info("Generating code for: " + context.getFileConfig().resource.getURI().toString());
-    messageReporter.nowhere().info("Generation mode: " + context.getMode());
+        .verbose("Generating code for: " + context.getFileConfig().resource.getURI().toString());
+    messageReporter.nowhere().verbose("Generation mode: " + context.getMode());
     messageReporter
         .nowhere()
-        .info("Generating sources into: " + context.getFileConfig().getSrcGenPath());
-    messageReporter.nowhere().info(context.getTargetConfig().settings());
+        .info("Generating source code into: " + context.getFileConfig().getSrcGenPath());
+    messageReporter.nowhere().verbose(context.getTargetConfig().settings());
   }
 
   /** Return the Targets enum for the current target */

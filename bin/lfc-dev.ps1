@@ -17,4 +17,15 @@ $buildArgs = @("--quiet", "-p", "${base}", ":cli:lfc:installDist")
 if ($LASTEXITCODE -ne 0) {
     & "${gradlew}" @buildArgs
 }
-& "${base}/cli/lfc/build/install/lfc/bin/lfc" @args
+$lfc = "${base}/cli/lfc/build/install/lfc/bin/lfc"
+foreach ($arg in $args) {
+    if ($arg -eq "--") {
+        break
+    }
+    if ($arg -eq "-h" -or $arg -eq "--help" -or $arg -match '^-[^-]*h') {
+        Write-Output "Usage: lfc-dev [options] FILES..."
+        Write-Output "    where [options] are those accepted by ``lfc``:"
+        break
+    }
+}
+& $lfc @args

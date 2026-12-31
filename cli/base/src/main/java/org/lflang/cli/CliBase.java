@@ -57,13 +57,19 @@ public abstract class CliBase implements Runnable {
         description = "Paths to one or more Lingua Franca programs.")
     protected List<Path> files;
 
-    @Option(names = "--json", description = "JSON object containing CLI arguments.")
+    @Option(
+        names = {"-j", "--json"},
+        description = "JSON object containing CLI arguments.")
     String jsonString;
 
-    @Option(names = "--json-file", description = "JSON file containing CLI arguments.")
-    Path jsonFile;
+    @Option(
+        names = {"-J", "--json-file"},
+        description = "JSON file containing CLI arguments.")
+    Path file;
 
-    @Option(names = "--stdin", description = "Read paths to Lingua Franca programs from stdin.")
+    @Option(
+        names = {"-i", "--stdin"},
+        description = "Read paths to Lingua Franca programs from stdin.")
     private boolean stdin;
   }
 
@@ -74,7 +80,7 @@ public abstract class CliBase implements Runnable {
       names = {"-o", "--output-path"},
       defaultValue = "",
       description = "Specify the root output directory.")
-  private Path outputPath;
+  private Path path;
 
   /** Used to collect all errors that happen during validation/generation. */
   @Inject protected IssueCollector issueCollector;
@@ -159,7 +165,7 @@ public abstract class CliBase implements Runnable {
       }
       if (line == null) return List.of();
       return List.of(Path.of(line));
-    } else if (topLevelArg.jsonFile != null || topLevelArg.jsonString != null) {
+    } else if (topLevelArg.file != null || topLevelArg.jsonString != null) {
       paths = new ArrayList<>();
       var filesObj = getJsonObject().get("src");
       if (filesObj != null) {
@@ -196,11 +202,11 @@ public abstract class CliBase implements Runnable {
     }
     var jsonString = topLevelArg.jsonString;
     // If args are given in a json file, store its contents in jsonString.
-    if (topLevelArg.jsonFile != null) {
+    if (topLevelArg.file != null) {
       try {
-        jsonString = new String(Files.readAllBytes(io.getWd().resolve(topLevelArg.jsonFile)));
+        jsonString = new String(Files.readAllBytes(io.getWd().resolve(topLevelArg.file)));
       } catch (IOException e) {
-        reporter.printFatalErrorAndExit("No such file: " + topLevelArg.jsonFile);
+        reporter.printFatalErrorAndExit("No such file: " + topLevelArg.file);
       }
     }
     if (jsonString != null) {
@@ -224,22 +230,22 @@ public abstract class CliBase implements Runnable {
    */
   protected Path getOutputRoot() {
     Path root = null;
-    Path path = null;
+    Path outpath = null;
 
-    if (!outputPath.toString().isEmpty()) {
-      path = outputPath;
+    if (!path.toString().isEmpty()) {
+      outpath = path;
     } else {
       var json = getJsonObject();
       if (json != null) {
         var obj = json.get("out");
         if (obj != null) {
-          path = Path.of(obj.getAsString());
+          outpath = Path.of(obj.getAsString());
         }
       }
     }
 
-    if (path != null) {
-      root = io.getWd().resolve(path).normalize();
+    if (outpath != null) {
+      root = io.getWd().resolve(outpath).normalize();
       if (!Files.exists(root)) {
         reporter.printFatalErrorAndExit(root + ": Output location does not exist.");
       }

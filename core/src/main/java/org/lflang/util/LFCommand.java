@@ -142,9 +142,10 @@ public class LFCommand {
     assert !didRun;
     didRun = true;
 
-    // FIXME remove system out
-    System.out.println("--- Current working directory: " + processBuilder.directory().toString());
-    System.out.println("--- Executing command: " + String.join(" ", processBuilder.command()));
+    if (!quiet) {
+      System.out.println("--- Current working directory: " + processBuilder.directory().toString());
+      System.out.println("--- Executing command: " + String.join(" ", processBuilder.command()));
+    }
 
     final Process process = startProcess();
     if (process == null) return -1;
@@ -159,6 +160,10 @@ public class LFCommand {
       poller.awaitTermination(READ_TIMEOUT_MILLISECONDS, TimeUnit.MILLISECONDS);
       // Finish collecting any remaining data
       poll(process, cancelIndicator);
+      // If output was suppressed, still show it when the command failed.
+      if (quiet && returnCode != 0) {
+        printCapturedOutput();
+      }
       return returnCode;
     } catch (InterruptedException e) {
       e.printStackTrace();
@@ -203,6 +208,22 @@ public class LFCommand {
   public void replaceEnvironmentVariable(String variableName, String value) {
     processBuilder.environment().remove(variableName);
     processBuilder.environment().put(variableName, value);
+  }
+
+  /** Print any captured stdout and stderr. Used when a quiet command fails. */
+  private void printCapturedOutput() {
+    try {
+      if (output.size() > 0) {
+        output.writeTo(System.out);
+        System.out.flush();
+      }
+      if (errors.size() > 0) {
+        errors.writeTo(System.err);
+        System.err.flush();
+      }
+    } catch (IOException e) {
+      e.printStackTrace();
+    }
   }
 
   /** Require this to be quiet, overriding the verbosity specified at construction time. */

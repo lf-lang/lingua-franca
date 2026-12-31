@@ -150,7 +150,7 @@ class TSGenerator(
             if (targetConfig.get(ProtobufsProperty.INSTANCE).size != 0) {
                 protoc()
             } else {
-                println("No .proto files have been imported. Skipping protocol buffer compilation.")
+                messageReporter.nowhere().verbose("No .proto files have been imported. Skipping protocol buffer compilation.")
             }
             val parsingContext = SubContext(context, COLLECTED_DEPENDENCIES_PERCENT_PROGRESS, 100)
             val validator = TSValidator(fileConfig, messageReporter, codeMaps)
@@ -217,7 +217,7 @@ class TSGenerator(
     private fun clean(context: LFGeneratorContext) {
         // Dirty shortcut for integrated mode: Delete nothing, saving the node_modules directory to avoid re-running pnpm.
         if (context.mode != LFGeneratorContext.Mode.LSP_MEDIUM) FileUtil.deleteDirectory(
-            fileConfig.srcGenPath
+            fileConfig.srcGenPath, context.errorReporter
         )
     }
 
@@ -230,9 +230,9 @@ class TSGenerator(
         for (configFile in CONFIG_FILES) {
             val override = FileUtil.findAndCopyFile(configFile, fileConfig.srcGenPath, fileConfig);
             if (override != null) {
-                messageReporter.nowhere().info("Using user-provided '" + override + "'");
+                messageReporter.nowhere().verbose("Using user-provided '" + override + "'");
             } else {
-                System.out.println("Using default '" + configFile + "'");
+                messageReporter.nowhere().verbose("Using default '" + configFile + "'");
             }
         }
     }

@@ -43,6 +43,26 @@ public class GeneratorCommandFactory {
   }
 
   /**
+   * Return whether command output should be suppressed for this context.
+   *
+   * <p>In standalone mode, command output is shown only when verbose reporting is enabled. Other
+   * modes keep command output visible.
+   */
+  public static boolean shouldSuppressOutput(
+      LFGeneratorContext context, MessageReporter messageReporter) {
+    return context.getMode() == LFGeneratorContext.Mode.STANDALONE && !messageReporter.isVerbose();
+  }
+
+  /** Configure quiet/verbose mode from the current generator context. */
+  public void configureFor(LFGeneratorContext context) {
+    if (shouldSuppressOutput(context, messageReporter)) {
+      setQuiet();
+    } else {
+      setVerbose();
+    }
+  }
+
+  /**
    * Create a LFCommand instance from a given command and an argument list.
    *
    * <p>The command will be executed in the CWD and if the command cannot be found an error message

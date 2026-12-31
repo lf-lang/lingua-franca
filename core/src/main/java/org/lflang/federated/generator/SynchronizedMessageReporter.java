@@ -42,4 +42,15 @@ public class SynchronizedMessageReporter extends MessageReporterBase {
   public synchronized boolean getErrorsOccurred() {
     return parent.getErrorsOccurred();
   }
+
+  @Override
+  public synchronized void setVerbose(boolean verbose) {
+    super.setVerbose(verbose);
+    parent.setVerbose(verbose);
+  }
+
+  @Override
+  public synchronized boolean isVerbose() {
+    return parent.isVerbose();
+  }
 }

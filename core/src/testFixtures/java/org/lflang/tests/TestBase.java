@@ -430,7 +430,7 @@ public abstract class TestBase extends LfInjectedTestBase {
   private URI getExternalRuntimeUri() {
     var sysProps = System.getProperties();
     URI uri = null;
-    // Set the external-runtime-path property if it was specified.
+    // Set the runtime-path property if it was specified.
     if (sysProps.containsKey("runtime")) {
       var rt = sysProps.get("runtime").toString();
       if (!rt.isEmpty()) {
@@ -455,8 +455,6 @@ public abstract class TestBase extends LfInjectedTestBase {
         true, // To avoid name clashes in the bin directory.
         null,
         false,
-        false,
-        null,
         List.of());
   }
 

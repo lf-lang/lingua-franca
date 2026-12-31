@@ -273,7 +273,8 @@ class ReportingBackend(
 
     /**
      * Print a nicely formatted view of the region of code
-     * surrounding the given [issue].
+     * surrounding the given [issue]. Informational messages
+     * go to [Io.out]; warnings and errors go to [Io.err].
      */
     fun printIssue(issue: LfIssue) {
         val severity = issue.severity
@@ -281,7 +282,10 @@ class ReportingBackend(
 
         val header = severity.name.lowercase(Locale.ROOT)
 
-        var fullMessage: String = this.header + colors.severityColors(header, severity) + colors.bold(": " + issue.message)
+        val formattedMessage =
+            if (severity == Severity.INFO) ": " + issue.message
+            else colors.bold(": " + issue.message)
+        var fullMessage: String = this.header + colors.severityColors(header, severity) + formattedMessage
         val snippet: String? = filePath?.let { formatIssue(issue, filePath) }
 
         if (snippet == null) {
@@ -291,7 +295,8 @@ class ReportingBackend(
         } else {
             fullMessage += "\n" + snippet + "\n"
         }
-        io.err.println(fullMessage)
+        val out = if (severity == Severity.INFO) io.out else io.err
+        out.println(fullMessage)
     }
 
     private fun formatIssue(issue: LfIssue, path: Path): String? {
@@ -491,6 +496,7 @@ class AnsiColors(private val useAnsi: Boolean) {
         when (severity) {
             Severity.ERROR   -> redAndBold(message)
             Severity.WARNING -> yellowAndBold(message)
+            Severity.INFO    -> message
             else             -> bold(message)
         }
     }

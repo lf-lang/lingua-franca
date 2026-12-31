@@ -70,4 +70,14 @@ public class LineAdjustingMessageReporter implements MessageReporter {
   public boolean getErrorsOccurred() {
     return parent.getErrorsOccurred();
   }
+
+  @Override
+  public void setVerbose(boolean verbose) {
+    parent.setVerbose(verbose);
+  }
+
+  @Override
+  public boolean isVerbose() {
+    return parent.isVerbose();
+  }
 }

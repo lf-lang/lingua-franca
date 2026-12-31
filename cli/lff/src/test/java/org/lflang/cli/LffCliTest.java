@@ -232,7 +232,7 @@ reactor MACService {
 
     result.checkOk();
 
-    result.checkStdErr(containsString("Formatted src" + File.separator + "File.lf"));
+    result.checkStdOut(containsString("Formatted src" + File.separator + "File.lf"));
     dirChecker(tempDir).checkContentsOf("src/File.lf", equalTo(FILE_AFTER_REFORMAT));
   }
 

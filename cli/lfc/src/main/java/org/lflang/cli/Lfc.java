@@ -2,7 +2,6 @@ package org.lflang.cli;
 
 import com.google.inject.Inject;
 import java.net.URI;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import org.eclipse.emf.ecore.resource.Resource;
@@ -34,6 +33,7 @@ import org.lflang.target.property.type.LoggingType;
 import org.lflang.target.property.type.LoggingType.LogLevel;
 import org.lflang.target.property.type.SchedulerType;
 import org.lflang.target.property.type.SchedulerType.Scheduler;
+import org.lflang.util.FileUtil;
 import picocli.CommandLine.ArgGroup;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
@@ -62,8 +62,10 @@ public class Lfc extends CliBase {
    * Supported CLI options.
    */
 
-  @Option(names = "--build-type", description = "The build type to use.")
-  private String buildType;
+  @Option(
+      names = {"-b", "--build-type"},
+      description = "The build type (e.g. Debug, Release, ...).")
+  private String type;
 
   @Option(
       names = {"-c", "--clean"},
@@ -71,12 +73,17 @@ public class Lfc extends CliBase {
       description = "Clean before building.")
   private boolean clean;
 
-  @Option(names = "--compiler", description = "Target compiler to invoke.")
-  private String targetCompiler;
+  @Option(
+      names = {"-C", "--compiler"},
+      description = "Compiler for generated code.")
+  private String compiler;
 
   @Option(
-      names = "--external-runtime-path",
-      description = "Specify an external runtime library to be used by the" + " compiled binary.")
+      names = {"-r", "--runtime-path"},
+      description = "Runtime library to use instead of the default.")
+  private Path path;
+
+  @Option(names = "--external-runtime-path", hidden = true)
   private Path externalRuntimePath;
 
   @Option(
@@ -86,15 +93,15 @@ public class Lfc extends CliBase {
   private boolean federated;
 
   @Option(
-      names = {"--hierarchical-bin"},
+      names = {"-H", "--hierarchical-bin"},
       arity = "0",
-      description =
-          "Organize the generated binaries hierarchically, reflecting the structure of the source"
-              + " tree.")
+      description = "Binaries in subdirectories, matching src.")
   private boolean hierarchicalBin;
 
-  @Option(names = "--logging", description = "The logging level to use by the generated binary.")
-  private String logging;
+  @Option(
+      names = {"-L", "--logging"},
+      description = "The logging level to use by the generated binary.")
+  private String level;
 
   @Option(
       names = {"-l", "--lint"},
@@ -110,46 +117,45 @@ public class Lfc extends CliBase {
 
   @Option(
       names = {"--verify"},
+      hidden = true,
       arity = "0",
       description = "Run the generated verification models.")
   private Boolean verify;
 
   @Option(
-      names = {"--print-statistics"},
+      names = {"-p", "--print-statistics"},
+      hidden = true,
       arity = "0",
-      description = "Instruct the runtime to collect and print statistics.")
+      description = "Print statistics when the program runs (Cpp only).")
   private Boolean printStatistics;
 
   @Option(
-      names = {"-q", "--quiet"},
+      names = {"-v", "--verbose"},
       arity = "0",
-      description = "Suppress output of the target compiler and other commands")
-  private boolean quiet;
+      description = "Print verbose compiler messages.")
+  private boolean verbose;
 
   @Option(
-      names = {"-r", "--rti"},
-      description = "Specify the location of the RTI.")
-  private Path rti;
+      names = {"-R", "--runtime-version"},
+      description = "Version, branch, or tag of the runtime library.")
+  private String v;
 
-  @Option(
-      names = "--runtime-version",
-      description =
-          "Specify the version of the runtime library used for" + " compiling LF programs.")
-  private String runtimeVersion;
+  @Option(names = "--external-runtime-version", hidden = true)
+  private String externalRuntimeVersion;
 
   @Option(
       names = {"-s", "--scheduler"},
-      description = "Specify the runtime scheduler (if supported).")
-  private String scheduler;
+      description = "Specify the runtime scheduler (C, CCpp, Python).")
+  private String sched;
 
   @Option(
-      names = {"--tracing"},
+      names = {"-t", "--tracing"},
       arity = "0",
-      description = "Specify whether to enable run-time tracing (if supported).")
+      description = "Enable run-time tracing.")
   private Boolean tracing;
 
   @Option(
-      names = {"--no-source-mapping"},
+      names = {"-N", "--no-source-mapping"},
       arity = "0",
       description = "Do not map lines in generated code to LF sources.")
   private Boolean noSourceMapping;
@@ -157,9 +163,9 @@ public class Lfc extends CliBase {
   /** Mutually exclusive options related to threading. */
   static class ThreadingMutuallyExclusive {
     @Option(
-        names = "--single-threaded",
+        names = {"-S", "--single-threaded"},
         arity = "0",
-        description = "Specify whether the runtime should be single-threaded.")
+        description = "Use single-threaded runtime system.")
     private boolean singleThreaded;
 
     @Option(
@@ -193,6 +199,7 @@ public class Lfc extends CliBase {
   /** Load the resource, validate it, and, invoke the code generator. */
   @Override
   public void doRun() {
+    messageReporter.setVerbose(verbose);
     List<Path> paths = getInputPaths();
     final Path outputRoot = getOutputRoot();
     var args = this.getArgs();
@@ -249,7 +256,16 @@ public class Lfc extends CliBase {
       // Print all other issues (not errors).
       issueCollector.getAllIssues().forEach(reporter::printIssue);
 
-      messageReporter.nowhere().info("Code generation finished.");
+      if (Boolean.TRUE.equals(noCompile)) {
+        FileConfig fileConfig = context.getFileConfig();
+        Path srcGenPath = fileConfig.getSrcGenPath();
+        String location =
+            FileUtil.toUnixString(
+                srcGenPath.startsWith(fileConfig.srcPkgPath)
+                    ? fileConfig.srcPkgPath.relativize(srcGenPath)
+                    : srcGenPath);
+        messageReporter.nowhere().info("Code generated into " + location + " but not compiled.");
+      }
     }
   }
 
@@ -266,13 +282,13 @@ public class Lfc extends CliBase {
   /**
    * Return a build type if one has been specified via the CLI arguments, or `null` otherwise.
    */
-  private BuildType getBuildType() {
+  private BuildType getType() {
     BuildType resolved = null;
-    if (buildType != null) {
+    if (type != null) {
       // Validate build type.
-      resolved = new BuildTypeType().forName(buildType);
+      resolved = new BuildTypeType().forName(type);
       if (resolved == null) {
-        reporter.printFatalErrorAndExit(buildType + ": Invalid build type.");
+        reporter.printFatalErrorAndExit(type + ": Invalid build type.");
       }
     }
     return resolved;
@@ -281,42 +297,26 @@ public class Lfc extends CliBase {
   /**
    * Return a log level if one has been specified via the CLI arguments, or `null` otherwise.
    */
-  private LogLevel getLogging() {
+  private LogLevel getLevel() {
     LogLevel resolved = null;
-    if (logging != null) {
+    if (level != null) {
       // Validate log level.
-      resolved = new LoggingType().forName(logging);
+      resolved = new LoggingType().forName(level);
       if (resolved == null) {
-        reporter.printFatalErrorAndExit(logging + ": Invalid log level.");
+        reporter.printFatalErrorAndExit(level + ": Invalid log level.");
       }
     }
     return resolved;
   }
 
-  /**
-   * Return a URI that points to the RTI if one has been specified via the CLI arguments,
-   * or `null` otherwise.
-   */
-  private URI getRtiUri() {
-    URI uri = null;
-    if (rti != null) {
-      // Validate RTI path.
-      if (!Files.exists(io.getWd().resolve(rti))) {
-        reporter.printFatalErrorAndExit(rti + ": Invalid RTI path.");
-      }
-      uri = rti.toUri();
-    }
-    return uri;
-  }
-
   /** Return a scheduler one has been specified via the CLI arguments, or `null` otherwise. */
-  private Scheduler getScheduler() {
+  private Scheduler getSched() {
     Scheduler resolved = null;
-    if (scheduler != null) {
+    if (sched != null) {
       // Validate scheduler.
-      resolved = new SchedulerType().forName(scheduler);
+      resolved = new SchedulerType().forName(sched);
       if (resolved == null) {
-        reporter.printFatalErrorAndExit(scheduler + ": Invalid scheduler.");
+        reporter.printFatalErrorAndExit(sched + ": Invalid scheduler.");
       }
     }
     return resolved;
@@ -326,12 +326,13 @@ public class Lfc extends CliBase {
    * Return a URI that points to an external runtime if one has been specified via the CLI
    * arguments, or `null` otherwise.
    */
-  private URI getExternalRuntimeUri() {
-    URI externalRuntimeUri = null;
-    if (externalRuntimePath != null) {
-      externalRuntimeUri = externalRuntimePath.toUri();
+  private URI getRuntimeUri() {
+    URI runtimeUri = null;
+    Path runtimePath = path != null ? path : externalRuntimePath;
+    if (runtimePath != null) {
+      runtimeUri = runtimePath.toUri();
     }
-    return externalRuntimeUri;
+    return runtimeUri;
   }
 
   /**
@@ -371,22 +372,20 @@ public class Lfc extends CliBase {
 
     return new GeneratorArguments(
         clean,
-        getExternalRuntimeUri(),
+        getRuntimeUri(),
         hierarchicalBin,
         getJsonObject(),
         lint,
-        quiet,
-        getRtiUri(),
         List.of(
-            new Argument<>(BuildTypeProperty.INSTANCE, getBuildType()),
-            new Argument<>(CompilerProperty.INSTANCE, targetCompiler),
-            new Argument<>(LoggingProperty.INSTANCE, getLogging()),
+            new Argument<>(BuildTypeProperty.INSTANCE, getType()),
+            new Argument<>(CompilerProperty.INSTANCE, compiler),
+            new Argument<>(LoggingProperty.INSTANCE, getLevel()),
             new Argument<>(PrintStatisticsProperty.INSTANCE, printStatistics),
             new Argument<>(NoCompileProperty.INSTANCE, noCompile),
             new Argument<>(NoSourceMappingProperty.INSTANCE, noSourceMapping),
             new Argument<>(VerifyProperty.INSTANCE, verify),
-            new Argument<>(RuntimeVersionProperty.INSTANCE, runtimeVersion),
-            new Argument<>(SchedulerProperty.INSTANCE, getScheduler()),
+            new Argument<>(RuntimeVersionProperty.INSTANCE, v != null ? v : externalRuntimeVersion),
+            new Argument<>(SchedulerProperty.INSTANCE, getSched()),
             new Argument<>(SingleThreadedProperty.INSTANCE, getSingleThreaded()),
             new Argument<>(TracingProperty.INSTANCE, getTracingOptions()),
             new Argument<>(WorkersProperty.INSTANCE, getWorkers())));

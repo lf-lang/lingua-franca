@@ -27,6 +27,7 @@ package org.lflang.generator.cpp
 
 import org.eclipse.emf.ecore.resource.Resource
 import org.lflang.FileConfig
+import org.lflang.MessageReporter
 import org.lflang.lf.Reactor
 import org.lflang.name
 import org.lflang.util.FileUtil
@@ -40,9 +41,9 @@ class CppFileConfig(resource: Resource, srcGenBasePath: Path, useHierarchicalBin
      * Clean any artifacts produced by the C++ code generator.
      */
     @Throws(IOException::class)
-    override fun doClean() {
-        super.doClean()
-        this.cppBuildDirectories.forEach { FileUtil.deleteDirectory(it) }
+    override fun doClean(messageReporter: MessageReporter) {
+        super.doClean(messageReporter)
+        this.cppBuildDirectories.forEach { FileUtil.deleteDirectory(it, messageReporter) }
     }
 
     val cppBuildDirectories = listOf<Path>(

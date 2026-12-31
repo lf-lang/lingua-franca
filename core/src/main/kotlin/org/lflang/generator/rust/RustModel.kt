@@ -35,7 +35,7 @@ import org.lflang.target.TargetConfig
 import org.lflang.target.property.CargoDependenciesProperty
 import org.lflang.target.property.CargoFeaturesProperty
 import org.lflang.target.property.ExportDependencyGraphProperty
-import org.lflang.target.property.ExternalRuntimePathProperty
+import org.lflang.target.property.RuntimePathProperty
 import org.lflang.target.property.KeepaliveProperty
 import org.lflang.target.property.RuntimeVersionProperty
 import org.lflang.target.property.RustIncludeProperty
@@ -499,8 +499,8 @@ object RustModelBuilder {
                 features = parallelFeature,
             )
 
-            if (targetConfig.isSet(ExternalRuntimePathProperty.INSTANCE)) {
-                spec.localPath = targetConfig.get(ExternalRuntimePathProperty.INSTANCE)
+            if (targetConfig.isSet(RuntimePathProperty.INSTANCE)) {
+                spec.localPath = targetConfig.get(RuntimePathProperty.INSTANCE)
             } else if (targetConfig.isSet(RuntimeVersionProperty.INSTANCE)) {
                 spec.gitRepo = RustEmitterBase.runtimeGitUrl
                 spec.rev = targetConfig.get(RuntimeVersionProperty.INSTANCE)
@@ -510,8 +510,8 @@ object RustModelBuilder {
 
             return spec
         } else {
-            if (targetConfig.isSet(ExternalRuntimePathProperty.INSTANCE)) {
-                userSpec.localPath = targetConfig.get(ExternalRuntimePathProperty.INSTANCE)
+            if (targetConfig.isSet(RuntimePathProperty.INSTANCE)) {
+                userSpec.localPath = targetConfig.get(RuntimePathProperty.INSTANCE)
             }
 
             if (userSpec.localPath == null && userSpec.gitRepo == null) {

@@ -26,6 +26,7 @@ package org.lflang.generator.rust
 
 import org.eclipse.emf.ecore.resource.Resource
 import org.lflang.FileConfig
+import org.lflang.MessageReporter
 import org.lflang.camelToSnakeCase
 import org.lflang.generator.CodeMap
 import org.lflang.util.FileUtil
@@ -42,9 +43,9 @@ class RustFileConfig(resource: Resource, srcGenBasePath: Path, useHierarchicalBi
      * Clean any artifacts produced by the Rust code generator.
      */
     @Throws(IOException::class)
-    override fun doClean() {
-        super.doClean()
-        FileUtil.deleteDirectory(outPath.resolve("target"))
+    override fun doClean(messageReporter: MessageReporter) {
+        super.doClean(messageReporter)
+        FileUtil.deleteDirectory(outPath.resolve("target"), messageReporter)
     }
 
     override fun getExecutable(): Path {

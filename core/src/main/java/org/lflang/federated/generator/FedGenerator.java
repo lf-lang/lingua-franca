@@ -6,7 +6,6 @@ import static org.lflang.target.property.type.PlatformType.Platform.supportsFede
 import com.google.inject.Inject;
 import com.google.inject.Injector;
 import java.io.IOException;
-import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -36,6 +35,7 @@ import org.lflang.federated.launcher.FedLauncherGenerator;
 import org.lflang.federated.launcher.RtiConfig;
 import org.lflang.generator.CodeMap;
 import org.lflang.generator.GeneratorArguments;
+import org.lflang.generator.GeneratorCommandFactory;
 import org.lflang.generator.GeneratorResult.Status;
 import org.lflang.generator.GeneratorUtils;
 import org.lflang.generator.IntegratedBuilder;
@@ -146,9 +146,6 @@ public class FedGenerator {
     // any messages.
     KeepaliveProperty.INSTANCE.override(targetConfig, true);
 
-    // Process command-line arguments
-    processCLIArguments(context);
-
     // Find the federated reactor
     Reactor federation = FedASTUtils.findFederatedReactor(resource);
 
@@ -200,6 +197,7 @@ public class FedGenerator {
     prepareRtiLocalBuild(context);
 
     var useDocker = context.getTargetConfig().get(DockerProperty.INSTANCE).enabled();
+    var noCompile = targetConfig.get(NoCompileProperty.INSTANCE);
 
     // Compile federates
     Map<Path, CodeMap> codeMapMap =
@@ -219,13 +217,15 @@ public class FedGenerator {
                   });
               if (useDocker) {
                 buildUsingDocker(context, subContexts);
-              } else {
+              } else if (!noCompile) {
                 generateLaunchScript();
               }
             });
 
     // Compile an RTI for this federation.
-    buildRtiLocally(context);
+    if (!noCompile) {
+      buildRtiLocally(context);
+    }
 
     // Generate SST configurations/credentials or TLS credentials depending on the
     // mode.
@@ -237,7 +237,7 @@ public class FedGenerator {
       new TLSGenerator(fileConfig, messageReporter, context).setupTLS(federates);
     }
 
-    context.finish(Status.COMPILED, codeMapMap);
+    context.finish(noCompile ? Status.GENERATED : Status.COMPILED, codeMapMap);
     return context.getErrorReporter().getErrorsOccurred();
   }
 
@@ -251,7 +251,9 @@ public class FedGenerator {
     try {
       var dockerGen = new FedDockerComposeGenerator(context, rtiConfig.getHost());
       dockerGen.writeDockerComposeFile(createDockerFiles(context, subContexts));
-      dockerGen.buildIfRequested();
+      if (!targetConfig.get(NoCompileProperty.INSTANCE)) {
+        dockerGen.buildIfRequested();
+      }
     } catch (IOException e) {
       context
           .getErrorReporter()
@@ -265,8 +267,9 @@ public class FedGenerator {
     FederationFileConfig fileConfig = this.fileConfig;
     Path rtiSrcPath = fileConfig.getRtiSrcGenPath().resolve("core/federated/RTI");
     String cores = String.valueOf(Runtime.getRuntime().availableProcessors());
+    boolean quiet = GeneratorCommandFactory.shouldSuppressOutput(context, messageReporter);
 
-    var clean = LFCommand.get("rm", List.of("-rf", "build"), false, fileConfig.getRtiSrcGenPath());
+    var clean = LFCommand.get("rm", List.of("-rf", "build"), quiet, fileConfig.getRtiSrcGenPath());
 
     var configureArgs = new java.util.ArrayList<String>();
     configureArgs.add("-Bbuild");
@@ -284,13 +287,13 @@ public class FedGenerator {
 
     configureArgs.add(".");
 
-    var configure = LFCommand.get("cmake", configureArgs, false, fileConfig.getRtiSrcGenPath());
+    var configure = LFCommand.get("cmake", configureArgs, quiet, fileConfig.getRtiSrcGenPath());
 
     var build =
         LFCommand.get(
             "cmake",
             List.of("--build", "build", "--target", "install", "--parallel", cores),
-            false,
+            quiet,
             fileConfig.getRtiSrcGenPath());
 
     if (clean.run() != 0) {
@@ -310,8 +313,8 @@ public class FedGenerator {
    * @param context The generator context.
    */
   private void prepareRtiDockerBuildEnvironment(LFGeneratorContext context) {
-    var rtiImage = context.getTargetConfig().get(DockerProperty.INSTANCE).rti();
-    if (rtiImage.equals(DockerOptions.LOCAL_RTI_IMAGE)) {
+    var docker = context.getTargetConfig().get(DockerProperty.INSTANCE);
+    if (docker.enabled() && docker.rti().equals(DockerOptions.LOCAL_RTI_IMAGE)) {
       var dest = context.getFileConfig().getSrcGenPath().resolve("rti");
       // 1. Create the "rti" directory
       try {
@@ -409,7 +412,7 @@ public class FedGenerator {
   private void cleanIfNeeded(LFGeneratorContext context) {
     if (context.getArgs().clean()) {
       try {
-        fileConfig.doClean();
+        fileConfig.doClean(messageReporter);
       } catch (IOException e) {
         System.err.println("WARNING: IO Error during clean");
       }
@@ -470,7 +473,7 @@ public class FedGenerator {
     var compileThreadPool = Executors.newFixedThreadPool(numOfCompileThreads);
     messageReporter
         .nowhere()
-        .info("******** Using " + numOfCompileThreads + " threads to compile the program.");
+        .verbose("******** Using " + numOfCompileThreads + " threads to compile the program.");
     Map<Path, CodeMap> codeMapMap = new ConcurrentHashMap<>();
     List<SubContext> subContexts = Collections.synchronizedList(new ArrayList<>());
     Averager averager = new Averager(federates.size());
@@ -549,40 +552,8 @@ public class FedGenerator {
   }
 
   /**
-   * Process command-line arguments passed on to the generator.
-   *
-   * @param context Context of the build process.
-   */
-  private void processCLIArguments(LFGeneratorContext context) {
-    if (context.getArgs().rti() != null) {
-      setFederationRTIProperties(context);
-    }
-  }
-
-  /**
-   * Set the RTI hostname, port and username if given as compiler arguments
-   *
-   * @param context Context of the build process.
-   */
-  private void setFederationRTIProperties(LFGeneratorContext context) {
-    URI rtiAddr = context.getArgs().rti();
-    var host = rtiAddr.getHost();
-    var port = rtiAddr.getPort();
-    var user = rtiAddr.getUserInfo();
-    if (host != null) {
-      rtiConfig.setHost(host);
-    }
-    if (port >= 0) {
-      rtiConfig.setPort(port);
-    }
-    if (user != null) {
-      rtiConfig.setUser(user);
-    }
-  }
-
-  /**
-   * Make sure that if no federation RTI properties were given in the cmdline, then those specified
-   * in the lf file are not lost. Also, if the federation is dockerized, use "rti" as the hostname.
+   * Apply the RTI host and user specified in the LF file. If the federation is dockerized, use "rti"
+   * as the hostname.
    *
    * @param federation The top-level Reactor.
    */

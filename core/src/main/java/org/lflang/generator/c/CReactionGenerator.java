@@ -190,6 +190,7 @@ public class CReactionGenerator {
                     + " = &self->_lf_"
                     + variable.getName()
                     + ";");
+            reactionInitialization.pr("SUPPRESS_UNUSED_WARNING(" + variable.getName() + ");");
           }
         } else if (effect.getVariable() instanceof Mode) {
           // Mode change effect
@@ -818,6 +819,8 @@ public class CReactionGenerator {
             + "; SUPPRESS_UNUSED_WARNING("
             + inputWidth
             + ");");
+    // Reaction bodies may trigger on an input without reading its value.
+    builder.pr("SUPPRESS_UNUSED_WARNING(" + inputName + ");");
     return builder.toString();
   }
 
@@ -851,7 +854,10 @@ public class CReactionGenerator {
                   output, new TypeParameterizedReactor(effect.getContainer(), tpr), false);
       if (!ASTUtils.isMultiport(output)) {
         // Output port is not a multiport.
-        return outputStructType + "* " + outputName + " = &self->_lf_" + outputName + ";";
+        return String.join(
+            "\n",
+            outputStructType + "* " + outputName + " = &self->_lf_" + outputName + ";",
+            "SUPPRESS_UNUSED_WARNING(" + outputName + ");");
       } else {
         // Output port is a multiport.
         // Set the _width variable.
@@ -864,7 +870,8 @@ public class CReactionGenerator {
                 + "; SUPPRESS_UNUSED_WARNING("
                 + outputWidth
                 + ");",
-            outputStructType + "** " + outputName + " = self->_lf_" + outputName + "_pointers;");
+            outputStructType + "** " + outputName + " = self->_lf_" + outputName + "_pointers;",
+            "SUPPRESS_UNUSED_WARNING(" + outputName + ");");
       }
     }
   }
@@ -880,7 +887,9 @@ public class CReactionGenerator {
     String watchdogName = watchdog.getName();
     return String.join(
         "\n",
-        List.of("watchdog_t* " + watchdogName + " = &(self->_lf_watchdog_" + watchdogName + ");"));
+        List.of(
+            "watchdog_t* " + watchdogName + " = &(self->_lf_watchdog_" + watchdogName + ");",
+            "SUPPRESS_UNUSED_WARNING(" + watchdogName + ");"));
   }
 
   /**

@@ -405,8 +405,8 @@ public class CEnclaveGenerator {
             + " length");
     code.pr("int lf_get_downstream_of(int enclave_id, int ** result) {");
     code.indent();
-    code.pr("int num_downstream;");
-    code.pr("int* downstream;");
+    code.pr("int num_downstream = 0;");
+    code.pr("int* downstream = NULL;");
     code.pr("switch(enclave_id) { ");
     code.indent();
     for (CEnclaveInstance enclave : enclaves) {
@@ -442,8 +442,8 @@ public class CEnclaveGenerator {
         "Writes a pointer to the array of upstream enclaves into `result` and returns the length");
     code.pr("int lf_get_upstream_of(int enclave_id, int ** result) {");
     code.indent();
-    code.pr("int num_upstream;");
-    code.pr("int* upstream;");
+    code.pr("int num_upstream = 0;");
+    code.pr("int* upstream = NULL;");
     code.pr("switch(enclave_id) { ");
     code.indent();
     for (CEnclaveInstance enclave : enclaves) {
@@ -479,8 +479,8 @@ public class CEnclaveGenerator {
         "Writes a pointer to the array of upstream delays into `result` and returns the length");
     code.pr("int lf_get_upstream_delay_of(int enclave_id, interval_t ** result) {");
     code.indent();
-    code.pr("int num_upstream;");
-    code.pr("interval_t* delay;");
+    code.pr("int num_upstream = 0;");
+    code.pr("interval_t* delay = NULL;");
     code.pr("switch(enclave_id) { ");
     code.indent();
     for (CEnclaveInstance enclave : enclaves) {

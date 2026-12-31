@@ -538,11 +538,14 @@ public class CTriggerObjectsGenerator {
           dominatingRef = "&(" + CUtil.reactionRef(runtime.dominating.getReaction(), "j++") + ")";
         }
       }
+      code.pr("// " + runtime.getReaction().getFullName() + " dominating upstream reaction.");
+      // j is used only when each bank member has a distinct dominating reaction.
+      if (runtime.dominating != null && !same) {
+        code.pr("int j = " + domStart + ";");
+      }
       code.pr(
           String.join(
               "\n",
-              "// " + runtime.getReaction().getFullName() + " dominating upstream reaction.",
-              "int j = " + domStart + ";",
               "for (int i = " + start + "; i < " + end + "; i++) {",
               "    " + reactionRef + ".last_enabling_reaction = " + dominatingRef + ";",
               "}"));
@@ -578,6 +581,8 @@ public class CTriggerObjectsGenerator {
       var foundPort = false;
 
       for (PortInstance port : Iterables.filter(reaction.effects, PortInstance.class)) {
+        // Dangling outputs have no destinations and do not use the trigger table.
+        if (port.eventualDestinations().isEmpty()) continue;
         if (!foundPort) {
           // Need a separate index for the triggers array for each bank member.
           code.startScopedBlock();

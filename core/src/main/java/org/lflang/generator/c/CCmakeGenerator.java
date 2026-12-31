@@ -378,6 +378,21 @@ public class CCmakeGenerator {
     cMakeCode.pr("target_include_directories(${LF_MAIN_TARGET} PUBLIC include/core/utils)");
     cMakeCode.newLine();
 
+    // Enable compiler warnings for generated C/CCpp application code when --lint is given.
+    // RP2040 already suppresses warnings with -w.
+    if ((targetConfig.target == Target.C || targetConfig.target == Target.CCPP)
+        && platformOptions.platform() != Platform.RP2040
+        && context.getArgs() != null
+        && context.getArgs().lint()) {
+      cMakeCode.pr("# Enable compiler warnings for the generated application.");
+      cMakeCode.pr("if(MSVC)");
+      cMakeCode.pr("  target_compile_options(${LF_MAIN_TARGET} PRIVATE /W4)");
+      cMakeCode.pr("else()");
+      cMakeCode.pr("  target_compile_options(${LF_MAIN_TARGET} PRIVATE -Wall)");
+      cMakeCode.pr("endif()");
+      cMakeCode.newLine();
+    }
+
     // post target definition board configurations
     switch (platformOptions.platform()) {
       case RP2040:

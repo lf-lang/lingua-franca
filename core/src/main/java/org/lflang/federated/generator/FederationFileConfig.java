@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.lflang.FileConfig;
+import org.lflang.MessageReporter;
 import org.lflang.target.property.CmakeIncludeProperty;
 import org.lflang.target.property.CmakeInitIncludeProperty;
 import org.lflang.target.property.FilesProperty;
@@ -34,10 +35,11 @@ public class FederationFileConfig extends FileConfig {
 
   /**
    * Return the path to the root of a LF project generated on the basis of a federated LF program
-   * currently under compilation.
+   * currently under compilation. This is `fed-gen/[name]` relative to the output path, which is
+   * the package root unless overridden with `-o` or `--output-path`.
    */
   public Path getGenPath() {
-    return srcPkgPath.resolve("fed-gen").resolve(name);
+    return getOutPath().resolve("fed-gen").resolve(name);
   }
 
   /** Return the path for storing generated LF sources that jointly constitute a federation. */
@@ -71,7 +73,7 @@ public class FederationFileConfig extends FileConfig {
    * currently under compilation.
    */
   public Path getFedGenPath() {
-    return srcPkgPath.resolve("fed-gen").resolve(this.name);
+    return getGenPath();
   }
 
   /** Return the path to the directory in which the executables of compiled federates are stored. */
@@ -104,9 +106,9 @@ public class FederationFileConfig extends FileConfig {
   }
 
   @Override
-  public void doClean() throws IOException {
-    super.doClean();
-    FileUtil.deleteDirectory(this.getFedGenPath());
+  public void doClean(MessageReporter messageReporter) throws IOException {
+    super.doClean(messageReporter);
+    FileUtil.deleteDirectory(this.getFedGenPath(), messageReporter);
   }
 
   /**

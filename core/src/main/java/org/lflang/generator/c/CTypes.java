@@ -71,6 +71,12 @@ public class CTypes implements TargetTypes {
 
   @Override
   public String getTargetTimeExpr(TimeValue time) {
+    if (time.equals(TimeValue.NEVER)) {
+      return "NEVER";
+    }
+    if (time.equals(TimeValue.FOREVER)) {
+      return "FOREVER";
+    }
     if (time.unit != null) {
       return cMacroName(time.unit) + "(" + time.getMagnitude() + ")";
     } else {

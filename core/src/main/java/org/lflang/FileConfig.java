@@ -255,12 +255,13 @@ public abstract class FileConfig {
    * generator creates additional files or directories, the corresponding generator should override
    * this method.
    *
+   * @param messageReporter Reporter used for verbose progress messages.
    * @throws IOException If an I/O error occurs.
    */
-  public void doClean() throws IOException {
-    FileUtil.deleteDirectory(binPath);
-    FileUtil.deleteDirectory(srcGenBasePath);
-    FileUtil.deleteDirectory(modelGenBasePath);
+  public void doClean(MessageReporter messageReporter) throws IOException {
+    FileUtil.deleteDirectory(binPath, messageReporter);
+    FileUtil.deleteDirectory(srcGenBasePath, messageReporter);
+    FileUtil.deleteDirectory(modelGenBasePath, messageReporter);
   }
 
   private static Path getPkgPath(Resource resource) {
