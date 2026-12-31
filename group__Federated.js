@@ -212,7 +212,7 @@ var group__Federated =
     [ "org.lflang.federated.generator.FederationFileConfig", "classorg_1_1lflang_1_1federated_1_1generator_1_1FederationFileConfig.html", [
       [ "FederationFileConfig", "classorg_1_1lflang_1_1federated_1_1generator_1_1FederationFileConfig.html#a2e303b734a06d299eac8d5b5d9b0f3eb", null ],
       [ "FederationFileConfig", "classorg_1_1lflang_1_1federated_1_1generator_1_1FederationFileConfig.html#a57a322d22b1b6e4cc1c236fe5e7c794a", null ],
-      [ "doClean", "classorg_1_1lflang_1_1federated_1_1generator_1_1FederationFileConfig.html#a914796cb9cc0e5bc5eb4b5b88af27318", null ],
+      [ "doClean", "classorg_1_1lflang_1_1federated_1_1generator_1_1FederationFileConfig.html#aa3d1075ffe476b3b20ce7d2a48e820a1", null ],
       [ "findPackageRoot", "classorg_1_1lflang_1_1federated_1_1generator_1_1FederationFileConfig.html#a1f4440a73ce696b26daf6f8837981a00", null ],
       [ "getCommand", "classorg_1_1lflang_1_1federated_1_1generator_1_1FederationFileConfig.html#a8b0ab00d8e9aeb0526396978b46cdbff", null ],
       [ "getDirectory", "classorg_1_1lflang_1_1federated_1_1generator_1_1FederationFileConfig.html#a0805de9a6fdf878db785f32bf569e9e7", null ],
@@ -294,7 +294,10 @@ var group__Federated =
       [ "atNullableLine", "classorg_1_1lflang_1_1federated_1_1generator_1_1LineAdjustingMessageReporter.html#a398b2acbf471940ad542db86c34bd7dd", null ],
       [ "clearHistory", "classorg_1_1lflang_1_1federated_1_1generator_1_1LineAdjustingMessageReporter.html#a1ed16fafcb62a47032aac34b21235d70", null ],
       [ "getErrorsOccurred", "classorg_1_1lflang_1_1federated_1_1generator_1_1LineAdjustingMessageReporter.html#a6060387ea889176045bbe9a3b06d6c38", null ],
-      [ "nowhere", "classorg_1_1lflang_1_1federated_1_1generator_1_1LineAdjustingMessageReporter.html#a12352d8cf7ba62ef49511c8621ad6ee6", null ]
+      [ "isVerbose", "classorg_1_1lflang_1_1federated_1_1generator_1_1LineAdjustingMessageReporter.html#aab101d2c00791ed96397dd12c3e2905c", null ],
+      [ "nowhere", "classorg_1_1lflang_1_1federated_1_1generator_1_1LineAdjustingMessageReporter.html#a12352d8cf7ba62ef49511c8621ad6ee6", null ],
+      [ "setVerbose", "classorg_1_1lflang_1_1federated_1_1generator_1_1LineAdjustingMessageReporter.html#a1ada9e9e175dd3ca23a18860fcdeda8b", null ],
+      [ "verbose", "classorg_1_1lflang_1_1federated_1_1generator_1_1LineAdjustingMessageReporter.html#a0d7bcd1e26bc6121a94b3e8a6a7bd031", null ]
     ] ],
     [ "org.lflang.federated.generator.SynchronizedMessageReporter", "classorg_1_1lflang_1_1federated_1_1generator_1_1SynchronizedMessageReporter.html", [
       [ "SynchronizedMessageReporter", "classorg_1_1lflang_1_1federated_1_1generator_1_1SynchronizedMessageReporter.html#a7d26569486a92a224ccdba3f9f03f2ac", null ],
@@ -307,11 +310,14 @@ var group__Federated =
       [ "atNullableLine", "classorg_1_1lflang_1_1federated_1_1generator_1_1SynchronizedMessageReporter.html#a398b2acbf471940ad542db86c34bd7dd", null ],
       [ "clearHistory", "classorg_1_1lflang_1_1federated_1_1generator_1_1SynchronizedMessageReporter.html#a40dba989b4d7ea727cf7b4a6bea7431f", null ],
       [ "getErrorsOccurred", "classorg_1_1lflang_1_1federated_1_1generator_1_1SynchronizedMessageReporter.html#a94cc417651db64d282472fb1d8671dab", null ],
+      [ "isVerbose", "classorg_1_1lflang_1_1federated_1_1generator_1_1SynchronizedMessageReporter.html#a152d72ceb24c8eb51336ed31b8c170a6", null ],
       [ "nowhere", "classorg_1_1lflang_1_1federated_1_1generator_1_1SynchronizedMessageReporter.html#a6d8e986624a920121b5c6a165f3073a4", null ],
       [ "report", "classorg_1_1lflang_1_1federated_1_1generator_1_1SynchronizedMessageReporter.html#a34056c8303c164e61f48dc63a12b51f2", null ],
       [ "reportOnNode", "classorg_1_1lflang_1_1federated_1_1generator_1_1SynchronizedMessageReporter.html#a521bbf981fac9f511997b18b70f2505b", null ],
       [ "reportOnNode", "classorg_1_1lflang_1_1federated_1_1generator_1_1SynchronizedMessageReporter.html#a084f678d4f71661620ed91058e4694c1", null ],
       [ "reportWithoutPosition", "classorg_1_1lflang_1_1federated_1_1generator_1_1SynchronizedMessageReporter.html#a76b4e394d120b2fd2306a39dc97b2ebe", null ],
+      [ "setVerbose", "classorg_1_1lflang_1_1federated_1_1generator_1_1SynchronizedMessageReporter.html#a743ed33a68eb5157df4b3aec45714a1c", null ],
+      [ "verbose", "classorg_1_1lflang_1_1federated_1_1generator_1_1SynchronizedMessageReporter.html#a0d7bcd1e26bc6121a94b3e8a6a7bd031", null ],
       [ "wrap", "classorg_1_1lflang_1_1federated_1_1generator_1_1SynchronizedMessageReporter.html#a365b78fc2a5d81158e450ea7aea5821b", null ]
     ] ],
     [ "org.lflang.federated.launcher.BuildConfig", "classorg_1_1lflang_1_1federated_1_1launcher_1_1BuildConfig.html", [

@@ -130,6 +130,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a9df39264884f5fb3eb4129af9e16cce2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Report an informational message.  <br /></td></tr>
 <tr class="memitem:ad34647f0220f80d320fcf34c91f52e9f" id="r_ad34647f0220f80d320fcf34c91f52e9f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad34647f0220f80d320fcf34c91f52e9f">report</a> (DiagnosticSeverity severity, String message)</td></tr>
 <tr class="memdesc:ad34647f0220f80d320fcf34c91f52e9f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Report a message with the given severity.  <br /></td></tr>
+<tr class="memitem:a873aa41ffd321bacedd9b8bc4fd3f9fc" id="r_a873aa41ffd321bacedd9b8bc4fd3f9fc"><td class="memItemLeft">default void&#160;</td><td class="memItemRight"><a class="el" href="#a873aa41ffd321bacedd9b8bc4fd3f9fc">verbose</a> (String message)</td></tr>
+<tr class="memdesc:a873aa41ffd321bacedd9b8bc4fd3f9fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Report a verbose message.  <br /></td></tr>
 <tr class="memitem:a9943c01bdc2cb0ee795ad8acd1ba4163" id="r_a9943c01bdc2cb0ee795ad8acd1ba4163"><td class="memItemLeft">default void&#160;</td><td class="memItemRight"><a class="el" href="#a9943c01bdc2cb0ee795ad8acd1ba4163">warning</a> (String message)</td></tr>
 <tr class="memdesc:a9943c01bdc2cb0ee795ad8acd1ba4163"><td class="mdescLeft">&#160;</td><td class="mdescRight">Report a warning.  <br /></td></tr>
 </table>
@@ -211,6 +213,32 @@ Public Member Functions</h2></td></tr>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">severity</td><td>The severity </td></tr>
+    <tr><td class="paramname">message</td><td>The message to report </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a873aa41ffd321bacedd9b8bc4fd3f9fc" name="a873aa41ffd321bacedd9b8bc4fd3f9fc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a873aa41ffd321bacedd9b8bc4fd3f9fc">&#9670;&#160;</a></span>verbose()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">default void org.lflang.MessageReporter.Stage2.verbose </td>
+          <td>(</td>
+          <td class="paramtype">String</td>          <td class="paramname"><span class="paramname"><em>message</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Report a verbose message. </p>
+<p>Implementations emit this only when verbose reporting is enabled.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
     <tr><td class="paramname">message</td><td>The message to report </td></tr>
   </table>
   </dd>

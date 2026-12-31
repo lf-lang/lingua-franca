@@ -144,9 +144,15 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a1ed16fafcb62a47032aac34b21235d70"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clear error history, if exists.  <br /></td></tr>
 <tr class="memitem:a6060387ea889176045bbe9a3b06d6c38" id="r_a6060387ea889176045bbe9a3b06d6c38"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#a6060387ea889176045bbe9a3b06d6c38">getErrorsOccurred</a> ()</td></tr>
 <tr class="memdesc:a6060387ea889176045bbe9a3b06d6c38"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check if errors where reported.  <br /></td></tr>
+<tr class="memitem:aab101d2c00791ed96397dd12c3e2905c" id="r_aab101d2c00791ed96397dd12c3e2905c"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#aab101d2c00791ed96397dd12c3e2905c">isVerbose</a> ()</td></tr>
+<tr class="memdesc:aab101d2c00791ed96397dd12c3e2905c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return whether verbose reporting is enabled.  <br /></td></tr>
 <tr class="memitem:ac406c912dcc00d80251ab05925e719e5" id="r_ac406c912dcc00d80251ab05925e719e5"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ac406c912dcc00d80251ab05925e719e5">LineAdjustingMessageReporter</a> (<a class="el" href="interfaceorg_1_1lflang_1_1MessageReporter.html">MessageReporter</a> parent, Map&lt; Path, <a class="el" href="classorg_1_1lflang_1_1generator_1_1CodeMap.html">CodeMap</a> &gt; codeMapMap)</td></tr>
 <tr class="memitem:a12352d8cf7ba62ef49511c8621ad6ee6" id="r_a12352d8cf7ba62ef49511c8621ad6ee6"><td class="memItemLeft"><a class="el" href="interfaceorg_1_1lflang_1_1MessageReporter_1_1Stage2.html">Stage2</a>&#160;</td><td class="memItemRight"><a class="el" href="#a12352d8cf7ba62ef49511c8621ad6ee6">nowhere</a> ()</td></tr>
 <tr class="memdesc:a12352d8cf7ba62ef49511c8621ad6ee6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Specify that the message has no relevant position, ie it does not belong to a particular file.  <br /></td></tr>
+<tr class="memitem:a1ada9e9e175dd3ca23a18860fcdeda8b" id="r_a1ada9e9e175dd3ca23a18860fcdeda8b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a1ada9e9e175dd3ca23a18860fcdeda8b">setVerbose</a> (boolean verbose)</td></tr>
+<tr class="memdesc:a1ada9e9e175dd3ca23a18860fcdeda8b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enable or disable verbose reporting.  <br /></td></tr>
+<tr class="memitem:a0d7bcd1e26bc6121a94b3e8a6a7bd031" id="r_a0d7bcd1e26bc6121a94b3e8a6a7bd031"><td class="memItemLeft">default void&#160;</td><td class="memItemRight"><a class="el" href="interfaceorg_1_1lflang_1_1MessageReporter.html#a0d7bcd1e26bc6121a94b3e8a6a7bd031">verbose</a> (String message)</td></tr>
+<tr class="memdesc:a0d7bcd1e26bc6121a94b3e8a6a7bd031"><td class="mdescLeft">&#160;</td><td class="mdescRight">Report a verbose message with no specific position.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A message reporter that adjusts line numbers to account for the fact that the code has been generated. </p>
@@ -412,6 +418,28 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="aab101d2c00791ed96397dd12c3e2905c" name="aab101d2c00791ed96397dd12c3e2905c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aab101d2c00791ed96397dd12c3e2905c">&#9670;&#160;</a></span>isVerbose()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">boolean org.lflang.federated.generator.LineAdjustingMessageReporter.isVerbose </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Return whether verbose reporting is enabled. </p>
+<dl class="section return"><dt>Returns</dt><dd>true if verbose messages should be reported </dd></dl>
+
+<p>Implements <a class="el" href="interfaceorg_1_1lflang_1_1MessageReporter.html#a285af9f8212e87c28e944c0f47fc81b3">org.lflang.MessageReporter</a>.</p>
+
+</div>
+</div>
 <a id="a12352d8cf7ba62ef49511c8621ad6ee6" name="a12352d8cf7ba62ef49511c8621ad6ee6"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a12352d8cf7ba62ef49511c8621ad6ee6">&#9670;&#160;</a></span>nowhere()</h2>
 
@@ -430,6 +458,67 @@ Public Member Functions</h2></td></tr>
 <p>Specify that the message has no relevant position, ie it does not belong to a particular file. </p>
 
 <p>Implements <a class="el" href="interfaceorg_1_1lflang_1_1MessageReporter.html#a7afdb16413e8fdddbc7d4c53fdd81f0f">org.lflang.MessageReporter</a>.</p>
+
+</div>
+</div>
+<a id="a1ada9e9e175dd3ca23a18860fcdeda8b" name="a1ada9e9e175dd3ca23a18860fcdeda8b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1ada9e9e175dd3ca23a18860fcdeda8b">&#9670;&#160;</a></span>setVerbose()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void org.lflang.federated.generator.LineAdjustingMessageReporter.setVerbose </td>
+          <td>(</td>
+          <td class="paramtype">boolean</td>          <td class="paramname"><span class="paramname"><em>verbose</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Enable or disable verbose reporting. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">verbose</td><td>Whether verbose messages should be reported </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p>Implements <a class="el" href="interfaceorg_1_1lflang_1_1MessageReporter.html#ad68a119b46e63fed2a8398560c534bf1">org.lflang.MessageReporter</a>.</p>
+
+</div>
+</div>
+<a id="a0d7bcd1e26bc6121a94b3e8a6a7bd031" name="a0d7bcd1e26bc6121a94b3e8a6a7bd031"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0d7bcd1e26bc6121a94b3e8a6a7bd031">&#9670;&#160;</a></span>verbose()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">default void org.lflang.MessageReporter.verbose </td>
+          <td>(</td>
+          <td class="paramtype">String</td>          <td class="paramname"><span class="paramname"><em>message</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inherited">inherited</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Report a verbose message with no specific position. </p>
+<p>The message is emitted only when verbose reporting is enabled.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">message</td><td>The message to report </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>

@@ -129,8 +129,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classorg_1_1lf
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a16fe3d13a7bf52d82d4ca7886a402d35" id="r_a16fe3d13a7bf52d82d4ca7886a402d35"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a16fe3d13a7bf52d82d4ca7886a402d35">CFileConfig</a> (Resource resource, Path srcGenBasePath, boolean useHierarchicalBin)  throws IOException </td></tr>
-<tr class="memitem:a2f3cedf4124e5cc9292abc749a636c50" id="r_a2f3cedf4124e5cc9292abc749a636c50"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classorg_1_1lflang_1_1FileConfig.html#a2f3cedf4124e5cc9292abc749a636c50">doClean</a> ()  throws IOException </td></tr>
-<tr class="memdesc:a2f3cedf4124e5cc9292abc749a636c50"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clean any artifacts produced by the code generator and target compilers.  <br /></td></tr>
+<tr class="memitem:adfd29e2a90ddb44f26a4a9543751252c" id="r_adfd29e2a90ddb44f26a4a9543751252c"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classorg_1_1lflang_1_1FileConfig.html#adfd29e2a90ddb44f26a4a9543751252c">doClean</a> (<a class="el" href="interfaceorg_1_1lflang_1_1MessageReporter.html">MessageReporter</a> messageReporter)  throws IOException </td></tr>
+<tr class="memdesc:adfd29e2a90ddb44f26a4a9543751252c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clean any artifacts produced by the code generator and target compilers.  <br /></td></tr>
 <tr class="memitem:a8b0ab00d8e9aeb0526396978b46cdbff" id="r_a8b0ab00d8e9aeb0526396978b46cdbff"><td class="memItemLeft"><a class="el" href="classorg_1_1lflang_1_1util_1_1LFCommand.html">LFCommand</a>&#160;</td><td class="memItemRight"><a class="el" href="classorg_1_1lflang_1_1FileConfig.html#a8b0ab00d8e9aeb0526396978b46cdbff">getCommand</a> ()</td></tr>
 <tr class="memdesc:a8b0ab00d8e9aeb0526396978b46cdbff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return an <a class="el" href="classorg_1_1lflang_1_1util_1_1LFCommand.html" title="An abstraction for an external command.">LFCommand</a> instance that can be used to execute the program under compilation.  <br /></td></tr>
 <tr class="memitem:a0805de9a6fdf878db785f32bf569e9e7" id="r_a0805de9a6fdf878db785f32bf569e9e7"><td class="memItemLeft">Path&#160;</td><td class="memItemRight"><a class="el" href="classorg_1_1lflang_1_1FileConfig.html#a0805de9a6fdf878db785f32bf569e9e7">getDirectory</a> (Resource r)</td></tr>
@@ -240,8 +240,8 @@ Protected Attributes</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a2f3cedf4124e5cc9292abc749a636c50" name="a2f3cedf4124e5cc9292abc749a636c50"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2f3cedf4124e5cc9292abc749a636c50">&#9670;&#160;</a></span>doClean()</h2>
+<a id="adfd29e2a90ddb44f26a4a9543751252c" name="adfd29e2a90ddb44f26a4a9543751252c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adfd29e2a90ddb44f26a4a9543751252c">&#9670;&#160;</a></span>doClean()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -252,7 +252,7 @@ Protected Attributes</h2></td></tr>
         <tr>
           <td class="memname">void org.lflang.FileConfig.doClean </td>
           <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="interfaceorg_1_1lflang_1_1MessageReporter.html">MessageReporter</a></td>          <td class="paramname"><span class="paramname"><em>messageReporter</em></span></td><td>)</td>
           <td> throws IOException</td>
         </tr>
       </table>
@@ -265,6 +265,12 @@ Protected Attributes</h2></td></tr>
 
 <p>Clean any artifacts produced by the code generator and target compilers. </p>
 <p>The base implementation deletes the bin and src-gen directories. If the target code generator creates additional files or directories, the corresponding generator should override this method.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">messageReporter</td><td>Reporter used for verbose progress messages. </td></tr>
+  </table>
+  </dd>
+</dl>
 <dl class="exception"><dt>Exceptions</dt><dd>
   <table class="exception">
     <tr><td class="paramname">IOException</td><td>If an I/O error occurs. </td></tr>
@@ -272,7 +278,7 @@ Protected Attributes</h2></td></tr>
   </dd>
 </dl>
 
-<p>Reimplemented in <a class="el" href="classorg_1_1lflang_1_1federated_1_1generator_1_1FederationFileConfig.html#a914796cb9cc0e5bc5eb4b5b88af27318">org.lflang.federated.generator.FederationFileConfig</a>.</p>
+<p>Reimplemented in <a class="el" href="classorg_1_1lflang_1_1federated_1_1generator_1_1FederationFileConfig.html#aa3d1075ffe476b3b20ce7d2a48e820a1">org.lflang.federated.generator.FederationFileConfig</a>.</p>
 
 </div>
 </div>

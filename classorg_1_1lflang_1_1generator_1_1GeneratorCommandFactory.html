@@ -124,6 +124,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classorg_1_1lf
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
+<tr class="memitem:a43bb199acd6bb1ef1e3d7b102a7309e7" id="r_a43bb199acd6bb1ef1e3d7b102a7309e7"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a43bb199acd6bb1ef1e3d7b102a7309e7">configureFor</a> (<a class="el" href="interfaceorg_1_1lflang_1_1generator_1_1LFGeneratorContext.html">LFGeneratorContext</a> context)</td></tr>
+<tr class="memdesc:a43bb199acd6bb1ef1e3d7b102a7309e7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configure quiet/verbose mode from the current generator context.  <br /></td></tr>
 <tr class="memitem:a1ff4b068cd32be3f7cfdaa0654cc61c3" id="r_a1ff4b068cd32be3f7cfdaa0654cc61c3"><td class="memItemLeft"><a class="el" href="classorg_1_1lflang_1_1util_1_1LFCommand.html">LFCommand</a>&#160;</td><td class="memItemRight"><a class="el" href="#a1ff4b068cd32be3f7cfdaa0654cc61c3">createCommand</a> (String cmd, List&lt; String &gt; args)</td></tr>
 <tr class="memdesc:a1ff4b068cd32be3f7cfdaa0654cc61c3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a <a class="el" href="classorg_1_1lflang_1_1util_1_1LFCommand.html" title="An abstraction for an external command.">LFCommand</a> instance from a given command and an argument list.  <br /></td></tr>
 <tr class="memitem:a3cacda6ec207ea789353e00b09cceb9e" id="r_a3cacda6ec207ea789353e00b09cceb9e"><td class="memItemLeft"><a class="el" href="classorg_1_1lflang_1_1util_1_1LFCommand.html">LFCommand</a>&#160;</td><td class="memItemRight"><a class="el" href="#a3cacda6ec207ea789353e00b09cceb9e">createCommand</a> (String cmd, List&lt; String &gt; args, boolean failOnError)</td></tr>
@@ -137,6 +139,11 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ac5fd32dccfcff45f41c8ae210fac81c4"><td class="mdescLeft">&#160;</td><td class="mdescRight">enable quiet mode (command output is not printed)  <br /></td></tr>
 <tr class="memitem:a53b05712986d7e6a539bbfd4ee88389b" id="r_a53b05712986d7e6a539bbfd4ee88389b"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a53b05712986d7e6a539bbfd4ee88389b">setVerbose</a> ()</td></tr>
 <tr class="memdesc:a53b05712986d7e6a539bbfd4ee88389b"><td class="mdescLeft">&#160;</td><td class="mdescRight">enable verbose mode (command output is printed)  <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:a0e8460a0ef5d3dbf4a33f4e327584093" id="r_a0e8460a0ef5d3dbf4a33f4e327584093"><td class="memItemLeft">static boolean&#160;</td><td class="memItemRight"><a class="el" href="#a0e8460a0ef5d3dbf4a33f4e327584093">shouldSuppressOutput</a> (<a class="el" href="interfaceorg_1_1lflang_1_1generator_1_1LFGeneratorContext.html">LFGeneratorContext</a> context, <a class="el" href="interfaceorg_1_1lflang_1_1MessageReporter.html">MessageReporter</a> messageReporter)</td></tr>
+<tr class="memdesc:a0e8460a0ef5d3dbf4a33f4e327584093"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return whether command output should be suppressed for this context.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -170,6 +177,25 @@ Protected Attributes</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a43bb199acd6bb1ef1e3d7b102a7309e7" name="a43bb199acd6bb1ef1e3d7b102a7309e7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a43bb199acd6bb1ef1e3d7b102a7309e7">&#9670;&#160;</a></span>configureFor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void org.lflang.generator.GeneratorCommandFactory.configureFor </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="interfaceorg_1_1lflang_1_1generator_1_1LFGeneratorContext.html">LFGeneratorContext</a></td>          <td class="paramname"><span class="paramname"><em>context</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Configure quiet/verbose mode from the current generator context. </p>
+
+</div>
+</div>
 <a id="a1ff4b068cd32be3f7cfdaa0654cc61c3" name="a1ff4b068cd32be3f7cfdaa0654cc61c3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1ff4b068cd32be3f7cfdaa0654cc61c3">&#9670;&#160;</a></span>createCommand() <span class="overload">[1/4]</span></h2>
 
@@ -360,6 +386,38 @@ Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>enable verbose mode (command output is printed) </p>
+
+</div>
+</div>
+<a id="a0e8460a0ef5d3dbf4a33f4e327584093" name="a0e8460a0ef5d3dbf4a33f4e327584093"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0e8460a0ef5d3dbf4a33f4e327584093">&#9670;&#160;</a></span>shouldSuppressOutput()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">boolean org.lflang.generator.GeneratorCommandFactory.shouldSuppressOutput </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="interfaceorg_1_1lflang_1_1generator_1_1LFGeneratorContext.html">LFGeneratorContext</a></td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="interfaceorg_1_1lflang_1_1MessageReporter.html">MessageReporter</a></td>          <td class="paramname"><span class="paramname"><em>messageReporter</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Return whether command output should be suppressed for this context. </p>
+<p>In standalone mode, command output is shown only when verbose reporting is enabled. Other modes keep command output visible. </p>
 
 </div>
 </div>

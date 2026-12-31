@@ -10,6 +10,7 @@ var classorg_1_1lflang_1_1generator_1_1LanguageServerMessageReporter =
     [ "atNullableLine", "classorg_1_1lflang_1_1generator_1_1LanguageServerMessageReporter.html#a398b2acbf471940ad542db86c34bd7dd", null ],
     [ "clearHistory", "classorg_1_1lflang_1_1generator_1_1LanguageServerMessageReporter.html#a40dba989b4d7ea727cf7b4a6bea7431f", null ],
     [ "getErrorsOccurred", "classorg_1_1lflang_1_1generator_1_1LanguageServerMessageReporter.html#ad07d1218819e3f7cb9a34c5e5832ecb6", null ],
+    [ "isVerbose", "classorg_1_1lflang_1_1generator_1_1LanguageServerMessageReporter.html#a8136f5a06345979ab3bb10bad3ecf53f", null ],
     [ "nowhere", "classorg_1_1lflang_1_1generator_1_1LanguageServerMessageReporter.html#a6d8e986624a920121b5c6a165f3073a4", null ],
     [ "publishDiagnostics", "classorg_1_1lflang_1_1generator_1_1LanguageServerMessageReporter.html#ae8635a3563eaaa199b3931edcbfacb68", null ],
     [ "report", "classorg_1_1lflang_1_1generator_1_1LanguageServerMessageReporter.html#a5f989ff2c02553d15fc8857bd00e35f1", null ],
@@ -18,5 +19,7 @@ var classorg_1_1lflang_1_1generator_1_1LanguageServerMessageReporter =
     [ "reportOnNode", "classorg_1_1lflang_1_1generator_1_1LanguageServerMessageReporter.html#a084f678d4f71661620ed91058e4694c1", null ],
     [ "reportWithoutPosition", "classorg_1_1lflang_1_1generator_1_1LanguageServerMessageReporter.html#a97a4406e45a06c460bbcdc082a34a569", null ],
     [ "setClient", "classorg_1_1lflang_1_1generator_1_1LanguageServerMessageReporter.html#a8630cc63d1c22d0b8bfeb0dd046661ba", null ],
+    [ "setVerbose", "classorg_1_1lflang_1_1generator_1_1LanguageServerMessageReporter.html#ae3326c1feacf6a0bb67a12dd0807e247", null ],
+    [ "verbose", "classorg_1_1lflang_1_1generator_1_1LanguageServerMessageReporter.html#a0d7bcd1e26bc6121a94b3e8a6a7bd031", null ],
     [ "wrap", "classorg_1_1lflang_1_1generator_1_1LanguageServerMessageReporter.html#a365b78fc2a5d81158e450ea7aea5821b", null ]
 ];

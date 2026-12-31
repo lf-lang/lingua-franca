@@ -2,8 +2,8 @@ var group__CLI =
 [
     [ "org.lflang.cli.CliBase", "classorg_1_1lflang_1_1cli_1_1CliBase.html", [
       [ "MutuallyExclusive", "classorg_1_1lflang_1_1cli_1_1CliBase_1_1MutuallyExclusive.html", [
+        [ "file", "classorg_1_1lflang_1_1cli_1_1CliBase_1_1MutuallyExclusive.html#a7d803051f7a650cc3c5101fde2734195", null ],
         [ "files", "classorg_1_1lflang_1_1cli_1_1CliBase_1_1MutuallyExclusive.html#ac4c5da56e69cc46e908eec954fd2d1a2", null ],
-        [ "jsonFile", "classorg_1_1lflang_1_1cli_1_1CliBase_1_1MutuallyExclusive.html#add3ae6fbf4f99b6d76721613b4b2df95", null ],
         [ "jsonString", "classorg_1_1lflang_1_1cli_1_1CliBase_1_1MutuallyExclusive.html#a3a9b4fade5de754ce2626961cf661bca", null ]
       ] ],
       [ "cliMain", "classorg_1_1lflang_1_1cli_1_1CliBase.html#afc5dda1855a072a5035ccc2bf1c2ace7", null ],
@@ -141,11 +141,14 @@ var group__CLI =
       [ "clearHistory", "classorg_1_1lflang_1_1cli_1_1StandaloneMessageReporter.html#a40dba989b4d7ea727cf7b4a6bea7431f", null ],
       [ "convertSeverity", "classorg_1_1lflang_1_1cli_1_1StandaloneMessageReporter.html#a169139939b431d7c40afe112674d02b0", null ],
       [ "getErrorsOccurred", "classorg_1_1lflang_1_1cli_1_1StandaloneMessageReporter.html#aea9768115117d8a41bdf4cb518b69d47", null ],
+      [ "isVerbose", "classorg_1_1lflang_1_1cli_1_1StandaloneMessageReporter.html#a8136f5a06345979ab3bb10bad3ecf53f", null ],
       [ "nowhere", "classorg_1_1lflang_1_1cli_1_1StandaloneMessageReporter.html#a6d8e986624a920121b5c6a165f3073a4", null ],
       [ "report", "classorg_1_1lflang_1_1cli_1_1StandaloneMessageReporter.html#a92cd089d4cc9bd488709597233ea80b1", null ],
       [ "reportOnNode", "classorg_1_1lflang_1_1cli_1_1StandaloneMessageReporter.html#a3ac84cfe18962c8780510e5b324a4b16", null ],
       [ "reportOnNode", "classorg_1_1lflang_1_1cli_1_1StandaloneMessageReporter.html#a084f678d4f71661620ed91058e4694c1", null ],
       [ "reportWithoutPosition", "classorg_1_1lflang_1_1cli_1_1StandaloneMessageReporter.html#a1edc23ef6bb3c3a023ec577773932020", null ],
+      [ "setVerbose", "classorg_1_1lflang_1_1cli_1_1StandaloneMessageReporter.html#ae3326c1feacf6a0bb67a12dd0807e247", null ],
+      [ "verbose", "classorg_1_1lflang_1_1cli_1_1StandaloneMessageReporter.html#a0d7bcd1e26bc6121a94b3e8a6a7bd031", null ],
       [ "wrap", "classorg_1_1lflang_1_1cli_1_1StandaloneMessageReporter.html#a365b78fc2a5d81158e450ea7aea5821b", null ]
     ] ]
 ];

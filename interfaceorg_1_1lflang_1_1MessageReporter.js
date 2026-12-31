@@ -10,5 +10,8 @@ var interfaceorg_1_1lflang_1_1MessageReporter =
     [ "atNullableLine", "interfaceorg_1_1lflang_1_1MessageReporter.html#a398b2acbf471940ad542db86c34bd7dd", null ],
     [ "clearHistory", "interfaceorg_1_1lflang_1_1MessageReporter.html#a1ed16fafcb62a47032aac34b21235d70", null ],
     [ "getErrorsOccurred", "interfaceorg_1_1lflang_1_1MessageReporter.html#a893775fe31f7c6bc87e3040b6cdb21e4", null ],
-    [ "nowhere", "interfaceorg_1_1lflang_1_1MessageReporter.html#a7afdb16413e8fdddbc7d4c53fdd81f0f", null ]
+    [ "isVerbose", "interfaceorg_1_1lflang_1_1MessageReporter.html#a285af9f8212e87c28e944c0f47fc81b3", null ],
+    [ "nowhere", "interfaceorg_1_1lflang_1_1MessageReporter.html#a7afdb16413e8fdddbc7d4c53fdd81f0f", null ],
+    [ "setVerbose", "interfaceorg_1_1lflang_1_1MessageReporter.html#ad68a119b46e63fed2a8398560c534bf1", null ],
+    [ "verbose", "interfaceorg_1_1lflang_1_1MessageReporter.html#a0d7bcd1e26bc6121a94b3e8a6a7bd031", null ]
 ];

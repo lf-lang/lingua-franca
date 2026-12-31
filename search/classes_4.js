@@ -8,6 +8,5 @@ var searchData=
   ['eventqueue_5',['EventQueue',['../classorg_1_1lflang_1_1analyses_1_1statespace_1_1EventQueue.html',1,'org::lflang::analyses::statespace']]],
   ['executionlogger_6',['ExecutionLogger',['../classorg_1_1lflang_1_1tests_1_1LFTest_1_1ExecutionLogger.html',1,'org::lflang::tests::LFTest']]],
   ['expandallreactorsaction_7',['ExpandAllReactorsAction',['../classorg_1_1lflang_1_1diagram_1_1synthesis_1_1action_1_1ExpandAllReactorsAction.html',1,'org::lflang::diagram::synthesis::action']]],
-  ['exportdependencygraphproperty_8',['ExportDependencyGraphProperty',['../classorg_1_1lflang_1_1target_1_1property_1_1ExportDependencyGraphProperty.html',1,'org::lflang::target::property']]],
-  ['externalruntimepathproperty_9',['ExternalRuntimePathProperty',['../classorg_1_1lflang_1_1target_1_1property_1_1ExternalRuntimePathProperty.html',1,'org::lflang::target::property']]]
+  ['exportdependencygraphproperty_8',['ExportDependencyGraphProperty',['../classorg_1_1lflang_1_1target_1_1property_1_1ExportDependencyGraphProperty.html',1,'org::lflang::target::property']]]
 ];

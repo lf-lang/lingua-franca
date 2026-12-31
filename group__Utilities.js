@@ -405,7 +405,7 @@ var group__Utilities =
     ] ],
     [ "org.lflang.FileConfig", "classorg_1_1lflang_1_1FileConfig.html", [
       [ "FileConfig", "classorg_1_1lflang_1_1FileConfig.html#ab9be752caaf298cd2998c3533a8ce976", null ],
-      [ "doClean", "classorg_1_1lflang_1_1FileConfig.html#a2f3cedf4124e5cc9292abc749a636c50", null ],
+      [ "doClean", "classorg_1_1lflang_1_1FileConfig.html#adfd29e2a90ddb44f26a4a9543751252c", null ],
       [ "findPackageRoot", "classorg_1_1lflang_1_1FileConfig.html#a1f4440a73ce696b26daf6f8837981a00", null ],
       [ "getCommand", "classorg_1_1lflang_1_1FileConfig.html#a8b0ab00d8e9aeb0526396978b46cdbff", null ],
       [ "getDirectory", "classorg_1_1lflang_1_1FileConfig.html#a0805de9a6fdf878db785f32bf569e9e7", null ],
@@ -591,7 +591,7 @@ var group__Utilities =
       [ "removeFromValues", "classorg_1_1lflang_1_1util_1_1CollectionUtil.html#a0cc0a9c2dbb47e68652812c5d8e4b365", null ]
     ] ],
     [ "org.lflang.util.FileUtil", "classorg_1_1lflang_1_1util_1_1FileUtil.html", [
-      [ "arduinoDeleteHelper", "classorg_1_1lflang_1_1util_1_1FileUtil.html#a6d88eedffe4c8d070a804a9775bff26f", null ],
+      [ "arduinoDeleteHelper", "classorg_1_1lflang_1_1util_1_1FileUtil.html#aedba6997fe645c472881771860ca600d", null ],
       [ "copyDirectory", "classorg_1_1lflang_1_1util_1_1FileUtil.html#ab322ff58ce50274e78a3de054fa54b25", null ],
       [ "copyDirectoryContents", "classorg_1_1lflang_1_1util_1_1FileUtil.html#ab7c6a9eb904dc97c8b026a0266862d4f", null ],
       [ "copyDirectoryContents", "classorg_1_1lflang_1_1util_1_1FileUtil.html#a56606550002bdc3c0e6d28a226c1976a", null ],
@@ -602,8 +602,8 @@ var group__Utilities =
       [ "copyFromClassPath", "classorg_1_1lflang_1_1util_1_1FileUtil.html#a8c73e28dcb3145a58b204e5dce7bc2b8", null ],
       [ "copyFromFileSystem", "classorg_1_1lflang_1_1util_1_1FileUtil.html#a861918d2234e65ffad581a3382d1a018", null ],
       [ "createDirectoryIfDoesNotExist", "classorg_1_1lflang_1_1util_1_1FileUtil.html#a2449f1004c8d1dc4ca43c8c8b9df8961", null ],
-      [ "delete", "classorg_1_1lflang_1_1util_1_1FileUtil.html#a7f44d0711c0280ab49ddf00fdbd3341f", null ],
-      [ "deleteDirectory", "classorg_1_1lflang_1_1util_1_1FileUtil.html#ac2e9e17c1db8a6f9c4ea663132f15e24", null ],
+      [ "delete", "classorg_1_1lflang_1_1util_1_1FileUtil.html#a2f4d51d8fa8174ede05beb276125efdc", null ],
+      [ "deleteDirectory", "classorg_1_1lflang_1_1util_1_1FileUtil.html#ae7add189445bd52fdba036d00405238d", null ],
       [ "findAndCopyFile", "classorg_1_1lflang_1_1util_1_1FileUtil.html#a0b0ee7cd60fe00133924b84518e8ff94", null ],
       [ "findInPackage", "classorg_1_1lflang_1_1util_1_1FileUtil.html#a57f3123421c7a6f4be822136a87a946b", null ],
       [ "getIResource", "classorg_1_1lflang_1_1util_1_1FileUtil.html#a887c33e5fb6c9e662cf9bc0b91cc63c6", null ],

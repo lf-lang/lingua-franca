@@ -2990,15 +2990,6 @@
   </Token>
   <Token>
     <TokenIdentifier>
-      <Name>org::lflang::target::property::ExternalRuntimePathProperty</Name>
-      <APILanguage>java</APILanguage>
-      <Type>cl</Type>
-      <Scope>org.lflang.target.property.ExternalRuntimePathProperty</Scope>
-    </TokenIdentifier>
-    <Path>classorg_1_1lflang_1_1target_1_1property_1_1ExternalRuntimePathProperty.html</Path>
-  </Token>
-  <Token>
-    <TokenIdentifier>
       <Name>org::lflang::target::property::FastProperty</Name>
       <APILanguage>java</APILanguage>
       <Type>cl</Type>
@@ -3140,6 +3131,15 @@
       <Scope>org.lflang.target.property.Ros2Property</Scope>
     </TokenIdentifier>
     <Path>classorg_1_1lflang_1_1target_1_1property_1_1Ros2Property.html</Path>
+  </Token>
+  <Token>
+    <TokenIdentifier>
+      <Name>org::lflang::target::property::RuntimePathProperty</Name>
+      <APILanguage>java</APILanguage>
+      <Type>cl</Type>
+      <Scope>org.lflang.target.property.RuntimePathProperty</Scope>
+    </TokenIdentifier>
+    <Path>classorg_1_1lflang_1_1target_1_1property_1_1RuntimePathProperty.html</Path>
   </Token>
   <Token>
     <TokenIdentifier>
@@ -6956,7 +6956,7 @@
       <Scope>org.lflang.util.FileUtil</Scope>
     </TokenIdentifier>
     <Path>classorg_1_1lflang_1_1util_1_1FileUtil.html</Path>
-    <Anchor>a6d88eedffe4c8d070a804a9775bff26f</Anchor>
+    <Anchor>aedba6997fe645c472881771860ca600d</Anchor>
     <DeclaredIn>FileUtil.java</DeclaredIn>
   </Token>
   <Token>
@@ -12555,6 +12555,17 @@
   </Token>
   <Token>
     <TokenIdentifier>
+      <Name>configureFor</Name>
+      <APILanguage>java</APILanguage>
+      <Type>instm</Type>
+      <Scope>org.lflang.generator.GeneratorCommandFactory</Scope>
+    </TokenIdentifier>
+    <Path>classorg_1_1lflang_1_1generator_1_1GeneratorCommandFactory.html</Path>
+    <Anchor>a43bb199acd6bb1ef1e3d7b102a7309e7</Anchor>
+    <DeclaredIn>GeneratorCommandFactory.java</DeclaredIn>
+  </Token>
+  <Token>
+    <TokenIdentifier>
       <Name>configureMainReactor</Name>
       <APILanguage>java</APILanguage>
       <Type>instm</Type>
@@ -14351,7 +14362,7 @@
       <Scope>org.lflang.util.FileUtil</Scope>
     </TokenIdentifier>
     <Path>classorg_1_1lflang_1_1util_1_1FileUtil.html</Path>
-    <Anchor>a7f44d0711c0280ab49ddf00fdbd3341f</Anchor>
+    <Anchor>a2f4d51d8fa8174ede05beb276125efdc</Anchor>
     <DeclaredIn>FileUtil.java</DeclaredIn>
   </Token>
   <Token>
@@ -14373,7 +14384,7 @@
       <Scope>org.lflang.util.FileUtil</Scope>
     </TokenIdentifier>
     <Path>classorg_1_1lflang_1_1util_1_1FileUtil.html</Path>
-    <Anchor>ac2e9e17c1db8a6f9c4ea663132f15e24</Anchor>
+    <Anchor>ae7add189445bd52fdba036d00405238d</Anchor>
     <DeclaredIn>FileUtil.java</DeclaredIn>
   </Token>
   <Token>
@@ -15505,7 +15516,7 @@
       <Scope>org.lflang.federated.generator.FederationFileConfig</Scope>
     </TokenIdentifier>
     <Path>classorg_1_1lflang_1_1federated_1_1generator_1_1FederationFileConfig.html</Path>
-    <Anchor>a914796cb9cc0e5bc5eb4b5b88af27318</Anchor>
+    <Anchor>aa3d1075ffe476b3b20ce7d2a48e820a1</Anchor>
     <DeclaredIn>FederationFileConfig.java</DeclaredIn>
   </Token>
   <Token>
@@ -15516,7 +15527,7 @@
       <Scope>org.lflang.FileConfig</Scope>
     </TokenIdentifier>
     <Path>classorg_1_1lflang_1_1FileConfig.html</Path>
-    <Anchor>a2f3cedf4124e5cc9292abc749a636c50</Anchor>
+    <Anchor>adfd29e2a90ddb44f26a4a9543751252c</Anchor>
     <DeclaredIn>FileConfig.java</DeclaredIn>
   </Token>
   <Token>
@@ -17228,6 +17239,16 @@
     </TokenIdentifier>
     <Path>enumorg_1_1lflang_1_1target_1_1property_1_1type_1_1PrimitiveType.html</Path>
     <Anchor>a85ee008176e3406553b7c6d83d134d0c</Anchor>
+  </Token>
+  <Token>
+    <TokenIdentifier>
+      <Name>file</Name>
+      <APILanguage>java</APILanguage>
+      <Type>data</Type>
+      <Scope>org.lflang.cli.CliBase.MutuallyExclusive</Scope>
+    </TokenIdentifier>
+    <Path>classorg_1_1lflang_1_1cli_1_1CliBase_1_1MutuallyExclusive.html</Path>
+    <Anchor>a7d803051f7a650cc3c5101fde2734195</Anchor>
   </Token>
   <Token>
     <TokenIdentifier>
@@ -30569,16 +30590,6 @@
       <Name>INSTANCE</Name>
       <APILanguage>java</APILanguage>
       <Type>data</Type>
-      <Scope>org.lflang.target.property.ExternalRuntimePathProperty</Scope>
-    </TokenIdentifier>
-    <Path>classorg_1_1lflang_1_1target_1_1property_1_1ExternalRuntimePathProperty.html</Path>
-    <Anchor>a7afe9456a23b0f359a695d5e858be0cc</Anchor>
-  </Token>
-  <Token>
-    <TokenIdentifier>
-      <Name>INSTANCE</Name>
-      <APILanguage>java</APILanguage>
-      <Type>data</Type>
       <Scope>org.lflang.target.property.FastProperty</Scope>
     </TokenIdentifier>
     <Path>classorg_1_1lflang_1_1target_1_1property_1_1FastProperty.html</Path>
@@ -30713,6 +30724,16 @@
     </TokenIdentifier>
     <Path>classorg_1_1lflang_1_1target_1_1property_1_1Ros2Property.html</Path>
     <Anchor>ad4c5d6a6edb3934d0d39b12db3dc0735</Anchor>
+  </Token>
+  <Token>
+    <TokenIdentifier>
+      <Name>INSTANCE</Name>
+      <APILanguage>java</APILanguage>
+      <Type>data</Type>
+      <Scope>org.lflang.target.property.RuntimePathProperty</Scope>
+    </TokenIdentifier>
+    <Path>classorg_1_1lflang_1_1target_1_1property_1_1RuntimePathProperty.html</Path>
+    <Anchor>a10b2f78c5a71c233c908bc554c5c1bb7</Anchor>
   </Token>
   <Token>
     <TokenIdentifier>
@@ -32125,6 +32146,50 @@
   </Token>
   <Token>
     <TokenIdentifier>
+      <Name>isVerbose</Name>
+      <APILanguage>java</APILanguage>
+      <Type>instm</Type>
+      <Scope>org.lflang.federated.generator.LineAdjustingMessageReporter</Scope>
+    </TokenIdentifier>
+    <Path>classorg_1_1lflang_1_1federated_1_1generator_1_1LineAdjustingMessageReporter.html</Path>
+    <Anchor>aab101d2c00791ed96397dd12c3e2905c</Anchor>
+    <DeclaredIn>LineAdjustingMessageReporter.java</DeclaredIn>
+  </Token>
+  <Token>
+    <TokenIdentifier>
+      <Name>isVerbose</Name>
+      <APILanguage>java</APILanguage>
+      <Type>instm</Type>
+      <Scope>org.lflang.federated.generator.SynchronizedMessageReporter</Scope>
+    </TokenIdentifier>
+    <Path>classorg_1_1lflang_1_1federated_1_1generator_1_1SynchronizedMessageReporter.html</Path>
+    <Anchor>a152d72ceb24c8eb51336ed31b8c170a6</Anchor>
+    <DeclaredIn>SynchronizedMessageReporter.java</DeclaredIn>
+  </Token>
+  <Token>
+    <TokenIdentifier>
+      <Name>isVerbose</Name>
+      <APILanguage>java</APILanguage>
+      <Type>instm</Type>
+      <Scope>org.lflang.MessageReporter</Scope>
+    </TokenIdentifier>
+    <Path>interfaceorg_1_1lflang_1_1MessageReporter.html</Path>
+    <Anchor>a285af9f8212e87c28e944c0f47fc81b3</Anchor>
+    <DeclaredIn>MessageReporter.java</DeclaredIn>
+  </Token>
+  <Token>
+    <TokenIdentifier>
+      <Name>isVerbose</Name>
+      <APILanguage>java</APILanguage>
+      <Type>instm</Type>
+      <Scope>org.lflang.MessageReporterBase</Scope>
+    </TokenIdentifier>
+    <Path>classorg_1_1lflang_1_1MessageReporterBase.html</Path>
+    <Anchor>a8136f5a06345979ab3bb10bad3ecf53f</Anchor>
+    <DeclaredIn>MessageReporterBase.java</DeclaredIn>
+  </Token>
+  <Token>
+    <TokenIdentifier>
       <Name>isWindows</Name>
       <APILanguage>java</APILanguage>
       <Type>clm</Type>
@@ -32251,16 +32316,6 @@
     </TokenIdentifier>
     <Path>classorg_1_1lflang_1_1cli_1_1LfcCliTest.html</Path>
     <Anchor>a4777dc28e3f1fd70b061eff8c770deb2</Anchor>
-  </Token>
-  <Token>
-    <TokenIdentifier>
-      <Name>jsonFile</Name>
-      <APILanguage>java</APILanguage>
-      <Type>data</Type>
-      <Scope>org.lflang.cli.CliBase.MutuallyExclusive</Scope>
-    </TokenIdentifier>
-    <Path>classorg_1_1lflang_1_1cli_1_1CliBase_1_1MutuallyExclusive.html</Path>
-    <Anchor>add3ae6fbf4f99b6d76721613b4b2df95</Anchor>
   </Token>
   <Token>
     <TokenIdentifier>
@@ -35116,17 +35171,6 @@
       <Name>name</Name>
       <APILanguage>java</APILanguage>
       <Type>instm</Type>
-      <Scope>org.lflang.target.property.ExternalRuntimePathProperty</Scope>
-    </TokenIdentifier>
-    <Path>classorg_1_1lflang_1_1target_1_1property_1_1ExternalRuntimePathProperty.html</Path>
-    <Anchor>ada4c064007db2611b53e7f96bd8ad2f5</Anchor>
-    <DeclaredIn>ExternalRuntimePathProperty.java</DeclaredIn>
-  </Token>
-  <Token>
-    <TokenIdentifier>
-      <Name>name</Name>
-      <APILanguage>java</APILanguage>
-      <Type>instm</Type>
       <Scope>org.lflang.target.property.FastProperty</Scope>
     </TokenIdentifier>
     <Path>classorg_1_1lflang_1_1target_1_1property_1_1FastProperty.html</Path>
@@ -35275,6 +35319,17 @@
     <Path>classorg_1_1lflang_1_1target_1_1property_1_1Ros2Property.html</Path>
     <Anchor>a0c72e69c7032905e36184ea5f09b4835</Anchor>
     <DeclaredIn>Ros2Property.java</DeclaredIn>
+  </Token>
+  <Token>
+    <TokenIdentifier>
+      <Name>name</Name>
+      <APILanguage>java</APILanguage>
+      <Type>instm</Type>
+      <Scope>org.lflang.target.property.RuntimePathProperty</Scope>
+    </TokenIdentifier>
+    <Path>classorg_1_1lflang_1_1target_1_1property_1_1RuntimePathProperty.html</Path>
+    <Anchor>a055bbd27ddf198ef76e66f18c04ea1a3</Anchor>
+    <DeclaredIn>RuntimePathProperty.java</DeclaredIn>
   </Token>
   <Token>
     <TokenIdentifier>
@@ -43041,11 +43096,55 @@
       <Name>setVerbose</Name>
       <APILanguage>java</APILanguage>
       <Type>instm</Type>
+      <Scope>org.lflang.federated.generator.LineAdjustingMessageReporter</Scope>
+    </TokenIdentifier>
+    <Path>classorg_1_1lflang_1_1federated_1_1generator_1_1LineAdjustingMessageReporter.html</Path>
+    <Anchor>a1ada9e9e175dd3ca23a18860fcdeda8b</Anchor>
+    <DeclaredIn>LineAdjustingMessageReporter.java</DeclaredIn>
+  </Token>
+  <Token>
+    <TokenIdentifier>
+      <Name>setVerbose</Name>
+      <APILanguage>java</APILanguage>
+      <Type>instm</Type>
+      <Scope>org.lflang.federated.generator.SynchronizedMessageReporter</Scope>
+    </TokenIdentifier>
+    <Path>classorg_1_1lflang_1_1federated_1_1generator_1_1SynchronizedMessageReporter.html</Path>
+    <Anchor>a743ed33a68eb5157df4b3aec45714a1c</Anchor>
+    <DeclaredIn>SynchronizedMessageReporter.java</DeclaredIn>
+  </Token>
+  <Token>
+    <TokenIdentifier>
+      <Name>setVerbose</Name>
+      <APILanguage>java</APILanguage>
+      <Type>instm</Type>
       <Scope>org.lflang.generator.GeneratorCommandFactory</Scope>
     </TokenIdentifier>
     <Path>classorg_1_1lflang_1_1generator_1_1GeneratorCommandFactory.html</Path>
     <Anchor>a53b05712986d7e6a539bbfd4ee88389b</Anchor>
     <DeclaredIn>GeneratorCommandFactory.java</DeclaredIn>
+  </Token>
+  <Token>
+    <TokenIdentifier>
+      <Name>setVerbose</Name>
+      <APILanguage>java</APILanguage>
+      <Type>instm</Type>
+      <Scope>org.lflang.MessageReporter</Scope>
+    </TokenIdentifier>
+    <Path>interfaceorg_1_1lflang_1_1MessageReporter.html</Path>
+    <Anchor>ad68a119b46e63fed2a8398560c534bf1</Anchor>
+    <DeclaredIn>MessageReporter.java</DeclaredIn>
+  </Token>
+  <Token>
+    <TokenIdentifier>
+      <Name>setVerbose</Name>
+      <APILanguage>java</APILanguage>
+      <Type>instm</Type>
+      <Scope>org.lflang.MessageReporterBase</Scope>
+    </TokenIdentifier>
+    <Path>classorg_1_1lflang_1_1MessageReporterBase.html</Path>
+    <Anchor>ae3326c1feacf6a0bb67a12dd0807e247</Anchor>
+    <DeclaredIn>MessageReporterBase.java</DeclaredIn>
   </Token>
   <Token>
     <TokenIdentifier>
@@ -43209,6 +43308,17 @@
     </TokenIdentifier>
     <Path>classorg_1_1lflang_1_1federated_1_1extensions_1_1CExtensionUtils.html</Path>
     <Anchor>adc489d4e31dcbaadcbee01b95e82a94f</Anchor>
+  </Token>
+  <Token>
+    <TokenIdentifier>
+      <Name>shouldSuppressOutput</Name>
+      <APILanguage>java</APILanguage>
+      <Type>clm</Type>
+      <Scope>org.lflang.generator.GeneratorCommandFactory</Scope>
+    </TokenIdentifier>
+    <Path>classorg_1_1lflang_1_1generator_1_1GeneratorCommandFactory.html</Path>
+    <Anchor>a0e8460a0ef5d3dbf4a33f4e327584093</Anchor>
+    <DeclaredIn>GeneratorCommandFactory.java</DeclaredIn>
   </Token>
   <Token>
     <TokenIdentifier>
@@ -45537,6 +45647,17 @@
   </Token>
   <Token>
     <TokenIdentifier>
+      <Name>testFederatedOutputPath</Name>
+      <APILanguage>java</APILanguage>
+      <Type>instm</Type>
+      <Scope>org.lflang.cli.LfcCliTest</Scope>
+    </TokenIdentifier>
+    <Path>classorg_1_1lflang_1_1cli_1_1LfcCliTest.html</Path>
+    <Anchor>a3a371aef2ef4202b1849ff44660b76ed</Anchor>
+    <DeclaredIn>LfcCliTest.java</DeclaredIn>
+  </Token>
+  <Token>
+    <TokenIdentifier>
       <Name>testFederation</Name>
       <APILanguage>java</APILanguage>
       <Type>instm</Type>
@@ -45754,6 +45875,17 @@
     <Path>classorg_1_1lflang_1_1tests_1_1compiler_1_1LinguaFrancaValidationTest.html</Path>
     <Anchor>a37d9b900d622315337cdede3e78f8fa4</Anchor>
     <DeclaredIn>LinguaFrancaValidationTest.java</DeclaredIn>
+  </Token>
+  <Token>
+    <TokenIdentifier>
+      <Name>testLegacyRuntimeOptionNames</Name>
+      <APILanguage>java</APILanguage>
+      <Type>instm</Type>
+      <Scope>org.lflang.cli.LfcCliTest</Scope>
+    </TokenIdentifier>
+    <Path>classorg_1_1lflang_1_1cli_1_1LfcCliTest.html</Path>
+    <Anchor>ad7d53e2ae1926bf69c39422a660a84ef</Anchor>
+    <DeclaredIn>LfcCliTest.java</DeclaredIn>
   </Token>
   <Token>
     <TokenIdentifier>
@@ -46390,6 +46522,17 @@
     <Path>classorg_1_1lflang_1_1cli_1_1LfdCliTest.html</Path>
     <Anchor>a04391d8167713542f7be44e9e45bb4e4</Anchor>
     <DeclaredIn>LfdCliTest.java</DeclaredIn>
+  </Token>
+  <Token>
+    <TokenIdentifier>
+      <Name>testVerboseArg</Name>
+      <APILanguage>java</APILanguage>
+      <Type>instm</Type>
+      <Scope>org.lflang.cli.LfcCliTest</Scope>
+    </TokenIdentifier>
+    <Path>classorg_1_1lflang_1_1cli_1_1LfcCliTest.html</Path>
+    <Anchor>a96420b37ee3fe7d39a30329bdabeefc5</Anchor>
+    <DeclaredIn>LfcCliTest.java</DeclaredIn>
   </Token>
   <Token>
     <TokenIdentifier>
@@ -51172,6 +51315,28 @@
   </Token>
   <Token>
     <TokenIdentifier>
+      <Name>verbose</Name>
+      <APILanguage>java</APILanguage>
+      <Type>instm</Type>
+      <Scope>org.lflang.MessageReporter.Stage2</Scope>
+    </TokenIdentifier>
+    <Path>interfaceorg_1_1lflang_1_1MessageReporter_1_1Stage2.html</Path>
+    <Anchor>a873aa41ffd321bacedd9b8bc4fd3f9fc</Anchor>
+    <DeclaredIn>MessageReporter.java</DeclaredIn>
+  </Token>
+  <Token>
+    <TokenIdentifier>
+      <Name>verbose</Name>
+      <APILanguage>java</APILanguage>
+      <Type>instm</Type>
+      <Scope>org.lflang.MessageReporter</Scope>
+    </TokenIdentifier>
+    <Path>interfaceorg_1_1lflang_1_1MessageReporter.html</Path>
+    <Anchor>a0d7bcd1e26bc6121a94b3e8a6a7bd031</Anchor>
+    <DeclaredIn>MessageReporter.java</DeclaredIn>
+  </Token>
+  <Token>
+    <TokenIdentifier>
       <Name>VERIFIER</Name>
       <APILanguage>java</APILanguage>
       <Type>data</Type>
@@ -55037,7 +55202,7 @@
       <Scope>org.lflang.generator</Scope>
     </TokenIdentifier>
     <Path>group__Generator.html</Path>
-    <Anchor>gafe0f6415f88e4d19311019f3a8908b0a</Anchor>
+    <Anchor>gaa73335afa191a8c68dc83641c05c7ecc</Anchor>
     <DeclaredIn>GeneratorArguments.java</DeclaredIn>
   </Token>
   <Token>

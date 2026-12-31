@@ -7168,9 +7168,9 @@
     </member>
     <member kind="variable" protection="package">
       <type>Path</type>
-      <name>jsonFile</name>
+      <name>file</name>
       <anchorfile>classorg_1_1lflang_1_1cli_1_1CliBase_1_1MutuallyExclusive.html</anchorfile>
-      <anchor>add3ae6fbf4f99b6d76721613b4b2df95</anchor>
+      <anchor>a7d803051f7a650cc3c5101fde2734195</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable" protection="package">
@@ -7416,6 +7416,13 @@
     <class kind="class">org::lflang::cli::LfcCliTest::LfcTestFixture</class>
     <member kind="function">
       <type>void</type>
+      <name>testFederatedOutputPath</name>
+      <anchorfile>classorg_1_1lflang_1_1cli_1_1LfcCliTest.html</anchorfile>
+      <anchor>a3a371aef2ef4202b1849ff44660b76ed</anchor>
+      <arglist>(@TempDir Path tempDir)</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
       <name>testGeneratorArgs</name>
       <anchorfile>classorg_1_1lflang_1_1cli_1_1LfcCliTest.html</anchorfile>
       <anchor>a623d5b83cd2139f9badc2a5453bddaf8</anchor>
@@ -7458,10 +7465,24 @@
     </member>
     <member kind="function">
       <type>void</type>
+      <name>testLegacyRuntimeOptionNames</name>
+      <anchorfile>classorg_1_1lflang_1_1cli_1_1LfcCliTest.html</anchorfile>
+      <anchor>ad7d53e2ae1926bf69c39422a660a84ef</anchor>
+      <arglist>(@TempDir Path tempDir)</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
       <name>testMutuallyExclusiveCliArgs</name>
       <anchorfile>classorg_1_1lflang_1_1cli_1_1LfcCliTest.html</anchorfile>
       <anchor>a035f735f8cd47d80bcb411a6ac1b5c75</anchor>
       <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>testVerboseArg</name>
+      <anchorfile>classorg_1_1lflang_1_1cli_1_1LfcCliTest.html</anchorfile>
+      <anchor>a96420b37ee3fe7d39a30329bdabeefc5</anchor>
+      <arglist>(@TempDir Path tempDir)</arglist>
     </member>
     <member kind="function">
       <type>void</type>
@@ -8320,11 +8341,32 @@
       <arglist>()</arglist>
     </member>
     <member kind="function">
+      <type>boolean</type>
+      <name>isVerbose</name>
+      <anchorfile>classorg_1_1lflang_1_1MessageReporterBase.html</anchorfile>
+      <anchor>a8136f5a06345979ab3bb10bad3ecf53f</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
       <type>Stage2</type>
       <name>nowhere</name>
       <anchorfile>classorg_1_1lflang_1_1MessageReporterBase.html</anchorfile>
       <anchor>a6d8e986624a920121b5c6a165f3073a4</anchor>
       <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>setVerbose</name>
+      <anchorfile>classorg_1_1lflang_1_1MessageReporterBase.html</anchorfile>
+      <anchor>ae3326c1feacf6a0bb67a12dd0807e247</anchor>
+      <arglist>(boolean verbose)</arglist>
+    </member>
+    <member kind="function">
+      <type>default void</type>
+      <name>verbose</name>
+      <anchorfile>interfaceorg_1_1lflang_1_1MessageReporter.html</anchorfile>
+      <anchor>a0d7bcd1e26bc6121a94b3e8a6a7bd031</anchor>
+      <arglist>(String message)</arglist>
     </member>
     <member kind="function" protection="protected">
       <type>void</type>
@@ -8547,11 +8589,32 @@
       <arglist>()</arglist>
     </member>
     <member kind="function">
+      <type>boolean</type>
+      <name>isVerbose</name>
+      <anchorfile>classorg_1_1lflang_1_1MessageReporterBase.html</anchorfile>
+      <anchor>a8136f5a06345979ab3bb10bad3ecf53f</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
       <type>Stage2</type>
       <name>nowhere</name>
       <anchorfile>classorg_1_1lflang_1_1MessageReporterBase.html</anchorfile>
       <anchor>a6d8e986624a920121b5c6a165f3073a4</anchor>
       <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>setVerbose</name>
+      <anchorfile>classorg_1_1lflang_1_1MessageReporterBase.html</anchorfile>
+      <anchor>ae3326c1feacf6a0bb67a12dd0807e247</anchor>
+      <arglist>(boolean verbose)</arglist>
+    </member>
+    <member kind="function">
+      <type>default void</type>
+      <name>verbose</name>
+      <anchorfile>interfaceorg_1_1lflang_1_1MessageReporter.html</anchorfile>
+      <anchor>a0d7bcd1e26bc6121a94b3e8a6a7bd031</anchor>
+      <arglist>(String message)</arglist>
     </member>
     <member kind="function" protection="protected">
       <type>void</type>
@@ -10700,11 +10763,32 @@
       <arglist>()</arglist>
     </member>
     <member kind="function">
+      <type>boolean</type>
+      <name>isVerbose</name>
+      <anchorfile>classorg_1_1lflang_1_1MessageReporterBase.html</anchorfile>
+      <anchor>a8136f5a06345979ab3bb10bad3ecf53f</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
       <type>Stage2</type>
       <name>nowhere</name>
       <anchorfile>classorg_1_1lflang_1_1MessageReporterBase.html</anchorfile>
       <anchor>a6d8e986624a920121b5c6a165f3073a4</anchor>
       <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>setVerbose</name>
+      <anchorfile>classorg_1_1lflang_1_1MessageReporterBase.html</anchorfile>
+      <anchor>ae3326c1feacf6a0bb67a12dd0807e247</anchor>
+      <arglist>(boolean verbose)</arglist>
+    </member>
+    <member kind="function">
+      <type>default void</type>
+      <name>verbose</name>
+      <anchorfile>interfaceorg_1_1lflang_1_1MessageReporter.html</anchorfile>
+      <anchor>a0d7bcd1e26bc6121a94b3e8a6a7bd031</anchor>
+      <arglist>(String message)</arglist>
     </member>
     <member kind="function" protection="protected">
       <type>void</type>
@@ -12203,8 +12287,8 @@
       <type>void</type>
       <name>doClean</name>
       <anchorfile>classorg_1_1lflang_1_1federated_1_1generator_1_1FederationFileConfig.html</anchorfile>
-      <anchor>a914796cb9cc0e5bc5eb4b5b88af27318</anchor>
-      <arglist>()</arglist>
+      <anchor>aa3d1075ffe476b3b20ce7d2a48e820a1</anchor>
+      <arglist>(MessageReporter messageReporter)</arglist>
     </member>
     <member kind="function">
       <type></type>
@@ -12702,6 +12786,13 @@
       <arglist>()</arglist>
     </member>
     <member kind="function">
+      <type>boolean</type>
+      <name>isVerbose</name>
+      <anchorfile>classorg_1_1lflang_1_1federated_1_1generator_1_1LineAdjustingMessageReporter.html</anchorfile>
+      <anchor>aab101d2c00791ed96397dd12c3e2905c</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
       <type></type>
       <name>LineAdjustingMessageReporter</name>
       <anchorfile>classorg_1_1lflang_1_1federated_1_1generator_1_1LineAdjustingMessageReporter.html</anchorfile>
@@ -12714,6 +12805,20 @@
       <anchorfile>classorg_1_1lflang_1_1federated_1_1generator_1_1LineAdjustingMessageReporter.html</anchorfile>
       <anchor>a12352d8cf7ba62ef49511c8621ad6ee6</anchor>
       <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>setVerbose</name>
+      <anchorfile>classorg_1_1lflang_1_1federated_1_1generator_1_1LineAdjustingMessageReporter.html</anchorfile>
+      <anchor>a1ada9e9e175dd3ca23a18860fcdeda8b</anchor>
+      <arglist>(boolean verbose)</arglist>
+    </member>
+    <member kind="function">
+      <type>default void</type>
+      <name>verbose</name>
+      <anchorfile>interfaceorg_1_1lflang_1_1MessageReporter.html</anchorfile>
+      <anchor>a0d7bcd1e26bc6121a94b3e8a6a7bd031</anchor>
+      <arglist>(String message)</arglist>
     </member>
   </compound>
   <compound kind="class">
@@ -12823,6 +12928,13 @@
       <arglist>()</arglist>
     </member>
     <member kind="function">
+      <type>synchronized boolean</type>
+      <name>isVerbose</name>
+      <anchorfile>classorg_1_1lflang_1_1federated_1_1generator_1_1SynchronizedMessageReporter.html</anchorfile>
+      <anchor>a152d72ceb24c8eb51336ed31b8c170a6</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
       <type>Stage2</type>
       <name>nowhere</name>
       <anchorfile>classorg_1_1lflang_1_1MessageReporterBase.html</anchorfile>
@@ -12830,11 +12942,25 @@
       <arglist>()</arglist>
     </member>
     <member kind="function">
+      <type>synchronized void</type>
+      <name>setVerbose</name>
+      <anchorfile>classorg_1_1lflang_1_1federated_1_1generator_1_1SynchronizedMessageReporter.html</anchorfile>
+      <anchor>a743ed33a68eb5157df4b3aec45714a1c</anchor>
+      <arglist>(boolean verbose)</arglist>
+    </member>
+    <member kind="function">
       <type></type>
       <name>SynchronizedMessageReporter</name>
       <anchorfile>classorg_1_1lflang_1_1federated_1_1generator_1_1SynchronizedMessageReporter.html</anchorfile>
       <anchor>a7d26569486a92a224ccdba3f9f03f2ac</anchor>
       <arglist>(MessageReporter parent)</arglist>
+    </member>
+    <member kind="function">
+      <type>default void</type>
+      <name>verbose</name>
+      <anchorfile>interfaceorg_1_1lflang_1_1MessageReporter.html</anchorfile>
+      <anchor>a0d7bcd1e26bc6121a94b3e8a6a7bd031</anchor>
+      <arglist>(String message)</arglist>
     </member>
     <member kind="function" protection="protected">
       <type>synchronized void</type>
@@ -13805,8 +13931,8 @@
       <type>void</type>
       <name>doClean</name>
       <anchorfile>classorg_1_1lflang_1_1FileConfig.html</anchorfile>
-      <anchor>a2f3cedf4124e5cc9292abc749a636c50</anchor>
-      <arglist>()</arglist>
+      <anchor>adfd29e2a90ddb44f26a4a9543751252c</anchor>
+      <arglist>(MessageReporter messageReporter)</arglist>
     </member>
     <member kind="function">
       <type></type>
@@ -14753,8 +14879,8 @@
       <type>void</type>
       <name>doClean</name>
       <anchorfile>classorg_1_1lflang_1_1FileConfig.html</anchorfile>
-      <anchor>a2f3cedf4124e5cc9292abc749a636c50</anchor>
-      <arglist>()</arglist>
+      <anchor>adfd29e2a90ddb44f26a4a9543751252c</anchor>
+      <arglist>(MessageReporter messageReporter)</arglist>
     </member>
     <member kind="function">
       <type>LFCommand</type>
@@ -18261,6 +18387,13 @@
     <name>org::lflang::generator::GeneratorCommandFactory</name>
     <filename>classorg_1_1lflang_1_1generator_1_1GeneratorCommandFactory.html</filename>
     <member kind="function">
+      <type>void</type>
+      <name>configureFor</name>
+      <anchorfile>classorg_1_1lflang_1_1generator_1_1GeneratorCommandFactory.html</anchorfile>
+      <anchor>a43bb199acd6bb1ef1e3d7b102a7309e7</anchor>
+      <arglist>(LFGeneratorContext context)</arglist>
+    </member>
+    <member kind="function">
       <type>LFCommand</type>
       <name>createCommand</name>
       <anchorfile>classorg_1_1lflang_1_1generator_1_1GeneratorCommandFactory.html</anchorfile>
@@ -18308,6 +18441,13 @@
       <anchorfile>classorg_1_1lflang_1_1generator_1_1GeneratorCommandFactory.html</anchorfile>
       <anchor>a53b05712986d7e6a539bbfd4ee88389b</anchor>
       <arglist>()</arglist>
+    </member>
+    <member kind="function" static="yes">
+      <type>static boolean</type>
+      <name>shouldSuppressOutput</name>
+      <anchorfile>classorg_1_1lflang_1_1generator_1_1GeneratorCommandFactory.html</anchorfile>
+      <anchor>a0e8460a0ef5d3dbf4a33f4e327584093</anchor>
+      <arglist>(LFGeneratorContext context, MessageReporter messageReporter)</arglist>
     </member>
     <member kind="variable" protection="protected">
       <type>final FileConfig</type>
@@ -18726,6 +18866,13 @@
       <arglist>()</arglist>
     </member>
     <member kind="function">
+      <type>boolean</type>
+      <name>isVerbose</name>
+      <anchorfile>classorg_1_1lflang_1_1MessageReporterBase.html</anchorfile>
+      <anchor>a8136f5a06345979ab3bb10bad3ecf53f</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
       <type></type>
       <name>LanguageServerMessageReporter</name>
       <anchorfile>classorg_1_1lflang_1_1generator_1_1LanguageServerMessageReporter.html</anchorfile>
@@ -18745,6 +18892,20 @@
       <anchorfile>classorg_1_1lflang_1_1generator_1_1LanguageServerMessageReporter.html</anchorfile>
       <anchor>ae8635a3563eaaa199b3931edcbfacb68</anchor>
       <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>setVerbose</name>
+      <anchorfile>classorg_1_1lflang_1_1MessageReporterBase.html</anchorfile>
+      <anchor>ae3326c1feacf6a0bb67a12dd0807e247</anchor>
+      <arglist>(boolean verbose)</arglist>
+    </member>
+    <member kind="function">
+      <type>default void</type>
+      <name>verbose</name>
+      <anchorfile>interfaceorg_1_1lflang_1_1MessageReporter.html</anchorfile>
+      <anchor>a0d7bcd1e26bc6121a94b3e8a6a7bd031</anchor>
+      <arglist>(String message)</arglist>
     </member>
     <member kind="function" static="yes">
       <type>static void</type>
@@ -20452,8 +20613,8 @@
       <type>void</type>
       <name>doClean</name>
       <anchorfile>classorg_1_1lflang_1_1FileConfig.html</anchorfile>
-      <anchor>a2f3cedf4124e5cc9292abc749a636c50</anchor>
-      <arglist>()</arglist>
+      <anchor>adfd29e2a90ddb44f26a4a9543751252c</anchor>
+      <arglist>(MessageReporter messageReporter)</arglist>
     </member>
     <member kind="function">
       <type>LFCommand</type>
@@ -26235,11 +26396,32 @@
       <arglist>()</arglist>
     </member>
     <member kind="function">
+      <type>default boolean</type>
+      <name>isVerbose</name>
+      <anchorfile>interfaceorg_1_1lflang_1_1MessageReporter.html</anchorfile>
+      <anchor>a285af9f8212e87c28e944c0f47fc81b3</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
       <type>Stage2</type>
       <name>nowhere</name>
       <anchorfile>interfaceorg_1_1lflang_1_1MessageReporter.html</anchorfile>
       <anchor>a7afdb16413e8fdddbc7d4c53fdd81f0f</anchor>
       <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>default void</type>
+      <name>setVerbose</name>
+      <anchorfile>interfaceorg_1_1lflang_1_1MessageReporter.html</anchorfile>
+      <anchor>ad68a119b46e63fed2a8398560c534bf1</anchor>
+      <arglist>(boolean verbose)</arglist>
+    </member>
+    <member kind="function">
+      <type>default void</type>
+      <name>verbose</name>
+      <anchorfile>interfaceorg_1_1lflang_1_1MessageReporter.html</anchorfile>
+      <anchor>a0d7bcd1e26bc6121a94b3e8a6a7bd031</anchor>
+      <arglist>(String message)</arglist>
     </member>
   </compound>
   <compound kind="interface">
@@ -26265,6 +26447,13 @@
       <anchorfile>interfaceorg_1_1lflang_1_1MessageReporter_1_1Stage2.html</anchorfile>
       <anchor>ad34647f0220f80d320fcf34c91f52e9f</anchor>
       <arglist>(DiagnosticSeverity severity, String message)</arglist>
+    </member>
+    <member kind="function">
+      <type>default void</type>
+      <name>verbose</name>
+      <anchorfile>interfaceorg_1_1lflang_1_1MessageReporter_1_1Stage2.html</anchorfile>
+      <anchor>a873aa41ffd321bacedd9b8bc4fd3f9fc</anchor>
+      <arglist>(String message)</arglist>
     </member>
     <member kind="function">
       <type>default void</type>
@@ -26342,11 +26531,32 @@
       <arglist>()</arglist>
     </member>
     <member kind="function">
+      <type>boolean</type>
+      <name>isVerbose</name>
+      <anchorfile>classorg_1_1lflang_1_1MessageReporterBase.html</anchorfile>
+      <anchor>a8136f5a06345979ab3bb10bad3ecf53f</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
       <type>Stage2</type>
       <name>nowhere</name>
       <anchorfile>classorg_1_1lflang_1_1MessageReporterBase.html</anchorfile>
       <anchor>a6d8e986624a920121b5c6a165f3073a4</anchor>
       <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>setVerbose</name>
+      <anchorfile>classorg_1_1lflang_1_1MessageReporterBase.html</anchorfile>
+      <anchor>ae3326c1feacf6a0bb67a12dd0807e247</anchor>
+      <arglist>(boolean verbose)</arglist>
+    </member>
+    <member kind="function">
+      <type>default void</type>
+      <name>verbose</name>
+      <anchorfile>interfaceorg_1_1lflang_1_1MessageReporter.html</anchorfile>
+      <anchor>a0d7bcd1e26bc6121a94b3e8a6a7bd031</anchor>
+      <arglist>(String message)</arglist>
     </member>
     <member kind="function" protection="protected">
       <type></type>
@@ -29750,151 +29960,6 @@
     </member>
   </compound>
   <compound kind="class">
-    <name>org::lflang::target::property::ExternalRuntimePathProperty</name>
-    <filename>classorg_1_1lflang_1_1target_1_1property_1_1ExternalRuntimePathProperty.html</filename>
-    <base>org.lflang.target.property.StringProperty</base>
-    <member kind="function">
-      <type>Optional&lt; Element &gt;</type>
-      <name>astElementFromConfig</name>
-      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
-      <anchor>a6a5c01889646675b2403aba03a9561b1</anchor>
-      <arglist>(TargetConfig config)</arglist>
-    </member>
-    <member kind="function">
-      <type>boolean</type>
-      <name>checkType</name>
-      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
-      <anchor>ad2943097a2b239aecb9c0bf4eb2968f6</anchor>
-      <arglist>(KeyValuePair pair, MessageReporter reporter)</arglist>
-    </member>
-    <member kind="function">
-      <type>boolean</type>
-      <name>equals</name>
-      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
-      <anchor>a204b717061ca87ddd71cbc866440af5c</anchor>
-      <arglist>(Object obj)</arglist>
-    </member>
-    <member kind="function">
-      <type>String</type>
-      <name>fromAst</name>
-      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1StringProperty.html</anchorfile>
-      <anchor>a1399e7174c14f2293e7dbc8e9e7886cc</anchor>
-      <arglist>(Element node, MessageReporter reporter)</arglist>
-    </member>
-    <member kind="function">
-      <type>int</type>
-      <name>hashCode</name>
-      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
-      <anchor>a29acc44b1e353f4638f22bb3289d7338</anchor>
-      <arglist>()</arglist>
-    </member>
-    <member kind="function">
-      <type>String</type>
-      <name>initialValue</name>
-      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1StringProperty.html</anchorfile>
-      <anchor>a30a818f243a7242000bac28eb3995686</anchor>
-      <arglist>()</arglist>
-    </member>
-    <member kind="function">
-      <type>boolean</type>
-      <name>loadFromFederate</name>
-      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
-      <anchor>a887afc08ede48190976f784b8769b7ea</anchor>
-      <arglist>()</arglist>
-    </member>
-    <member kind="function">
-      <type>boolean</type>
-      <name>loadFromFederation</name>
-      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
-      <anchor>a033370849eef3120afd46c4845863e2d</anchor>
-      <arglist>()</arglist>
-    </member>
-    <member kind="function">
-      <type>boolean</type>
-      <name>loadFromImport</name>
-      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
-      <anchor>ab53684f78f96af96841c92187f131488</anchor>
-      <arglist>()</arglist>
-    </member>
-    <member kind="function">
-      <type>String</type>
-      <name>name</name>
-      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1ExternalRuntimePathProperty.html</anchorfile>
-      <anchor>ada4c064007db2611b53e7f96bd8ad2f5</anchor>
-      <arglist>()</arglist>
-    </member>
-    <member kind="function">
-      <type>final void</type>
-      <name>override</name>
-      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
-      <anchor>a2a3ae8487cf2df37b7e3c98a9d594685</anchor>
-      <arglist>(TargetConfig config, T value)</arglist>
-    </member>
-    <member kind="function">
-      <type>Element</type>
-      <name>toAstElement</name>
-      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1StringProperty.html</anchorfile>
-      <anchor>aa1872cfeb3dcc048cce280b8476ad978</anchor>
-      <arglist>(String value)</arglist>
-    </member>
-    <member kind="function">
-      <type>abstract Element</type>
-      <name>toAstElement</name>
-      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
-      <anchor>a7f6fdee8910285230340bcd7a52f3ade</anchor>
-      <arglist>(T value)</arglist>
-    </member>
-    <member kind="function">
-      <type>String</type>
-      <name>toString</name>
-      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
-      <anchor>a80cded89b1d2808e307cd4b9991f887b</anchor>
-      <arglist>()</arglist>
-    </member>
-    <member kind="function">
-      <type>void</type>
-      <name>update</name>
-      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
-      <anchor>a74548a3778514c9c3757ee031dae825c</anchor>
-      <arglist>(TargetConfig config, T value)</arglist>
-    </member>
-    <member kind="function">
-      <type>void</type>
-      <name>validate</name>
-      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
-      <anchor>a05712b0e4f6256710f969dfd27a097f3</anchor>
-      <arglist>(TargetConfig config, MessageReporter reporter)</arglist>
-    </member>
-    <member kind="variable">
-      <type>final S</type>
-      <name>type</name>
-      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
-      <anchor>ae91c05dae9df2fc924ba84e4072e2087</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable" static="yes">
-      <type>static final ExternalRuntimePathProperty</type>
-      <name>INSTANCE</name>
-      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1ExternalRuntimePathProperty.html</anchorfile>
-      <anchor>a7afe9456a23b0f359a695d5e858be0cc</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="function" protection="protected">
-      <type>T</type>
-      <name>fromJSON</name>
-      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
-      <anchor>ac340310011200e10f311d2fe985be828</anchor>
-      <arglist>(JsonElement element, MessageReporter reporter)</arglist>
-    </member>
-    <member kind="function" protection="protected">
-      <type>String</type>
-      <name>fromString</name>
-      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1StringProperty.html</anchorfile>
-      <anchor>a3abf3f3328d85906dd4e3d4e7ee8336e</anchor>
-      <arglist>(String string, MessageReporter reporter)</arglist>
-    </member>
-  </compound>
-  <compound kind="class">
     <name>org::lflang::target::property::FastProperty</name>
     <filename>classorg_1_1lflang_1_1target_1_1property_1_1FastProperty.html</filename>
     <base>org.lflang.target.property.BooleanProperty</base>
@@ -32177,6 +32242,151 @@
       <name>fromString</name>
       <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1BooleanProperty.html</anchorfile>
       <anchor>a76bc4d02a13fde3c3157dbac120b254c</anchor>
+      <arglist>(String string, MessageReporter reporter)</arglist>
+    </member>
+  </compound>
+  <compound kind="class">
+    <name>org::lflang::target::property::RuntimePathProperty</name>
+    <filename>classorg_1_1lflang_1_1target_1_1property_1_1RuntimePathProperty.html</filename>
+    <base>org.lflang.target.property.StringProperty</base>
+    <member kind="function">
+      <type>Optional&lt; Element &gt;</type>
+      <name>astElementFromConfig</name>
+      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
+      <anchor>a6a5c01889646675b2403aba03a9561b1</anchor>
+      <arglist>(TargetConfig config)</arglist>
+    </member>
+    <member kind="function">
+      <type>boolean</type>
+      <name>checkType</name>
+      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
+      <anchor>ad2943097a2b239aecb9c0bf4eb2968f6</anchor>
+      <arglist>(KeyValuePair pair, MessageReporter reporter)</arglist>
+    </member>
+    <member kind="function">
+      <type>boolean</type>
+      <name>equals</name>
+      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
+      <anchor>a204b717061ca87ddd71cbc866440af5c</anchor>
+      <arglist>(Object obj)</arglist>
+    </member>
+    <member kind="function">
+      <type>String</type>
+      <name>fromAst</name>
+      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1StringProperty.html</anchorfile>
+      <anchor>a1399e7174c14f2293e7dbc8e9e7886cc</anchor>
+      <arglist>(Element node, MessageReporter reporter)</arglist>
+    </member>
+    <member kind="function">
+      <type>int</type>
+      <name>hashCode</name>
+      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
+      <anchor>a29acc44b1e353f4638f22bb3289d7338</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>String</type>
+      <name>initialValue</name>
+      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1StringProperty.html</anchorfile>
+      <anchor>a30a818f243a7242000bac28eb3995686</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>boolean</type>
+      <name>loadFromFederate</name>
+      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
+      <anchor>a887afc08ede48190976f784b8769b7ea</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>boolean</type>
+      <name>loadFromFederation</name>
+      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
+      <anchor>a033370849eef3120afd46c4845863e2d</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>boolean</type>
+      <name>loadFromImport</name>
+      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
+      <anchor>ab53684f78f96af96841c92187f131488</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>String</type>
+      <name>name</name>
+      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1RuntimePathProperty.html</anchorfile>
+      <anchor>a055bbd27ddf198ef76e66f18c04ea1a3</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>final void</type>
+      <name>override</name>
+      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
+      <anchor>a2a3ae8487cf2df37b7e3c98a9d594685</anchor>
+      <arglist>(TargetConfig config, T value)</arglist>
+    </member>
+    <member kind="function">
+      <type>Element</type>
+      <name>toAstElement</name>
+      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1StringProperty.html</anchorfile>
+      <anchor>aa1872cfeb3dcc048cce280b8476ad978</anchor>
+      <arglist>(String value)</arglist>
+    </member>
+    <member kind="function">
+      <type>abstract Element</type>
+      <name>toAstElement</name>
+      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
+      <anchor>a7f6fdee8910285230340bcd7a52f3ade</anchor>
+      <arglist>(T value)</arglist>
+    </member>
+    <member kind="function">
+      <type>String</type>
+      <name>toString</name>
+      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
+      <anchor>a80cded89b1d2808e307cd4b9991f887b</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>update</name>
+      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
+      <anchor>a74548a3778514c9c3757ee031dae825c</anchor>
+      <arglist>(TargetConfig config, T value)</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>validate</name>
+      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
+      <anchor>a05712b0e4f6256710f969dfd27a097f3</anchor>
+      <arglist>(TargetConfig config, MessageReporter reporter)</arglist>
+    </member>
+    <member kind="variable">
+      <type>final S</type>
+      <name>type</name>
+      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
+      <anchor>ae91c05dae9df2fc924ba84e4072e2087</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" static="yes">
+      <type>static final RuntimePathProperty</type>
+      <name>INSTANCE</name>
+      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1RuntimePathProperty.html</anchorfile>
+      <anchor>a10b2f78c5a71c233c908bc554c5c1bb7</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="function" protection="protected">
+      <type>T</type>
+      <name>fromJSON</name>
+      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1TargetProperty.html</anchorfile>
+      <anchor>ac340310011200e10f311d2fe985be828</anchor>
+      <arglist>(JsonElement element, MessageReporter reporter)</arglist>
+    </member>
+    <member kind="function" protection="protected">
+      <type>String</type>
+      <name>fromString</name>
+      <anchorfile>classorg_1_1lflang_1_1target_1_1property_1_1StringProperty.html</anchorfile>
+      <anchor>a3abf3f3328d85906dd4e3d4e7ee8336e</anchor>
       <arglist>(String string, MessageReporter reporter)</arglist>
     </member>
   </compound>
@@ -43351,8 +43561,8 @@
       <type>static void</type>
       <name>arduinoDeleteHelper</name>
       <anchorfile>classorg_1_1lflang_1_1util_1_1FileUtil.html</anchorfile>
-      <anchor>a6d88eedffe4c8d070a804a9775bff26f</anchor>
-      <arglist>(Path srcGenPath, boolean threadingOn)</arglist>
+      <anchor>aedba6997fe645c472881771860ca600d</anchor>
+      <arglist>(Path srcGenPath, boolean threadingOn, MessageReporter messageReporter)</arglist>
     </member>
     <member kind="function" static="yes">
       <type>static void</type>
@@ -43428,15 +43638,15 @@
       <type>static void</type>
       <name>delete</name>
       <anchorfile>classorg_1_1lflang_1_1util_1_1FileUtil.html</anchorfile>
-      <anchor>a7f44d0711c0280ab49ddf00fdbd3341f</anchor>
-      <arglist>(Path fileOrDirectory)</arglist>
+      <anchor>a2f4d51d8fa8174ede05beb276125efdc</anchor>
+      <arglist>(Path fileOrDirectory, MessageReporter messageReporter)</arglist>
     </member>
     <member kind="function" static="yes">
       <type>static void</type>
       <name>deleteDirectory</name>
       <anchorfile>classorg_1_1lflang_1_1util_1_1FileUtil.html</anchorfile>
-      <anchor>ac2e9e17c1db8a6f9c4ea663132f15e24</anchor>
-      <arglist>(Path dir)</arglist>
+      <anchor>ae7add189445bd52fdba036d00405238d</anchor>
+      <arglist>(Path dir, MessageReporter messageReporter)</arglist>
     </member>
     <member kind="function" static="yes">
       <type>static Path</type>
@@ -44508,6 +44718,13 @@
       <arglist>()</arglist>
     </member>
     <member kind="function">
+      <type>boolean</type>
+      <name>isVerbose</name>
+      <anchorfile>classorg_1_1lflang_1_1MessageReporterBase.html</anchorfile>
+      <anchor>a8136f5a06345979ab3bb10bad3ecf53f</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
       <type>Stage2</type>
       <name>nowhere</name>
       <anchorfile>classorg_1_1lflang_1_1MessageReporterBase.html</anchorfile>
@@ -44515,11 +44732,25 @@
       <arglist>()</arglist>
     </member>
     <member kind="function">
+      <type>void</type>
+      <name>setVerbose</name>
+      <anchorfile>classorg_1_1lflang_1_1MessageReporterBase.html</anchorfile>
+      <anchor>ae3326c1feacf6a0bb67a12dd0807e247</anchor>
+      <arglist>(boolean verbose)</arglist>
+    </member>
+    <member kind="function">
       <type></type>
       <name>ValidatorMessageReporter</name>
       <anchorfile>classorg_1_1lflang_1_1validation_1_1ValidatorMessageReporter.html</anchorfile>
       <anchor>aea83f2e2ee9a22b0fb8ad803996e3482</anchor>
       <arglist>(ValidationMessageAcceptor acceptor, BaseLFValidator.ValidatorStateAccess stateAccess)</arglist>
+    </member>
+    <member kind="function">
+      <type>default void</type>
+      <name>verbose</name>
+      <anchorfile>interfaceorg_1_1lflang_1_1MessageReporter.html</anchorfile>
+      <anchor>a0d7bcd1e26bc6121a94b3e8a6a7bd031</anchor>
+      <arglist>(String message)</arglist>
     </member>
     <member kind="function" protection="protected">
       <type>void</type>
@@ -44835,8 +45066,8 @@
       <type>record</type>
       <name>GeneratorArguments</name>
       <anchorfile>group__Generator.html</anchorfile>
-      <anchor>gafe0f6415f88e4d19311019f3a8908b0a</anchor>
-      <arglist>(boolean clean, URI externalRuntimeUri, boolean hierarchicalBin, JsonObject jsonObject, boolean lint, boolean quiet, URI rti, List&lt; Argument&lt;?&gt; &gt; overrides)</arglist>
+      <anchor>gaa73335afa191a8c68dc83641c05c7ecc</anchor>
+      <arglist>(boolean clean, URI externalRuntimeUri, boolean hierarchicalBin, JsonObject jsonObject, boolean lint, List&lt; Argument&lt;?&gt; &gt; overrides)</arglist>
     </member>
   </compound>
   <compound kind="namespace">
@@ -44969,7 +45200,6 @@
     <class kind="class">org::lflang::target::property::DNETProperty</class>
     <class kind="class">org::lflang::target::property::DockerProperty</class>
     <class kind="class">org::lflang::target::property::ExportDependencyGraphProperty</class>
-    <class kind="class">org::lflang::target::property::ExternalRuntimePathProperty</class>
     <class kind="class">org::lflang::target::property::FastProperty</class>
     <class kind="class">org::lflang::target::property::FedSetupProperty</class>
     <class kind="class">org::lflang::target::property::FileListProperty</class>
@@ -44985,6 +45215,7 @@
     <class kind="class">org::lflang::target::property::PythonVersionProperty</class>
     <class kind="class">org::lflang::target::property::Ros2DependenciesProperty</class>
     <class kind="class">org::lflang::target::property::Ros2Property</class>
+    <class kind="class">org::lflang::target::property::RuntimePathProperty</class>
     <class kind="class">org::lflang::target::property::RuntimeVersionProperty</class>
     <class kind="class">org::lflang::target::property::RustEditionProperty</class>
     <class kind="class">org::lflang::target::property::RustIncludeProperty</class>
@@ -45284,8 +45515,8 @@
       <type>record</type>
       <name>org.lflang.generator.GeneratorArguments</name>
       <anchorfile>group__Generator.html</anchorfile>
-      <anchor>gafe0f6415f88e4d19311019f3a8908b0a</anchor>
-      <arglist>(boolean clean, URI externalRuntimeUri, boolean hierarchicalBin, JsonObject jsonObject, boolean lint, boolean quiet, URI rti, List&lt; Argument&lt;?&gt; &gt; overrides)</arglist>
+      <anchor>gaa73335afa191a8c68dc83641c05c7ecc</anchor>
+      <arglist>(boolean clean, URI externalRuntimeUri, boolean hierarchicalBin, JsonObject jsonObject, boolean lint, List&lt; Argument&lt;?&gt; &gt; overrides)</arglist>
     </member>
   </compound>
   <compound kind="group">
@@ -46212,7 +46443,6 @@
     <file>DNETProperty.java</file>
     <file>DockerProperty.java</file>
     <file>ExportDependencyGraphProperty.java</file>
-    <file>ExternalRuntimePathProperty.java</file>
     <file>FastProperty.java</file>
     <file>FedSetupProperty.java</file>
     <file>FileListProperty.java</file>
@@ -46228,6 +46458,7 @@
     <file>PythonVersionProperty.java</file>
     <file>Ros2DependenciesProperty.java</file>
     <file>Ros2Property.java</file>
+    <file>RuntimePathProperty.java</file>
     <file>RuntimeVersionProperty.java</file>
     <file>RustEditionProperty.java</file>
     <file>RustIncludeProperty.java</file>
