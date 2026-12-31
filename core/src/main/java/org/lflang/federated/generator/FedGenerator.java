@@ -31,6 +31,7 @@ import org.lflang.AttributeUtils;
 import org.lflang.FileConfig;
 import org.lflang.MessageReporter;
 import org.lflang.ast.ASTUtils;
+import org.lflang.federated.extensions.CExtensionUtils;
 import org.lflang.federated.launcher.FedLauncherGenerator;
 import org.lflang.federated.launcher.RtiConfig;
 import org.lflang.generator.CodeMap;
@@ -48,6 +49,7 @@ import org.lflang.generator.ReactorInstance;
 import org.lflang.generator.RuntimeRange;
 import org.lflang.generator.SendRange;
 import org.lflang.generator.SubContext;
+import org.lflang.generator.c.CSharedRuntimeCompiler;
 import org.lflang.generator.docker.DockerData;
 import org.lflang.generator.docker.FedDockerComposeGenerator;
 import org.lflang.generator.docker.RtiDockerGenerator;
@@ -476,6 +478,9 @@ public class FedGenerator {
         .verbose("******** Using " + numOfCompileThreads + " threads to compile the program.");
     Map<Path, CodeMap> codeMapMap = new ConcurrentHashMap<>();
     List<SubContext> subContexts = Collections.synchronizedList(new ArrayList<>());
+    // Federates that are to be compiled together after code has been generated for all of them.
+    List<CSharedRuntimeCompiler.Federate> sharedRuntimeFederates =
+        Collections.synchronizedList(new ArrayList<>());
     Averager averager = new Averager(federates.size());
     final var threadSafeErrorReporter = new SynchronizedMessageReporter(messageReporter);
     for (int i = 0; i < federates.size(); i++) {
@@ -498,6 +503,15 @@ public class FedGenerator {
             }
             // Disabled Docker for the federate and put federation in charge.
             DockerProperty.INSTANCE.override(subConfig, new DockerOptions(false));
+
+            // If possible, defer compilation so that the federate can share a compiled runtime.
+            // Remote federates are excluded because they are compiled on their own hosts.
+            if (CSharedRuntimeCompiler.isSupported(
+                subConfig, CExtensionUtils.getCMakeIncludeName(fed), context)) {
+              NoCompileProperty.INSTANCE.override(subConfig, true);
+              sharedRuntimeFederates.add(
+                  new CSharedRuntimeCompiler.Federate(subFileConfig, subConfig));
+            }
 
             SubContext subContext =
                 new SubContext(context, IntegratedBuilder.VALIDATED_PERCENT_PROGRESS, 100) {
@@ -538,6 +552,10 @@ public class FedGenerator {
     try {
       if (!compileThreadPool.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS)) {
         context.getErrorReporter().nowhere().error("Timed out while compiling.");
+      } else if (!sharedRuntimeFederates.isEmpty()
+          && !context.getErrorReporter().getErrorsOccurred()
+          && !(context.getCancelIndicator() != null && context.getCancelIndicator().isCanceled())) {
+        CSharedRuntimeCompiler.compile(sharedRuntimeFederates, fileConfig.getSrcGenPath(), context);
       }
     } catch (Exception e) {
       context

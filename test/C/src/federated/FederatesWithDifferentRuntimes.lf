@@ -1,0 +1,98 @@
+/**
+ * Test a federation in which some federates can share a compiled runtime system and others cannot.
+ * The runtime of the federate with modes has to be compiled with support for modes. The other two
+ * federates can share a runtime, but the default number of workers, which is limited by the breadth
+ * of the reaction graph, has to be specific to each of them.
+ */
+target C {
+  timeout: 100 msec
+}
+
+reactor Source {
+  output out: int
+  timer t(0, 10 msec)
+  state count: int = 0
+
+  reaction(t) -> out {=
+    lf_set(out, self->count++);
+  =}
+}
+
+reactor Worker {
+  input in: int
+  output out: int
+
+  reaction(in) -> out {=
+    lf_set(out, in->value);
+  =}
+}
+
+reactor Wide(width: int = 4) {
+  preamble {=
+    extern unsigned int _lf_number_of_workers;
+    extern unsigned int _lf_reaction_graph_breadth;
+  =}
+  input in: int
+  state received: int = 0
+  w = new[width] Worker()
+  (in)+ -> w.in
+
+  reaction(startup) {=
+    if (_lf_reaction_graph_breadth < self->width) {
+      lf_print_error_and_exit("Breadth is %u, but expected at least %d.", _lf_reaction_graph_breadth, self->width);
+    }
+    if (_lf_number_of_workers > _lf_reaction_graph_breadth) {
+      lf_print_error_and_exit("Number of workers is %u, which exceeds the breadth.", _lf_number_of_workers);
+    }
+  =}
+
+  reaction(w.out) {=
+    for (int i = 0; i < self->width; i++) {
+      if (!w[i].out->is_present || w[i].out->value != self->received) {
+        lf_print_error_and_exit("Expected %d from worker %d.", self->received, i);
+      }
+    }
+    self->received++;
+  =}
+
+  reaction(shutdown) {=
+    if (self->received < 10) {
+      lf_print_error_and_exit("Received only %d inputs.", self->received);
+    }
+  =}
+}
+
+reactor Modal {
+  input in: int
+  state switches: int = 0
+
+  reaction(shutdown) {=
+    if (self->switches < 10) {
+      lf_print_error_and_exit("Switched modes only %d times.", self->switches);
+    }
+  =}
+
+  initial mode Even {
+    reaction(in) -> reset(Odd) {=
+      if (in->value % 2 != 0) lf_print_error_and_exit("Unexpected %d in mode Even.", in->value);
+      self->switches++;
+      lf_set_mode(Odd);
+    =}
+  }
+
+  mode Odd {
+    reaction(in) -> reset(Even) {=
+      if (in->value % 2 != 1) lf_print_error_and_exit("Unexpected %d in mode Odd.", in->value);
+      self->switches++;
+      lf_set_mode(Even);
+    =}
+  }
+}
+
+federated reactor {
+  source = new Source()
+  wide = new Wide()
+  modal = new Modal()
+  source.out -> wide.in
+  source.out -> modal.in
+}
