@@ -5,6 +5,8 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.stream.Stream;
 import org.lflang.FileConfig;
 import org.lflang.generator.CodeBuilder;
@@ -46,6 +48,19 @@ public class CCmakeGenerator {
       """;
 
   public static final String MIN_CMAKE_VERSION = "3.19";
+
+  /** CMake variable that is true if an enclosing project provides the reactor-c target. */
+  private static final String SHARED_RUNTIME_VARIABLE = "LF_SHARED_RUNTIME";
+
+  /** The compile definition that is present for all federates. */
+  private static final String FEDERATED_DEFINITION = "FEDERATED";
+
+  /**
+   * Compile definitions that can differ between programs that share a runtime library. On platforms
+   * that support sharing, the runtime must not depend on these at compile time.
+   */
+  static final List<String> PROGRAM_SPECIFIC_DEFINITIONS =
+      List.of("FEDERATE_ID", "LF_REACTION_GRAPH_BREADTH", "NUMBER_OF_WATCHDOGS");
 
   private final FileConfig fileConfig;
   private final List<String> additionalSources;
@@ -238,35 +253,7 @@ public class CCmakeGenerator {
         cMakeCode.newLine();
     }
 
-    // The Test build type is the Debug type plus coverage generation
-    cMakeCode.pr("if(CMAKE_BUILD_TYPE STREQUAL \"Test\")");
-    cMakeCode.pr("  set(CMAKE_BUILD_TYPE \"Debug\")");
-    cMakeCode.pr("  if(CMAKE_C_COMPILER_ID STREQUAL \"GNU\")");
-    cMakeCode.pr("    find_program(LCOV_BIN lcov)");
-    cMakeCode.pr("    if(LCOV_BIN MATCHES \"lcov$\")");
-    cMakeCode.pr(
-        "      set(CMAKE_C_FLAGS \"${CMAKE_C_FLAGS} --coverage -fprofile-arcs -ftest-coverage\")");
-    cMakeCode.pr("      set(CMAKE_EXE_LINKER_FLAGS \"${CMAKE_EXE_LINKER_FLAGS} --coverage\")");
-    cMakeCode.pr("    else()");
-    cMakeCode.pr(
-        "      message(\"Not producing code coverage information since lcov was not found\")");
-    cMakeCode.pr("    endif()");
-    cMakeCode.pr("  else()");
-    cMakeCode.pr(
-        "    message(\"Not producing code coverage information since the selected compiler is no"
-            + " gcc\")");
-    cMakeCode.pr("  endif()");
-    cMakeCode.pr("endif()");
-
-    cMakeCode.pr("# Require C11");
-    cMakeCode.pr("set(CMAKE_C_STANDARD 11)");
-    cMakeCode.pr("set(CMAKE_C_STANDARD_REQUIRED ON)");
-    cMakeCode.newLine();
-
-    cMakeCode.pr("# Require C++17");
-    cMakeCode.pr("set(CMAKE_CXX_STANDARD 17)");
-    cMakeCode.pr("set(CMAKE_CXX_STANDARD_REQUIRED ON)");
-    cMakeCode.newLine();
+    cMakeCode.pr(generateLanguageSettings());
 
     // Set the build type
     cMakeCode.pr("set(DEFAULT_BUILD_TYPE " + targetConfig.get(BuildTypeProperty.INSTANCE) + ")\n");
@@ -298,17 +285,17 @@ public class CCmakeGenerator {
       cMakeCode.pr("set(CMAKE_SYSTEM_NAME " + platformOptions.platform().getcMakeName() + ")");
     }
     cMakeCode.newLine();
+    var definitions = targetConfig.get(CompileDefinitionsProperty.INSTANCE);
+    // Federates with a C target may be built as part of a larger project that provides the runtime.
+    var mayShareRuntime =
+        targetConfig.target == Target.C && definitions.containsKey(FEDERATED_DEFINITION);
     cMakeCode.pr("# Set default values for build parameters\n");
-    targetConfig
-        .get(CompileDefinitionsProperty.INSTANCE)
-        .forEach(
-            (key, value) -> {
-              var v = "TRUE";
-              if (value != null && !value.isEmpty()) {
-                v = value;
-              }
-              cMakeCode.pr("set(" + key + " " + v + " CACHE STRING \"\")\n");
-            });
+    if (mayShareRuntime) {
+      cMakeCode.pr("# If the runtime is shared, then the enclosing project sets these.");
+      cMakeCode.pr("if(NOT " + SHARED_RUNTIME_VARIABLE + ")");
+    }
+    cMakeCode.pr(generateBuildParameters(definitions));
+    if (mayShareRuntime) cMakeCode.pr("endif()");
     // Add trace-plugin data
     if (targetConfig.isSet(TracePluginProperty.INSTANCE)) {
       var tracePlugin = targetConfig.get(TracePluginProperty.INSTANCE);
@@ -368,6 +355,19 @@ public class CCmakeGenerator {
     cMakeCode.pr("endif()");
 
     cMakeCode.pr("target_link_libraries(${LF_MAIN_TARGET} PRIVATE reactor-c)");
+    if (mayShareRuntime) {
+      cMakeCode.pr("if(" + SHARED_RUNTIME_VARIABLE + ")");
+      cMakeCode.pr(
+          "  # A shared runtime does not provide the definitions specific to this federate.");
+      cMakeCode.pr("  target_compile_definitions(${LF_MAIN_TARGET} PRIVATE");
+      for (String key : PROGRAM_SPECIFIC_DEFINITIONS) {
+        if (definitions.containsKey(key)) {
+          cMakeCode.pr("    " + key + "=" + definitions.get(key));
+        }
+      }
+      cMakeCode.pr("    LF_SOURCE_GEN_DIRECTORY=\"${CMAKE_CURRENT_LIST_DIR}\")");
+      cMakeCode.pr("endif()");
+    }
 
     cMakeCode.pr("target_include_directories(${LF_MAIN_TARGET} PUBLIC .)");
     cMakeCode.pr("target_include_directories(${LF_MAIN_TARGET} PUBLIC include/)");
@@ -566,6 +566,90 @@ public class CCmakeGenerator {
   }
 
   /**
+   * Generate a CMakeLists.txt that builds one copy of the runtime and links all the given programs
+   * to it. The programs must agree on all compile definitions other than those in {@link
+   * #PROGRAM_SPECIFIC_DEFINITIONS}.
+   *
+   * @param programs The source directories of the programs, each of which has a CMakeLists.txt
+   *     generated by {@link #generateCMakeCode} and a copy of the runtime sources.
+   * @param definitions The compile definitions of any one of the programs.
+   */
+  static String generateSharedRuntimeCMakeCode(
+      List<Path> programs, Map<String, String> definitions) {
+    var code = new CodeBuilder();
+    code.pr("# Build federates that share a runtime library.");
+    code.pr("cmake_minimum_required(VERSION " + MIN_CMAKE_VERSION + ")");
+    code.pr("project(federates LANGUAGES C)");
+    code.newLine();
+    code.pr(generateLanguageSettings());
+    code.pr("set(CMAKE_INSTALL_MESSAGE NEVER)");
+    code.pr("set(CMAKE_COLOR_DIAGNOSTICS ON)");
+    code.newLine();
+    code.pr("# Tell the federates not to build their own runtime.");
+    code.pr("set(" + SHARED_RUNTIME_VARIABLE + " TRUE)");
+    code.newLine();
+    var sharedDefinitions = new TreeMap<>(definitions);
+    sharedDefinitions.keySet().removeAll(PROGRAM_SPECIFIC_DEFINITIONS);
+    code.pr(generateBuildParameters(sharedDefinitions));
+    code.pr("# All federates have the same runtime sources, so use those of the first one.");
+    code.pr(addSubdirectory(programs.get(0).resolve("core"), "runtime"));
+    code.newLine();
+    for (Path program : programs) {
+      code.pr(addSubdirectory(program, program.getFileName().toString()));
+    }
+    return code.toString();
+  }
+
+  /** Return a CMake command that adds a directory that is not within the project's directory. */
+  private static String addSubdirectory(Path source, String binaryDirectory) {
+    return "add_subdirectory(\""
+        + FileUtil.toUnixString(source)
+        + "\" \"${CMAKE_BINARY_DIR}/"
+        + binaryDirectory
+        + "\")";
+  }
+
+  /** Generate settings for the build type and language standards. */
+  private static String generateLanguageSettings() {
+    return """
+# The Test build type is the Debug type plus coverage generation
+if(CMAKE_BUILD_TYPE STREQUAL "Test")
+  set(CMAKE_BUILD_TYPE "Debug")
+  if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+    find_program(LCOV_BIN lcov)
+    if(LCOV_BIN MATCHES "lcov$")
+      set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} --coverage -fprofile-arcs -ftest-coverage")
+      set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} --coverage")
+    else()
+      message("Not producing code coverage information since lcov was not found")
+    endif()
+  else()
+    message("Not producing code coverage information since the selected compiler is no gcc")
+  endif()
+endif()
+
+# Require C11
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+
+# Require C++17
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+""";
+  }
+
+  /** Generate CMake cache variables for the given compile definitions. */
+  private static String generateBuildParameters(Map<String, String> definitions) {
+    var code = new CodeBuilder();
+    definitions.forEach(
+        (key, value) -> {
+          var v = value == null || value.isEmpty() ? "TRUE" : value;
+          code.pr("set(" + key + " " + v + " CACHE STRING \"\")\n");
+        });
+    return code.toString();
+  }
+
+  /**
    * Convert a CMake list of paths (semicolon-separated) into an absolute-path list.
    *
    * <p>Relative paths are resolved against the directory of the top-level LF file.
@@ -610,7 +694,9 @@ public class CCmakeGenerator {
   private static String setUpMainTarget(
       boolean hasMain, String executableName, Stream<String> cSources) {
     var code = new CodeBuilder();
-    code.pr("add_subdirectory(core)");
+    code.pr("if(NOT " + SHARED_RUNTIME_VARIABLE + ")");
+    code.pr("  add_subdirectory(core)");
+    code.pr("endif()");
     code.newLine();
     code.pr("set(LF_MAIN_TARGET " + executableName + ")");
     code.newLine();

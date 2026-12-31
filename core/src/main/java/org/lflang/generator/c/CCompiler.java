@@ -71,6 +71,16 @@ public class CCompiler {
     this.cppMode = cppMode;
   }
 
+  /** Return the directory that contains the CMakeLists.txt to build. */
+  protected Path getProjectPath() {
+    return fileConfig.getSrcGenPath();
+  }
+
+  /** Return the name of what is being compiled for use in messages. */
+  protected String getProjectName() {
+    return fileConfig.name;
+  }
+
   /**
    * Run the C compiler by invoking cmake and make.
    *
@@ -83,7 +93,7 @@ public class CCompiler {
       throws IOException {
     commandFactory.configureFor(context);
     // Set the build directory to be "build"
-    Path buildPath = fileConfig.getSrcGenPath().resolve("build");
+    Path buildPath = getProjectPath().resolve("build");
     // Remove the previous build directory if it exists to
     // avoid any error residue that can occur in CMake from
     // a previous build.
@@ -162,7 +172,7 @@ public class CCompiler {
             .nowhere()
             .info(
                 "SUCCESS: Compiling generated code for "
-                    + fileConfig.name
+                    + getProjectName()
                     + " finished with no errors.");
       }
       var options = targetConfig.getOrDefault(PlatformProperty.INSTANCE);
@@ -186,10 +196,9 @@ public class CCompiler {
    */
   public LFCommand compileCmakeCommand() {
     // Set the build directory to be "build"
-    Path buildPath = fileConfig.getSrcGenPath().resolve("build");
+    Path buildPath = getProjectPath().resolve("build");
 
-    LFCommand command =
-        commandFactory.createCommand("cmake", cmakeOptions(targetConfig, fileConfig), buildPath);
+    LFCommand command = commandFactory.createCommand("cmake", cmakeOptions(), buildPath);
     if (command == null) {
       messageReporter
           .nowhere()
@@ -202,20 +211,48 @@ public class CCompiler {
     return command;
   }
 
-  private static List<String> cmakeOptions(TargetConfig targetConfig, FileConfig fileConfig) {
+  /** Return the arguments for configuring the CMake project. */
+  protected List<String> cmakeOptions() {
     List<String> arguments = new ArrayList<>();
-    String separator = File.separator;
-    String quote = "\"";
     String srcPath = fileConfig.srcPath.toString();
     String rootPath = fileConfig.srcPkgPath.toString();
     String srcGenPath = fileConfig.getSrcGenPath().toString();
+    if (File.separator.equals("\\")) {
+      // Windows requires escaping the backslashes.
+      srcPath = srcPath.replaceAll("\\\\", "\\\\\\\\");
+      rootPath = rootPath.replaceAll("\\\\", "\\\\\\\\");
+      srcGenPath = srcGenPath.replaceAll("\\\\", "\\\\\\\\");
+    }
+    // Add #define for source file directory.
+    // Do not do this for federated programs because for those, the definition is
+    // put into the cmake file (and fileConfig.srcPath is the wrong directory
+    // anyway).
+    if (!fileConfig.srcPath.toString().contains("fed-gen")) {
+      // Do not convert to Unix path. Do not add quotes here; CMake defineString() adds them.
+      arguments.add("-DLF_SOURCE_DIRECTORY=" + srcPath);
+      arguments.add("-DLF_PACKAGE_DIRECTORY=" + rootPath);
+    }
+    arguments.add("-DLF_SOURCE_GEN_DIRECTORY=" + srcGenPath);
+    // These include user-provided definitions, which have to be last to override the others.
+    arguments.addAll(commonCmakeOptions(targetConfig, fileConfig));
+
+    arguments.add(FileUtil.toUnixString(getProjectPath()));
+
+    if (GeneratorUtils.isHostWindows()) {
+      arguments.add("-DCMAKE_SYSTEM_VERSION=\"10.0\"");
+    }
+    return arguments;
+  }
+
+  /** Return the CMake options that do not depend on which program in a package is being built. */
+  static List<String> commonCmakeOptions(TargetConfig targetConfig, FileConfig fileConfig) {
+    List<String> arguments = new ArrayList<>();
+    String separator = File.separator;
+    String quote = "\"";
     if (separator.equals("\\")) {
       // Windows requires escaping the backslashes.
       separator = "\\\\\\\\";
       quote = "\\\"";
-      srcPath = srcPath.replaceAll("\\\\", "\\\\\\\\");
-      rootPath = rootPath.replaceAll("\\\\", "\\\\\\\\");
-      srcGenPath = srcGenPath.replaceAll("\\\\", "\\\\\\\\");
     }
     arguments.addAll(
         List.of(
@@ -227,28 +264,11 @@ public class CCompiler {
             "-DCMAKE_INSTALL_BINDIR="
                 + FileUtil.toUnixString(fileConfig.getOutPath().relativize(fileConfig.binPath)),
             "-DLF_FILE_SEPARATOR='" + quote + separator + quote + "'"));
-    // Add #define for source file directory.
-    // Do not do this for federated programs because for those, the definition is
-    // put into the cmake file (and fileConfig.srcPath is the wrong directory
-    // anyway).
-    if (!fileConfig.srcPath.toString().contains("fed-gen")) {
-      // Do not convert to Unix path. Do not add quotes here; CMake defineString() adds them.
-      arguments.add("-DLF_SOURCE_DIRECTORY=" + srcPath);
-      arguments.add("-DLF_PACKAGE_DIRECTORY=" + rootPath);
-    }
-    arguments.add("-DLF_SOURCE_GEN_DIRECTORY=" + srcGenPath);
-
     // Append user-provided CMake configure definitions. These come after built-ins so they can
     // override defaults (e.g., CMAKE_BUILD_TYPE).
     targetConfig
         .getOrDefault(CmakeArgsProperty.INSTANCE)
         .forEach((key, value) -> arguments.add("-D" + key + "=" + (value == null ? "" : value)));
-
-    arguments.add(FileUtil.toUnixString(fileConfig.getSrcGenPath()));
-
-    if (GeneratorUtils.isHostWindows()) {
-      arguments.add("-DCMAKE_SYSTEM_VERSION=\"10.0\"");
-    }
     return arguments;
   }
 
@@ -274,7 +294,7 @@ public class CCompiler {
    */
   public LFCommand buildCmakeCommand() {
     // Set the build directory to be "build"
-    Path buildPath = fileConfig.getSrcGenPath().resolve("build");
+    Path buildPath = getProjectPath().resolve("build");
     String cores = String.valueOf(Runtime.getRuntime().availableProcessors());
     LFCommand command =
         commandFactory.createCommand(
@@ -307,7 +327,7 @@ public class CCompiler {
    */
   public LFCommand buildWestFlashCommand(PlatformOptions options) {
     // Set the build directory to be "build"
-    Path buildPath = fileConfig.getSrcGenPath().resolve("build");
+    Path buildPath = getProjectPath().resolve("build");
     Option<String> board = options.board();
     String boardValue = board.value();
     LFCommand cmd;

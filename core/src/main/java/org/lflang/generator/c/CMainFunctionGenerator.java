@@ -325,18 +325,33 @@ public class CMainFunctionGenerator {
     // Generate function to set default command-line options.
     // A literal array needs to be given outside any function definition,
     // so start with that.
-    return runCommand.size() > 0
-        ? String.join(
-            "\n",
-            "const char* _lf_default_argv[] = { "
-                + StringUtil.joinObjects(
-                    runCommand.stream().map(StringUtil::addDoubleQuotes).toList(), ", ")
-                + " };",
-            "void lf_set_default_command_line_options() {",
-            "        default_argc = " + runCommand.size() + ";",
-            "        default_argv = _lf_default_argv;",
-            "}")
-        : "void lf_set_default_command_line_options() {}";
+    var code = new CodeBuilder();
+    if (!runCommand.isEmpty()) {
+      code.pr(
+          "const char* _lf_default_argv[] = { "
+              + StringUtil.joinObjects(
+                  runCommand.stream().map(StringUtil::addDoubleQuotes).toList(), ", ")
+              + " };");
+    }
+    code.pr("void lf_set_default_command_line_options() {");
+    code.indent();
+    if (!runCommand.isEmpty()) {
+      code.pr("default_argc = " + runCommand.size() + ";");
+      code.pr("default_argv = _lf_default_argv;");
+    }
+    // Values that are specific to this program are given to the runtime here rather than by
+    // compiling them into it so that federates can share a runtime library.
+    code.pr(
+        """
+        #ifdef LF_REACTION_GRAPH_BREADTH
+        _lf_reaction_graph_breadth = LF_REACTION_GRAPH_BREADTH;
+        #endif
+        #ifdef FEDERATE_ID
+        _lf_tracing_process_id = FEDERATE_ID;
+        #endif""");
+    code.unindent();
+    code.pr("}");
+    return code.toString();
   }
 
   /** Return the list of main reactor parameters that can be overridden from the command line. */
