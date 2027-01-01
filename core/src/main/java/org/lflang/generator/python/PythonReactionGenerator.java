@@ -534,8 +534,15 @@ public class PythonReactionGenerator {
     code.indent();
     if (!inits.trim().isEmpty()) code.pr(inits);
     if (!reactionBody.trim().isEmpty()) code.pr(reactionBody);
-    code.pr("return 0");
+    if (isEmptyOrCommentsOnly(inits) && isEmptyOrCommentsOnly(reactionBody)) {
+      // Python does not tolerate an empty reaction body nor one with only comments.
+      code.pr("return");
+    }
     return code.toString();
+  }
+
+  private static boolean isEmptyOrCommentsOnly(String code) {
+    return code.lines().allMatch(l -> l.isBlank() || l.stripLeading().startsWith("#"));
   }
 
   /**
