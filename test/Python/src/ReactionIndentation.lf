@@ -1,0 +1,13 @@
+# Test reaction bodies with leading comments indented less than code and comment-only bodies.
+target Python
+
+main reactor ReactionIndentation {
+  reaction(startup) {=
+    # comment
+        print("Hello world")
+  =}
+
+  reaction(startup) {=
+    # comment only
+  =}
+}
