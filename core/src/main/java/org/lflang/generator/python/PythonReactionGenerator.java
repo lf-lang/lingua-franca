@@ -8,6 +8,7 @@ import org.lflang.AttributeUtils;
 import org.lflang.MessageReporter;
 import org.lflang.ast.ASTUtils;
 import org.lflang.generator.CodeBuilder;
+import org.lflang.generator.CodeMap;
 import org.lflang.generator.ReactionInstance;
 import org.lflang.generator.ReactorInstance;
 import org.lflang.generator.c.CCoreFilesUtils;
@@ -534,8 +535,18 @@ public class PythonReactionGenerator {
     code.indent();
     if (!inits.trim().isEmpty()) code.pr(inits);
     if (!reactionBody.trim().isEmpty()) code.pr(reactionBody);
-    code.pr("return 0");
+    if (isEmptyOrCommentsOnly(inits) && isEmptyOrCommentsOnly(reactionBody)) {
+      // Python does not tolerate an empty reaction body nor one with only comments.
+      code.pr("return");
+    }
     return code.toString();
+  }
+
+  private static boolean isEmptyOrCommentsOnly(String code) {
+    return CodeMap.fromGeneratedCode(code)
+        .getGeneratedCode()
+        .lines()
+        .allMatch(l -> l.isBlank() || l.stripLeading().startsWith("#"));
   }
 
   /**
