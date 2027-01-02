@@ -5,6 +5,7 @@ import org.lflang.InferredType;
 import org.lflang.generator.ReactorInstance;
 import org.lflang.generator.c.CTypes;
 import org.lflang.lf.ParameterReference;
+import org.lflang.lf.ParenthesisListExpression;
 
 /**
  * Python-specific type information.
@@ -51,6 +52,17 @@ public class PythonTypes extends CTypes {
   @Override
   public String getTargetParamRef(ParameterReference expr, InferredType typeOrNull) {
     return "self." + expr.getParameter().getName();
+  }
+
+  @Override
+  public String getTargetParenthesistListExpr(
+      ParenthesisListExpression expr, InferredType typeOrNull) {
+    if (expr.getItems().size() == 1) {
+      InferredType t = typeOrNull == null ? InferredType.undefined() : typeOrNull;
+      // A trailing comma is required so Python parses a single element as a tuple.
+      return "(" + getTargetExpr(expr.getItems().get(0), t) + ",)";
+    }
+    return super.getTargetParenthesistListExpr(expr, typeOrNull);
   }
 
   public static PythonTypes getInstance() {

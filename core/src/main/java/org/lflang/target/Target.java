@@ -494,7 +494,7 @@ public enum Target {
 
   /** Allow expressions of the form `(a, b, c)`. */
   public boolean allowsParenthesisListExpressions() {
-    return this == CPP;
+    return this == CPP || this == Python;
   }
 
   /** Return a string that demarcates the beginning of a single-line comment. */
