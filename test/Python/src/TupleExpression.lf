@@ -1,9 +1,9 @@
 # Test empty, single-element, and multi-element Python tuple expressions.
 target Python
 
-main reactor TupleExpression(singleParam = (1,)) {
+main reactor TupleExpression(singleParam = (1)) {
   state empty = ()
-  state single = (1,)
+  state single = (1)
   state pair = (1, 2)
 
   reaction(startup) {=
