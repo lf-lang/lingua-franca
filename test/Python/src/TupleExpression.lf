@@ -1,7 +1,7 @@
 # Test empty, single-element, and multi-element Python tuple expressions.
 target Python
 
-main reactor TupleExpression {
+main reactor TupleExpression(singleParam = (1,)) {
   state empty = ()
   state single = (1,)
   state pair = (1, 2)
@@ -10,5 +10,6 @@ main reactor TupleExpression {
     assert self.empty == () and isinstance(self.empty, tuple)
     assert self.single == (1,) and isinstance(self.single, tuple)
     assert self.pair == (1, 2) and isinstance(self.pair, tuple)
+    assert self.singleParam == (1,) and isinstance(self.singleParam, tuple)
   =}
 }
